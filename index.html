@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星界秘匣 · ASTRAL RELIQUARY</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ==================== 场景 1：加载页 ==================== -->
+    <section id="scene-loading" class="scene scene-center active">
+      <div class="loading-box">
+        <div class="astral-seal">
+          <div class="seal-ring ring-outer"></div>
+          <div class="seal-ring ring-inner"></div>
+          <div class="seal-core">✦</div>
+        </div>
+        <h1 class="game-logo">星界秘匣</h1>
+        <div class="game-logo-en">ASTRAL RELIQUARY · H5 PROTOTYPE</div>
+        <div class="load-bar-track">
+          <div id="load-bar-fill" class="load-bar-fill"></div>
+        </div>
+        <div id="load-status" class="load-status">正在校准星界矩阵...</div>
+      </div>
+    </section>
+
+    <!-- ==================== 场景 2：主菜单页 ==================== -->
+    <section id="scene-menu" class="scene scene-center">
+      <div class="menu-shell">
+        <div class="menu-emblem">✦</div>
+        <h1 class="game-logo">星界秘匣</h1>
+        <p class="menu-tagline">幸存者怪潮割草 × 背包星标实时拼装 × 独立同步充能附魔槽</p>
+
+        <div class="menu-buttons">
+          <button id="btn-menu-start" class="btn btn-gold btn-lg">✦ 开始征程（10 波试炼）</button>
+          <button id="btn-menu-sandbox" class="btn btn-purple btn-lg">⚡ 沙盒满配体验（第 6 波）</button>
+          <button id="btn-menu-guide" class="btn btn-lg">📖 核心机制与流派说明</button>
+        </div>
+
+        <div class="menu-features">
+          <div class="feat-card">
+            <div class="feat-ico">⚔️</div>
+            <div class="feat-t">武器产电 · 单攻限触发</div>
+            <div class="feat-d">每次命中全槽同步充能，每把武器单次攻击最多点火 1 个满能技能。</div>
+          </div>
+          <div class="feat-card">
+            <div class="feat-ico">💠</div>
+            <div class="feat-t">独立附魔槽 · 随槽循环</div>
+            <div class="feat-d">多槽满能优先最下方释放，附魔随槽整体回顶加载新技能，不可手动改序。</div>
+          </div>
+          <div class="feat-card">
+            <div class="feat-ico">⚖️</div>
+            <div class="feat-t">正负面词条 · 重决策经济</div>
+            <div class="feat-d">无融合升级、可跳过换钱、波间商店随机刷新高门槛删卡祭坛。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 场景 3：代行者选择页 ==================== -->
+    <section id="scene-hero" class="scene scene-center">
+      <div class="hero-shell">
+        <div class="scene-top-row">
+          <button id="btn-hero-back" class="btn">← 返回主菜单</button>
+          <div>
+            <h2 class="scene-title">选择你的星界代行者</h2>
+            <div class="scene-sub">不同代行者拥有独特的初始背包网格形状、初始武装与正负面特质</div>
+          </div>
+          <div style="width:96px"></div>
+        </div>
+
+        <div id="hero-cards" class="hero-grid"></div>
+
+        <div class="hero-footer">
+          <button id="btn-hero-confirm" class="btn btn-gold btn-lg">⚔️ 踏入第 1 波试炼</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 场景 4：战斗场景（纯战斗 + 右侧实时背包） ==================== -->
+    <section id="scene-combat" class="scene">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-glyph" id="combat-hero-icon">✦</span>
+          <div>
+            <div class="brand-title"><span id="combat-hero-name">星界代行者</span> <span class="badge-proto" id="combat-mode-badge">10 波试炼</span></div>
+            <div class="brand-sub">战斗中可在右侧随时拖拽调整背包 · 过关后进入专属商店场景</div>
+          </div>
+        </div>
+
+        <div class="hud-pills">
+          <div class="pill"><span class="pill-lbl">波次</span><strong id="hud-wave">1 / 10</strong></div>
+          <div class="pill pill-time"><span class="pill-lbl">倒计时</span><strong id="hud-timer">28.0s</strong></div>
+          <div class="pill pill-hp"><span class="pill-lbl">生命</span><strong id="hud-hp">120 / 120</strong></div>
+          <div class="pill pill-gold"><span class="pill-lbl">金币</span><strong id="hud-gold">30</strong></div>
+          <div class="pill"><span class="pill-lbl">击杀</span><strong id="hud-kills">0</strong></div>
+          <div class="pill pill-sum"><span class="pill-lbl">召唤</span><strong id="hud-summons">0</strong></div>
+        </div>
+
+        <div class="top-actions">
+          <button id="btn-autopilot" class="btn btn-active" title="WASD / 方向键随时可手动接管">🤖 自动走位: 开</button>
+          <button id="btn-speed" class="btn">⏩ 1x</button>
+          <button id="btn-pause" class="btn">⏸ 暂停</button>
+          <button id="btn-mute" class="btn" title="音效开关">🔊</button>
+          <button id="btn-combat-menu" class="btn">🏠 菜单</button>
+        </div>
+      </header>
+
+      <div class="combat-layout">
+        <!-- 左侧：竞技场 + 左下角极简充能槽 + 下方遥测 -->
+        <div class="arena-col">
+          <div class="arena-frame">
+            <canvas id="arena-canvas" width="860" height="560"></canvas>
+
+            <!-- 波次横幅 -->
+            <div id="wave-banner" class="wave-banner hidden"></div>
+
+            <!-- 左下角：极简技能充能槽栈（仅 Icon + 进度条，释放右滑渐隐 / 上方平滑下滑 / 顶部渐显） -->
+            <div class="hud-slots-dock">
+              <div class="slots-stack-wrap">
+                <div id="hud-slots-stack" class="hud-slots-stack"></div>
+                <div id="hud-slots-ghosts" class="hud-slots-ghosts"></div>
+              </div>
+              <div class="slots-mini-rail">
+                <div id="hud-recharging-mini" class="mini-rec-row"></div>
+                <div id="hud-waiting-mini" class="mini-wait-row"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="telemetry-panel">
+            <div class="stats-bar" id="stats-bar"></div>
+            <div class="dps-bar" id="dps-bar"></div>
+          </div>
+        </div>
+
+        <!-- 右侧：战斗实时背包与暂存区（实时显示 CD 进度 + 触发发光特效，无买卖按钮） -->
+        <aside class="combat-bp-col">
+          <div class="bp-panel-head">
+            <div>
+              <h3>🎒 实时星界背包</h3>
+              <div class="panel-hint">左键拖拽/点击摆放 · <b>R</b>/右键旋转 · 实时显示冷却</div>
+            </div>
+            <span class="bp-slot-badge" id="combat-slot-count">2 槽</span>
+          </div>
+
+          <div id="combat-held-bar" class="held-bar">点击或拖拽物品即可在战斗中实时调整</div>
+          <div id="combat-bp-grid" class="bp-grid bp-grid-compact"></div>
+
+          <div class="stash-box">
+            <div class="sub-head">
+              <span>📦 暂存区（拖入此处暂不生效）</span>
+              <span class="sub-note" id="combat-stash-count">0 件</span>
+            </div>
+            <div id="combat-stash-list" class="stash-list"></div>
+          </div>
+
+          <div class="synergy-box">
+            <div class="sub-head"><span>💎 副晶石羁绊</span></div>
+            <div id="combat-synergy-list" class="synergy-list"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 场景 5：波间商店与整备场景（过关后独立进入） ==================== -->
+    <section id="scene-shop" class="scene">
+      <header class="topbar shop-topbar">
+        <div class="brand">
+          <span class="brand-glyph">🏪</span>
+          <div>
+            <div class="brand-title" id="shop-scene-title">第 1 波清除 · 秘仪工坊与商店</div>
+            <div class="brand-sub">选购装备、扩充背包格、决定技能取舍或使用随机刷出的高门槛删卡祭坛</div>
+          </div>
+        </div>
+
+        <div class="hud-pills">
+          <div class="pill pill-hp"><span class="pill-lbl">生命</span><strong id="shop-hp">120 / 120</strong></div>
+          <div class="pill pill-gold"><span class="pill-lbl">金币</span><strong id="shop-gold">50</strong></div>
+          <div class="pill"><span class="pill-lbl">技能库</span><strong id="shop-skill-count">4 卡</strong></div>
+        </div>
+
+        <div class="top-actions">
+          <button id="btn-next-wave" class="btn btn-gold btn-lg">▶ 开启第 2 波</button>
+        </div>
+      </header>
+
+      <div class="shop-layout">
+        <!-- 左列：背包（可扩格）+ 暂存区 + 出售区 + 羁绊 + 队列只读预览 -->
+        <div class="shop-left">
+          <div class="card-box">
+            <div class="bp-toolbar">
+              <span id="shop-expand-hint" class="expand-hint"></span>
+              <span id="shop-held-bar" class="held-bar-inline">点击/拖拽整理 · R/右键旋转</span>
+            </div>
+            <div id="shop-bp-grid" class="bp-grid"></div>
+
+            <div class="stash-box" style="margin-top:10px;">
+              <div class="sub-head">
+                <span>📦 暂存区</span>
+                <button id="btn-shop-sell" class="btn btn-danger btn-sm hidden">💰 出售手中物品 (+60%)</button>
+              </div>
+              <div id="shop-stash-list" class="stash-list"></div>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <div class="sub-head">
+              <span>📜 当前独立技能队列（🔒 不可手动改序）</span>
+            </div>
+            <div id="shop-queue-preview" class="shop-queue-list"></div>
+          </div>
+
+          <div class="card-box">
+            <div class="sub-head"><span>💎 副晶石羁绊</span></div>
+            <div id="shop-synergy-list" class="synergy-list"></div>
+          </div>
+        </div>
+
+        <!-- 右列：波间技能三选一（可跳过换钱）+ 商店 + 高门槛随机删卡 -->
+        <div class="shop-right">
+          <div id="draft-section" class="card-box draft-highlight">
+            <div class="sub-head">
+              <span>✦ 过关技能三选一（独立个体 · 无融合升级）</span>
+              <button id="btn-skip-draft" class="btn btn-gold btn-sm">💰 跳过换钱</button>
+            </div>
+            <div id="draft-choices" class="draft-grid"></div>
+          </div>
+
+          <div class="card-box">
+            <div class="shop-top">
+              <div>
+                <h3 style="color:var(--gold);font-size:14px;">🏪 秘仪商店</h3>
+                <span class="sub-note">可锁定心仪商品保留至下一波</span>
+              </div>
+              <button id="btn-reroll-shop" class="btn btn-sm">🎲 刷新商店</button>
+            </div>
+            <div id="shop-offers" class="shop-grid"></div>
+          </div>
+
+          <div id="removal-box" class="removal-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 场景 6：结算场景（胜利 / 失败） ==================== -->
+    <section id="scene-result" class="scene scene-center">
+      <div class="result-shell">
+        <div id="res-crest" class="res-crest">✦</div>
+        <h1 id="res-title" class="game-logo">星界试炼通关！</h1>
+        <p id="res-subtitle" class="menu-tagline"></p>
+
+        <div id="res-stats-grid" class="res-stats-grid"></div>
+        <div id="res-breakdown" class="res-breakdown"></div>
+
+        <div class="result-actions">
+          <button id="btn-res-retry" class="btn btn-gold btn-lg">↻ 再战一局</button>
+          <button id="btn-res-hero" class="btn btn-purple btn-lg">👤 更换代行者</button>
+          <button id="btn-res-menu" class="btn btn-lg">🏠 返回主菜单</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 玩法说明弹窗（仅主菜单打开） -->
+    <div id="guide-modal" class="modal-backdrop hidden">
+      <div class="guide-card">
+        <div class="sub-head" style="margin-bottom:10px;">
+          <h2 style="color:var(--gold);font-size:16px;">📖 核心玩法与架构说明</h2>
+          <button id="btn-guide-close" class="btn btn-sm">✕ 关闭</button>
+        </div>
+        <div class="guide-body">
+          <p><b>1. 武器产电与单攻点火</b>：近战横扫与远程穿透/弹射每次命中敌人都会向<b>所有活跃充能槽同步注入攻击充能</b>，但每把武器每次攻击最多只触发 <b>1 个</b>满能技能。</p>
+          <p><b>2. 左下角极简充能槽与独立附魔循环</b>：多槽同时满能时优先释放<b>最下方槽位</b>。释放后该槽位向右侧渐隐，上方槽位平滑下滑，被释放的独立附魔槽带着附魔效果回到最上方渐显并加载队头新技能。<b>队列顺序不可手动修改</b>。</p>
+          <p><b>3. 实时右侧背包与双维冷却加速</b>：战斗中可随时拖动、按 <b>R/右键</b>旋转摆放物品，利用 <b>★星标</b>给武器与技能槽模块叠加<b>固定减秒 + 百分比冷却加速</b>，并实时观察每件物品的冷却进度与触发闪光。</p>
+          <p><b>4. 严格场景分离与重决策经济</b>：每波结束后才进入独立商店场景，可进行技能三选一（支持<b>跳过换钱</b>）、扩充背包格、购买/锁定/出售物品，以及在随机刷出<b>高门槛删卡祭坛</b>时精简队列。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 拖拽/拿起物品时的跟随鼠标幽灵预览 -->
+    <div id="cursor-ghost" class="cursor-ghost hidden"></div>
+
+    <!-- 全局悬浮公式与词条 Tooltip -->
+    <div id="tooltip" class="tooltip hidden"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

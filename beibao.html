@@ -155,6 +155,32 @@ kbd{font:700 .9em/1.14 Arial,sans-serif;display:inline-block;min-width:1.52em;te
 
 </style>
   <style>
+#modePick{display:flex;align-items:stretch;width:100%;padding:3px;gap:3px;box-shadow:0 0 0 2px #131827,0 4px 0 1px #0d1124a1,inset 0 1px #fff2;border:1px solid #a79778;border-radius:9px;background:#172234f7}
+#modePick button{flex:1;display:flex;align-items:center;justify-content:center;gap:.25em;padding:.36em .35em;font-size:clamp(14px,1.85cqh,20px);font-weight:800;color:#c6cfe0;border-radius:6px;line-height:1.35;border:1px solid transparent;text-shadow:0 1px 2px #14192b}
+#modePick button[aria-pressed=true]{color:#ffe59c;background:linear-gradient(#625138,#443728);border-color:#d1a85e;box-shadow:inset 0 1px #fff2}
+#modePick #endless[aria-pressed=true]{color:#f4eaff;background:linear-gradient(#644995,#453369);border-color:#c4a1ff}
+#modePick i{font:bold 1.55em/.76 Arial,sans-serif;color:#d8b6ff}
+#readyControls:has(#modePick:not([hidden])){bottom:4.5cqh;gap:1.55cqh}
+.wave.is-endless{border-color:#bfa4ef;background:linear-gradient(#44345bfa,#211c35fa)}
+.wave.is-endless .wave-title{color:#e3caff}
+.wave.is-endless .wing{display:none}
+#best{font-size:clamp(12px,1.54cqh,17px);font-weight:700;color:#dbc9ff;margin-top:.2em}
+@container (max-aspect-ratio: 11/10){
+  #readyControls:has(#modePick:not([hidden])){bottom:10cqh}
+}
+@media(max-height:680px) and (orientation:landscape){
+  #modePick button{font-size:clamp(10px,2.5cqh,15px)}
+  #best{font-size:2.1cqh}
+  #readyControls:has(#modePick:not([hidden])){bottom:6cqh;gap:2cqh}
+}
+@media(orientation:portrait),(max-width:720px){
+  #modePick button{font-size:clamp(11px,2.9cqw,16px);padding:.52em .3em}
+  #readyControls:has(#modePick:not([hidden])){bottom:13cqw;gap:2.6cqw}
+  #modePick{min-width:46cqw}
+  #best{font-size:2.45cqw}
+  .wave.is-endless{padding-inline:1.2cqw}
+  .wave.is-endless .wave-title{font-size:2.95cqw}
+}
 #overlay{position:fixed;inset:0;background:#0713269e;backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px;z-index:40}
 .dialog{width:min(500px,100%);max-height:94dvh;display:flex;flex-direction:column;border:3px solid #dfb269;box-shadow:0 0 0 3px #141323,0 7px 0 3px #10122499,inset 0 0 0 3px #121829,0 24px 100px #0e142b6b;border-radius:14px;background:linear-gradient(157deg,#313b54,#1c253a 64%);outline:none;padding:1.15em 1.45em 1.55em;animation:pop .17s ease-out}
 .wide .dialog{width:min(785px,100%)}
@@ -297,8 +323,9 @@ kbd{font:700 .9em/1.14 Arial,sans-serif;display:inline-block;min-width:1.52em;te
         </span>
       </button>
       <div class="wave plate" id="wavePlate">
-        <div class="wave-title"><span class="wing"></span>第 <b id="wave">1</b> / 10 波<span class="wing"></span></div>
+        <div class="wave-title"><span class="wing"></span><span id="wavePrefix">第</span><b id="wave">1</b><span id="waveLimit">/ 10 波</span><span class="wing"></span></div>
         <div class="clock"><i data-icon="hourglass"></i><time id="timer">00:30</time></div>
+        <div id="best" hidden></div>
       </div>
       <div class="funds plate">
         <span><i data-icon="coin"></i><strong id="gold">30</strong></span>
@@ -308,6 +335,10 @@ kbd{font:700 .9em/1.14 Arial,sans-serif;display:inline-block;min-width:1.52em;te
     <div id="boss" hidden><span id="bossName"></span><div><i></i></div></div>
     <div id="waveNotice" hidden></div>
     <div id="readyControls">
+      <div id="modePick" role="group" aria-label="选择游戏模式">
+        <button id="classic" data-mode="classic" aria-pressed="true">经典十波</button>
+        <button id="endless" data-mode="endless" aria-pressed="false"><i aria-hidden="true">∞</i>无尽模式</button>
+      </div>
       <button class="primary launch" id="start"><i data-icon="crossed"></i><span>开始战斗</span></button>
       <button class="shop-return plate" id="shop" hidden><i data-icon="shop"></i>商店</button>
     </div>
@@ -653,19 +684,24 @@ const cd=(base,flat=0,haste=0)=>{
  const raw=Math.max(Math.min(.3,base),base*.3,base-flat)/(haste>=0?1+haste:1/(1-haste));
  return {raw,time:Math.max(raw,.15),extra:Math.max(0,.15/raw-1)};
 };
-const duration=n=>30+Math.floor((n-1)/2)*2;
+const duration=n=>Math.min(45,30+Math.floor((n-1)/2)*2);
+const waveType=n=>n%10===0?'boss':n%5===0?'elite':'normal';
+// Beyond the original ten waves, increase pressure without unbounded movement or spawn speeds.
+const threat=n=>n<=10?n:10+Math.min(22,(n-10)*.55);
 const uid=s=>++s.serial;
 function spawn(s,type,x,y,elite=false){
  const [life,spd,r]=({slime:[20,43,17],bat:[13,75,14],shroom:[27,39,19],boar:[42,53,20],boss:[1600,36,48]})[type];
- const hp=Math.round((type==='boss'?life:life*(1+(s.wave-1)*.20))*(elite&&type!=='boss'?8:1));
- s.enemies.push({id:uid(s),x,y,type,r,hp,maxHp:hp,elite,speed:spd*(1+.033*s.wave),facing:x>480?-1:1,hurt:0,poison:0,ttl:0,weak:0,slow:0,shoot:1.25+Math.random()*2});
+ const extra=Math.max(0,s.wave-10);
+ const hp=Math.round(type==='boss'?life*(1+extra*.085):life*(1+(s.wave-1)*.20)*(elite?8:1));
+ s.enemies.push({id:uid(s),x,y,type,r,hp,maxHp:hp,elite,speed:spd*(1+.033*threat(s.wave)),facing:x>480?-1:1,hurt:0,poison:0,ttl:0,weak:0,slow:0,shoot:1.25+Math.random()*2});
 }
 function first(s){
- const list=[['slime',218,191],['shroom',408,146],['bat',666,213],['slime',793,329],['shroom',707,525],['slime',553,589],['boar',291,548],['slime',147,423],['bat',300,322],['shroom',827,462]];
+ const list=[['slime',218,191],['shroom',408,146],['bat',666,213],['slime',793,329],['shroom',707,525],['slime',524,518],['boar',291,548],['slime',147,423],['bat',300,322],['shroom',827,462]];
  list.forEach(a=>spawn(s,...a));
 }
-function create(c,deck=['starfall','thorn','fox','chain','shield']){
+function create(c,deck=['starfall','thorn','fox','chain','shield'],mode='classic'){
  const s={serial:0,player:{x:480,y:380,hp:c.maxHp,maxHp:c.maxHp,shield:0,facing:1,hurt:0},phase:'ready',wave:1,time:0,duration:30,coins:0,kills:0,waveKills:0,slots:[],queue:[],cooldowns:[],enemies:[],drops:[],shots:[],summons:[],stats:stats(),events:[],effects:[],echoNext:0};
+ s.mode=mode;
  s.queue=deck.map(id=>({id,uid:uid(s)}));configure(s,c);
  s.slots.forEach((a,i)=>a.energy=Math.floor(a.cost*(i?.45:.66)));first(s);return s;
 }
@@ -701,7 +737,11 @@ function start(s,n=1){
  Object.assign(s.player,{x:480,y:380,hurt:0,shield:0,facing:1});
  s.weapons=s.config.weapons.map(w=>({...w,wait:0}));
  s.enemies=[];first(s);
- if(n===5||n===10)spawn(s,n===10?'boss':'boar',480,158,true);
+ if(waveType(n)!=='normal')spawn(s,waveType(n)==='boss'?'boss':'boar',480,158,true);
+}
+function continueEndless(s){
+ if(s.phase!=='won'||s.mode!=='classic'||s.wave!==10)return false;
+ s.mode='endless';s.phase='cleared';return true;
 }
 const nearest=(s,p)=>{let best=Infinity,t=null;for(const a of s.enemies){const d=dist(p,a);if(a.hp>0&&d<best){best=d;t=a}}return t};
 const emit=(s,type,a,rest={})=>s.events.push({type,x:a.x,y:a.y,...rest});
@@ -860,16 +900,16 @@ function advanceShots(s,dt){
  s.shots=s.shots.filter(a=>a.life>0&&a.x>=-80&&a.x<=1040&&a.y>=-80&&a.y<=840);
 }
 function population(s,dt){
- const big=s.enemies.find(a=>a.elite&&a.hp>0);
+ const level=threat(s.wave);
  s.spawn-=dt;
  if(s.spawn<=0&&s.time<=s.duration&&s.enemies.length<120){
-   const group=1+Number(Math.random()<.22+s.wave*.049);
+   const group=1+Number(Math.random()<Math.min(.94,.22+level*.049));
    for(let j=0;j<group;j++){
     let a=Math.random()*tau,r=Math.min(510/Math.abs(Math.cos(a)),413/Math.abs(Math.sin(a)));
     let roll=Math.random();
     spawn(s,roll<.44?'slime':roll<.67?'shroom':roll<.89?'bat':'boar',480+r*Math.cos(a),380+r*Math.sin(a));
    }
-   s.spawn=Math.max(.16,.51-.027*s.wave-.09*s.time/s.duration);
+   s.spawn=Math.max(.16,.51-.027*level-.09*s.time/s.duration);
  }
  const p=s.player;
  for(let i=0;i<s.enemies.length;i++){
@@ -883,14 +923,17 @@ function population(s,dt){
     const len=Math.sqrt(x*x+y*y)||1,v=Math.max(0,(e.r+b.r)*.91-len)*.14/len;
     e.x+=v*x;e.y+=v*y;b.x-=v*x;b.y-=v*y;
   }
-  if(d<e.r+15)hurt(s,e.elite?18:6+Math.floor(s.wave*.78));
+  if(d<e.r+15)hurt(s,e.elite?18+Math.floor(Math.max(0,s.wave-10)*.85):6+Math.floor(level*.78));
   if((e.elite||e.type==='shroom'&&s.wave>=3)&&d<505&&(e.shoot-=dt)<=0){
-    e.shoot=e.elite?1.75:4.1;
-    if(e.elite)for(let i=0;i<10;i++)shoot(s,e,p,'enemy',11,null,i*tau/10+s.time*.2);
+    const tier=Math.max(0,Math.floor(s.wave/10)-1);
+    e.shoot=e.elite?Math.max(1.15,1.75-tier*.12):4.1;
+    if(e.elite){
+      const count=10+Math.min(8,tier*2);
+      for(let i=0;i<count;i++)shoot(s,e,p,'enemy',11+2*tier,null,i*tau/count+s.time*.2);
+    }
     else shoot(s,e,p,'enemy',7);
   }
  }
- return big;
 }
 function step(s,dt=1/60,input={auto:true}){
  s.events=[];if(s.phase!=='running')return s.events;
@@ -919,7 +962,7 @@ function step(s,dt=1/60,input={auto:true}){
    }
  });
  advanceShots(s,dt);s.enemies=s.enemies.filter(a=>a.hp>0);
- const big=s.wave===5||s.wave===10,done=big?!s.enemies.some(a=>a.elite):s.time>=s.duration;
+ const big=waveType(s.wave)!=='normal',done=big?!s.enemies.some(a=>a.elite):s.time>=s.duration;
  s.drops=s.drops.filter(a=>{
   const d=dist(a,p);
   if(done||d<26){
@@ -930,13 +973,13 @@ function step(s,dt=1/60,input={auto:true}){
  if(p.hp<=0)s.phase='dead';
  else if(done){
    s.coins+=20+s.wave*2;heal(s,Math.ceil(c.maxHp*.18));
-   s.phase=s.wave===10?'won':'cleared';s.enemies=[];s.summons=[];s.shots=[];
+   s.phase=s.mode==='classic'&&s.wave===10?'won':'cleared';s.enemies=[];s.summons=[];s.shots=[];
    for(const a of s.cooldowns)s.queue.push(a);s.cooldowns=[];fill(s);
    p.x=480;p.y=380;p.shield=0;
  }
  return s.events;
 }
-globalThis.Battle={skills,create,step,start,configure,addSkill,removeSkill,cd,duration};
+globalThis.Battle={skills,create,step,start,configure,addSkill,removeSkill,cd,duration,waveType,continueEndless};
 })();
 
 </script>
@@ -1251,6 +1294,30 @@ globalThis.Battle={skills,create,step,start,configure,addSkill,removeSkill,cd,du
   const howMuch=n=>Number(n.toFixed(1));
   let s,bag,grid,config,auto=true,speed=1,nextWave=1,unlocks=0,stock=[],refreshes=0,forgot=0;
   let activeHero='ranger',queueSig='',slotSig='',idOrder=[],keys=new Set(),joy=null,totalTime=0,previousGold=0;
+  const bestKey='forest-pack.endless.cleared.v1';
+  let best=0,previousBest=0;
+  try{const n=Number(localStorage.getItem(bestKey));if(Number.isSafeInteger(n)&&n>0)best=n}catch{}
+  const endless=()=>s.mode==='endless';
+  function recordClear(){
+    if(!endless()||s.wave<=best)return;
+    best=s.wave;
+    try{localStorage.setItem(bestKey,String(best))}catch{}
+  }
+  function showMode(){
+    const active=endless();
+    $('modePick').hidden=nextWave!==1||s.phase!=='ready';
+    for(const el of $('modePick').children)el.setAttribute('aria-pressed',String(el.dataset.mode===s.mode));
+    $('wavePlate').classList.toggle('is-endless',active);
+    $('wavePrefix').textContent=active?'无尽 · 第':'第';
+    $('waveLimit').textContent=active?'波':'/ 10 波';
+    $('best').hidden=!active||!best;
+    $('best').textContent='最高通过 '+best+' 波';
+  }
+  for(const el of $('modePick').children)el.onclick=()=>{
+    if(UI.active||s.phase!=='ready'||s.mode===el.dataset.mode)return;
+    s.mode=el.dataset.mode;showMode();
+    toast(endless()?'无尽模式 · 每 5 波迎战精英或首领，挑战至阵亡':'经典十波 · 击败古树领主即可通关');
+  };
   const running=()=>s.phase==='running';
   const ready=()=>s.phase==='ready'||s.phase==='cleared';
   const title=(id,text)=>icon(id)+text;
@@ -1306,9 +1373,10 @@ globalThis.Battle={skills,create,step,start,configure,addSkill,removeSkill,cd,du
     idOrder=config.slots.map(a=>a.uid);
     slotSig='';queueSig='';update();
   }
-  function reset(role='ranger'){
+  function reset(role='ranger',mode=s?.mode||'classic'){
     hide();activeHero=role;bag=Pack.create(role);config=Pack.config(bag);
-    s=Battle.create(config);s.coins=30;nextWave=1;unlocks=0;stock=[];queueSig='';slotSig='';
+    s=Battle.create(config,undefined,mode);s.coins=30;nextWave=1;unlocks=0;stock=[];queueSig='';slotSig='';
+    previousBest=best;showMode();
     idOrder=config.slots.map(a=>a.uid);forgot=0;refreshes=0;totalTime=0;
     Scene.clear();Scene.setHero(role);$('heroName').textContent=heroNames[role];$('heroSwitch').hidden=false;
     $('hero').title='切换冒险者';$('readyControls').hidden=false;$('shop').hidden=true;
@@ -1370,13 +1438,15 @@ globalThis.Battle={skills,create,step,start,configure,addSkill,removeSkill,cd,du
       ['boots','躲开怪潮','自动攻击离你最近的敌人。用 WASD、方向键或拖动战场移动，松开后可交给自动走位。'],
       ['bag','整理背包','战斗前拖动物品，按 R 或单击右键旋转。点击可查看属性或出售。让饰品的星标覆盖武器和导能模块。'],
       ['bolt','让技能循环','每次命中都为所有槽位充能。一次攻击最多触发一个满能技能。技能依次回队，附魔跟随槽位移动。'],
-      ['shop','挑战十波','清场后选一张技能或换金币，再到商店补给。第 5 波和第 10 波须击败首领。空格可开战或暂停。']
+      ['shop','波间补给','清场后选一张技能或换金币，再到商店补给。空格可开战或暂停。'],
+      ['crown','经典与无尽','经典模式共 10 波，通关后可保留构筑继续无尽挑战。无尽模式没有波数上限，每 5 波迎战精英，每 10 波改为古树领主。击败它们才能过关。']
     ];
     modal('help',title('scroll','冒险指南'),list.map(([id,n,d])=>'<div class="guide">'+icon(id)+'<div><strong>'+n+'</strong><p>'+d+'</p></div></div>').join('')+actions(btn('ok','知道了','primary')),{ok:hide});
   }
   function pause(){
     if(UI.active){close();return}
-    modal('pause',title('hourglass',running()?'战斗暂停':'冒险菜单'),intro('第 '+nextWave+' 波　·　'+heroNames[activeHero]+'　·　击败 '+s.kills+' 只怪物')+
+    modal('pause',title('hourglass',running()?'战斗暂停':'冒险菜单'),intro((endless()?'无尽模式':'经典十波')+' · 第 '+nextWave+' 波　·　'+heroNames[activeHero]+'　·　击败 '+s.kills+' 只怪物')+
+      (endless()?intro('最高通过 '+best+' 波　·　'+(Battle.waveType(nextWave)==='normal'?'下次强敌在第 '+(Math.ceil(nextWave/5)*5)+' 波':'本波需击败'+(nextWave%10===0?'古树领主':'林地精英'))):'')+
       '<div class="menu">'+btn('ok',running()?'继续战斗':'返回整备','primary')+btn('help','冒险指南')+btn('stats','战斗统计')+btn('retry','重新开始')+'</div>',
       {ok:hide,help,stats,retry:()=>modal('retry','重新开始本局？',intro('将从第 1 波重新出发，当前装备和技能会重置。')+actions(btn('no','取消'),btn('yes','重新开始','primary')),{no:hide,yes:()=>reset(activeHero)})});
   }
@@ -1430,7 +1500,7 @@ globalThis.Battle={skills,create,step,start,configure,addSkill,removeSkill,cd,du
     $('gold').textContent=s.coins;$('kills').textContent=s.kills;
     const enemy=s.enemies.find(a=>a.elite||a.type==='boss');
     $('boss').hidden=!running()||!enemy;
-    if(enemy){$('bossName').textContent=nextWave===10?'古树领主':'林地精英';$('boss').querySelector('i').style.width=(100*enemy.hp/enemy.maxHp)+'%'}
+    if(enemy){$('bossName').textContent=(enemy.type==='boss'?'古树领主':'林地精英')+(remain===0?' · 狂暴':'');$('boss').querySelector('i').style.width=(100*enemy.hp/enemy.maxHp)+'%'}
     const summary=Pack.summary(bag);
     $('capacity').textContent=summary.used+' / '+summary.total;
     $('links').querySelector('span').textContent=unlocks?'可扩 '+unlocks+' 格':Pack.links(bag).length+' 联动';
@@ -1492,16 +1562,17 @@ globalThis.Battle={skills,create,step,start,configure,addSkill,removeSkill,cd,du
   }
   function reward(){
     const wave=s.wave,choices=pick(cardDefs(),3),extra=18+wave*2;
+    recordClear();showMode();
     const cards=choices.map(d=>'<button class="card" style="--tone:'+tint[d.school]+'" data-action="take" data-val="'+d.id+'"><span class="tag">'+school[d.school]+' · '+(d.kind==='charge'?'冷却型':'普通型')+'</span>'+tile(d.id)+'<strong>'+d.name+'</strong><b>'+icon('bolt')+d.cost+' 能量</b><p>'+d.desc+'</p></button>').join('');
     function enterShop(){
-      nextWave=wave+1;stockUp();refreshes=0;
+      nextWave=wave+1;refreshes=0;stockUp();
       if([1,3,5,7,9].includes(wave))unlocks=Math.min(Pack.summary(bag).locked,unlocks+2);
       $('start').querySelector('span').textContent='开始第 '+nextWave+' 波';
       $('readyControls').hidden=false;$('shop').hidden=false;Scene.clear();
       hide();grid.render();update();shop();
       if(unlocks)toast('整理背包时，点击绿色加号可扩展 '+unlocks+' 格');
     }
-    modal('reward',title('crown','第 '+wave+' 波胜利'),intro('击败 '+s.waveKills+' 只怪物，获得 '+(s.coins-previousGold)+' 金币。选择一项技能加入循环。')+
+    modal('reward',title('crown',(endless()?'无尽 · ':'')+'第 '+wave+' 波胜利'),intro('击败 '+s.waveKills+' 只怪物，获得 '+(s.coins-previousGold)+' 金币。选择一项技能加入循环。')+
       '<div class="cards">'+cards+'</div>'+actions(btn('skip','跳过选卡　+'+price(extra))),
       {skip(){s.coins+=extra;enterShop()},take(id){Battle.addSkill(s,id);enterShop()}},null,true);
   }
@@ -1509,18 +1580,22 @@ globalThis.Battle={skills,create,step,start,configure,addSkill,removeSkill,cd,du
     UI.chord(s.phase!=='dead');
     if(s.phase==='cleared'){reward();return}
     const win=s.phase==='won';
-    modal('result',title(win?'crown':'heart',win?'林地守卫成功！':'本次冒险结束'),
+    const ended=endless(),cleared=Math.max(0,s.wave-1);
+    modal('result',title(win?'crown':'heart',win?'林地守卫成功！':ended?'无尽挑战结束':'本次冒险结束'),
       '<div class="victory">'+portrait(win?'chest':activeHero)+'</div>'+
-      intro(win?'古树领主倒下了，森林再次安静下来。':'倒在了第 '+s.wave+' 波。试试多装备一件武器，或调整星标的位置。')+
-      '<div class="figures"><div>抵达波次<b>'+s.wave+' / 10</b></div><div>击杀<b>'+s.kills+'</b></div><div>金币<b>'+s.coins+'</b></div><div>战斗用时<b>'+time(totalTime)+'</b></div></div>'+
-      actions(btn('change','重新选人'),btn('again','再来一局','primary')),
-      {again:()=>reset(activeHero),change(){reset(activeHero);selectHero()}},null);
+      intro(win?'十波挑战完成！可保留背包、技能和金币，补给后从第 11 波继续。':ended?
+        (cleared>previousBest?'刷新纪录！':'')+'本局通过 '+cleared+' 波，最高通过 '+best+' 波。':
+        '倒在了第 '+s.wave+' 波。试试多装备一件武器，或调整星标的位置。')+
+      '<div class="figures"><div>抵达波次<b>'+s.wave+(ended?'':' / 10')+'</b></div><div>击杀<b>'+s.kills+'</b></div><div>金币<b>'+s.coins+'</b></div><div>战斗用时<b>'+time(totalTime)+'</b></div></div>'+
+      actions(btn('change','重新选人'),btn('again','再来一局',win?'secondary':'primary'),win?btn('continue','进入无尽模式','primary'):''),
+      {again:()=>reset(activeHero),change(){reset(activeHero);selectHero()},continue(){if(Battle.continueEndless(s))reward()}},null);
   }
   function start(){
     if(UI.active||!ready())return;
-    UI.enable();hideTip();keys.clear();Scene.clear();previousGold=s.coins;
-    Battle.start(s,nextWave);$('heroSwitch').hidden=true;$('hero').title='查看本波统计';
-    $('readyControls').hidden=true;$('waveNotice').textContent=nextWave===10?'古树领主来袭':nextWave===5?'精英来袭':'第 '+nextWave+' 波';$('waveNotice').hidden=false;
+    UI.enable();hideTip();$('toast').hidden=true;keys.clear();Scene.clear();previousGold=s.coins;
+    Battle.start(s,nextWave);showMode();$('heroSwitch').hidden=true;$('hero').title='查看本波统计';
+    const waveKind=Battle.waveType(nextWave);
+    $('readyControls').hidden=true;$('waveNotice').textContent=waveKind==='boss'?'古树领主来袭':waveKind==='elite'?'精英来袭':'第 '+nextWave+' 波';$('waveNotice').hidden=false;
     grid.render();update();UI.tone(392,.14,.06,'triangle');UI.tone(587,.2,.067,'triangle',.08);
   }
   $('start').onclick=start;$('shop').onclick=shop;$('hero').onclick=selectHero;

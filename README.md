@@ -16,6 +16,7 @@
 - [05_角色与怪物属性框架规范.md](docs/05_角色与怪物属性框架规范.md) — 已定稿的属性字典、伤害与冷却结算、怪物和异常状态契约
 - [06_角色天赋、技能效果、遗物与海克斯的模块化 JSON 配置规范](docs/06_角色天赋_技能效果_遗物_海克斯模块化JSON配置规范.md) — v1 设计稿，附 [JSON Schema](json/modules/modules.schema.json)、[四类示例](json/modules/examples/)、[校验脚本](json/modules/validate.ps1)和[回归测试](json/modules/test-validation.ps1)
 - [07_背包物品与星标系统](docs/07_背包物品与星标系统.md) — v0.2 评审稿，含[击杀扩格](docs/07_背包物品与星标系统.md#expansion)、[固定格暂存区与遗物](docs/07_背包物品与星标系统.md#storage)、[三槽镶嵌与宝石融合升级](docs/07_背包物品与星标系统.md#gems)、星标联动、装备合成提案与槽位装卸
+- [08_武器与攻击](docs/08_武器与攻击.md) — v0.1 评审稿，含[五把武器的试算值](docs/08_武器与攻击.md#weapon-templates)、自动索敌、近战扇区、弹道碰撞、穿透与弹射、[重复命中与点火](docs/08_武器与攻击.md#hit-rules)及验收用例
 
 ### Excel 表格数据（`csv/`，UTF-8 BOM 编码可直接用 Excel 打开）
 - [01_英雄列表.csv](csv/01_英雄列表.csv) — 65 位英雄三维成长、技能、天赋、出战与专属

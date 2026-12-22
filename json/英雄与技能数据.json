@@ -1,0 +1,5063 @@
+{
+  "meta": {
+    "mapName": "英雄战歌",
+    "version": "2.88",
+    "sourceFile": "F55DC8DE107C6F22629EC73AD420F3F4.w3x",
+    "heroCount": 65,
+    "skillCount": 197,
+    "comboCount": 56
+  },
+  "heroes": [
+    {
+      "id": 1,
+      "name": "斧王",
+      "tier": "C",
+      "faction": "魔兽",
+      "growth": "35 / 15 / 13",
+      "weaponEffect": "重武器",
+      "unlock": "默认",
+      "skill": {
+        "name": "反击螺旋",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "被攻击时概率对范围敌人造成伤害",
+        "desc": "被攻击时有6/9/12%机率发动反击螺旋,对周围敌人造成攻击*1.5伤害"
+      },
+      "talent": {
+        "name": "斧王天赋",
+        "maxLevel": 3,
+        "desc": "增加【同阵营】英雄20/25/50点力量"
+      },
+      "deploy": {
+        "desc": "出战时携带专属【兽人之血】"
+      },
+      "deployExclusive": {
+        "name": "兽人之血",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "每杀敌1人增加1点力量\n每1000层提供20%力量增幅\n\n累计杀敌加成：0/0%"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 2,
+      "name": "剑圣",
+      "tier": "C",
+      "faction": "魔兽",
+      "growth": "17 / 28 / 13",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "跳劈",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "增加暴击率",
+        "desc": "增加8/12/16%的暴击率"
+      },
+      "talent": {
+        "name": "剑圣天赋",
+        "maxLevel": 3,
+        "desc": "增加【同阵营】英雄5/10/15%的暴击伤害"
+      },
+      "deploy": {
+        "desc": "将大招替换为【剑刃风暴】"
+      },
+      "deployExclusive": {
+        "name": "剑刃风暴",
+        "cooldown": "",
+        "manaCost": 80,
+        "desc": "剑圣旋转对周围300码敌人造成总共攻击*20点伤害，期间免疫伤害并增加100%移速但是无法攻击，持续4秒【伤害频率为0.2秒】"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 3,
+      "name": "兽王",
+      "tier": "B",
+      "faction": "魔兽",
+      "growth": "23 / 15 / 16",
+      "weaponEffect": "重武器",
+      "unlock": "默认",
+      "skill": {
+        "name": "动物伙伴",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "携带一只豪猪",
+        "desc": "携带一只豪猪，豪猪根据技能等级拥有：毒箭/溅射/再生三个技能\n攻击：100+英雄攻击力的200/300/400%\n生命：1000+英雄生命的200/300/400%\n每分钟+20%攻击速度，上限300%\n每分钟+10点护甲，上限150\n敌人的技能伤害对豪猪降低20%\n\n点击选中豪猪或者花费1水晶复活豪猪\n是否自动复活豪猪：[实时数值]"
+      },
+      "talent": {
+        "name": "兽王天赋",
+        "maxLevel": 3,
+        "desc": "增加所有英雄7/10/20点力量"
+      },
+      "deploy": {
+        "desc": "将1张【野性呼唤】加入你的技能池"
+      },
+      "deployExclusive": null,
+      "extraDeploys": []
+    },
+    {
+      "id": 4,
+      "name": "幻影刺客",
+      "tier": "B",
+      "faction": "魔兽",
+      "growth": "11 / 37 / 9",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "模糊",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "增加免疫率",
+        "desc": "增加15/20/25%的免疫率"
+      },
+      "talent": {
+        "name": "幻影刺客天赋",
+        "maxLevel": 3,
+        "desc": "增加所有英雄7/10/20点敏捷"
+      },
+      "deploy": {
+        "desc": "出战时携带专属【恩赐解脱】"
+      },
+      "deployExclusive": {
+        "name": "恩赐解脱",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "被动增加5%的暴击率和200%暴击伤害，暴击时增加3点敏捷并且-0%攻击间隔，持续0次攻击\n\n当前敏捷：0"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 5,
+      "name": "秀逗魔导师",
+      "tier": "C",
+      "faction": "魔兽",
+      "growth": "9 / 15 / 38",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "炽魂",
+        "maxLevel": 3,
+        "cooldown": 6,
+        "shortDesc": "释放技能增加攻速",
+        "desc": "施法技能后降低40/50/60%攻击间隔，持续3秒\n冷却：6秒"
+      },
+      "talent": {
+        "name": "秀逗魔导师天赋",
+        "maxLevel": 3,
+        "desc": "增加【同阵营】英雄20/25/50点智力"
+      },
+      "deploy": {
+        "desc": "出战时携带专属【魔法书】"
+      },
+      "deployExclusive": {
+        "name": "魔法书",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "等级到达1/15/30/45级时，加入1张随机绿/蓝/紫/橙品阶的技能[实时数值]"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 6,
+      "name": "伐木机",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "40 / 8 / 10",
+      "weaponEffect": "重武器",
+      "unlock": "商城:木材礼包",
+      "skill": {
+        "name": "活性护甲",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "伤害减免",
+        "desc": "受到伤害时提升6/9/12点护甲，持续3秒，最多可叠加15层"
+      },
+      "talent": {
+        "name": "伐木机天赋",
+        "maxLevel": 1,
+        "desc": "增加100的开局木材"
+      },
+      "deploy": {
+        "desc": "出战时携带专属【伐木工具】"
+      },
+      "deployExclusive": {
+        "name": "伐木工具",
+        "cooldown": 120,
+        "manaCost": "",
+        "desc": "每间隔120秒在身边砍伐一棵树，随机获得50/500/2500点木材(概率为70%/25%/5%)，同时队友获得40%\n被动：杀敌木材+1\n\n目前已获得木材：0"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 7,
+      "name": "炼金术士",
+      "tier": "S",
+      "faction": "魔兽",
+      "growth": "39 / 14 / 12",
+      "weaponEffect": "重武器",
+      "unlock": "地图Lv.7，商城:风语者的祝福",
+      "skill": {
+        "name": "贪婪",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "杀敌额外获得金钱",
+        "desc": "杀敌获得额外35/50/70金币"
+      },
+      "talent": {
+        "name": "炼金术士天赋",
+        "maxLevel": 1,
+        "desc": "杀敌金币收益+8"
+      },
+      "deploy": {
+        "desc": "将大招替换为【化学狂暴】"
+      },
+      "deployExclusive": {
+        "name": "化学狂暴",
+        "cooldown": "",
+        "manaCost": 150,
+        "desc": "额外提供500*英雄等级点生命回复/秒\n攻击间隔-40%\n攻击速度+200%\n最大生命回复+5%\n持续8秒"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 8,
+      "name": "玛维·影歌",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "16 / 51 / 15",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "影袭",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "降低精英怪生命",
+        "desc": "每当出现新的精英怪时，有100%的概率减少其70/80/95%的最大生命值"
+      },
+      "talent": {
+        "name": "玛维·影歌天赋",
+        "maxLevel": 3,
+        "desc": "增加【同阵营】英雄20/25/50点敏捷"
+      },
+      "deploy": {
+        "desc": "将初始的【雷击】替换为【刀扇】"
+      },
+      "deployExclusive": null,
+      "extraDeploys": []
+    },
+    {
+      "id": 9,
+      "name": "凯恩血蹄",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "68 / 9 / 4",
+      "weaponEffect": "重武器",
+      "unlock": "默认",
+      "skill": {
+        "name": "强壮",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "增加额外生命值",
+        "desc": "增加2000/3000/4000+800/1200/2000*英雄等级的生命值，增加15/20/30生命增幅"
+      },
+      "talent": {
+        "name": "凯恩血蹄天赋",
+        "maxLevel": 3,
+        "desc": "增加【同阵营】英雄300/450/900点生命值"
+      },
+      "deploy": {
+        "desc": "出战时携带专属【牛头人图腾】"
+      },
+      "deployExclusive": {
+        "name": "牛头人图腾",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "护甲+80\n护甲增幅+80%\n先祖之魂：每15秒召唤先祖之魂对周围600码敌人造成生命*1点伤害，并晕眩2秒"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 10,
+      "name": "吉安娜",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "11 / 13 / 47",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "女皇号召",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "遇见村民，让其加入阵营",
+        "desc": "每波敌人进攻时都会有50/60/70%的概率遇到村民，40秒内靠近并点击村民进行对话后可以让他们加入你的阵营\n攻击/生命继承英雄的150%\n攻击速度为15%*当前波数\n护甲固定为50\n农民有10%概率变为骑士，会使得他的生命值、护甲提升100%并且，每秒回复3%生命值\n拥有70%魔抗和技能-冲锋\n\n吉安娜最多能有5个农民"
+      },
+      "talent": {
+        "name": "吉安娜天赋",
+        "maxLevel": 3,
+        "desc": "增加所有英雄5/10/15点法力值"
+      },
+      "deploy": {
+        "desc": "出战时携带【吉安娜的魔杖】"
+      },
+      "deployExclusive": {
+        "name": "吉安娜的魔杖",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "在等级到达5/20/35/50/65/80/技能奖励级时获得一本技能书"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 11,
+      "name": "萨尔",
+      "tier": "B",
+      "faction": "魔兽",
+      "growth": "15 / 16 / 42",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "领袖",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "遇见村民，获得物资",
+        "desc": "每波敌人进攻时都会有50/60/70%的概率遇到村民，40秒内靠近并点击村民进行并对话，他们会给予你物资"
+      },
+      "talent": {
+        "name": "萨尔天赋",
+        "maxLevel": 3,
+        "desc": "增加10/20/30英雄熟练度获取速度"
+      },
+      "deploy": {
+        "desc": "出战时携带【毁灭之锤】"
+      },
+      "deployExclusive": {
+        "name": "毁灭之锤",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "攻击时有8%的概率召唤大锤子砸向目标敌人区域，造成攻击*4点伤害并眩晕普通单位1.5秒"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 12,
+      "name": "安度因",
+      "tier": "B",
+      "faction": "魔兽",
+      "growth": "12 / 13 / 45",
+      "weaponEffect": "无",
+      "unlock": "地图Lv.3，商城:金币礼包",
+      "skill": {
+        "name": "圣光的力量",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "增加每秒充能",
+        "desc": "每秒充能+12/18/24"
+      },
+      "talent": {
+        "name": "安度因天赋",
+        "maxLevel": 3,
+        "desc": "增加【同阵营】英雄10/15/20点智力"
+      },
+      "deploy": {
+        "desc": "将初始的【魔法盾】替换为【真·圣光治疗】"
+      },
+      "deployExclusive": null,
+      "extraDeploys": []
+    },
+    {
+      "id": 13,
+      "name": "麦迪文",
+      "tier": "B",
+      "faction": "魔兽",
+      "growth": "9 / 7 / 61",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "守护者",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "增加攻击速度和攻击力",
+        "desc": "周围800码范围内每存在一个普通单位时增加1层被动(非普通/Boss单位增加3/20层)，最多可叠加100层\n每层被动+2.5/3/4%攻击力，-0.4/0.45/0.5%攻击间隔"
+      },
+      "talent": {
+        "name": "麦迪文-天赋",
+        "maxLevel": 3,
+        "desc": "增加怪物超限失败延迟时间1/2/3秒"
+      },
+      "deploy": {
+        "desc": "出战时携带【麦迪文的诅咒】"
+      },
+      "deployExclusive": {
+        "name": "麦迪文的诅咒",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "法力回复效果+40%\n每1点额外法力值，增加8点主属性(0)\n技能组中拥有[动态]个技能时，提升[动态]%主属性增幅\n当前增幅:[实时数值]%"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 14,
+      "name": "希尔瓦娜斯",
+      "tier": "S",
+      "faction": "魔兽",
+      "growth": "16 / 41 / 18",
+      "weaponEffect": "无",
+      "unlock": "商城:钻石礼包",
+      "skill": {
+        "name": "复仇的精灵",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "攻击时有概率降低攻击间隔，提高攻击充能",
+        "desc": "攻击时20/30/40%黑化（攻击间隔 -30%，攻击充能+10）持续3秒\n冷却5秒"
+      },
+      "talent": {
+        "name": "希尔瓦娜斯-天赋",
+        "maxLevel": 1,
+        "desc": "杀敌基础攻击+2"
+      },
+      "deploy": {
+        "desc": "出战时携带【索利达尔·群星之怒】"
+      },
+      "deployExclusive": {
+        "name": "索利达尔·群星之怒",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "攻击间隔-10%\n当英雄到达不同等级时，索利达尔·群星之怒会获得特殊的能力\n随等级解锁：射程加成\n随等级解锁：攻击目标+1\n随等级解锁：攻击间隔减少\n随等级解锁：额外攻击目标\n随等级解锁：技能栏数目+1"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 15,
+      "name": "玛法里奥",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "21 / 22 / 39",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "和谐",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "回合开始时获得生命与魔法恢复",
+        "desc": "每波敌人进攻时会回复50/60/70%的生命值和20/30/40%法力值"
+      },
+      "talent": {
+        "name": "玛法里奥-天赋",
+        "maxLevel": 3,
+        "desc": "增加所有英雄0.2/0.4/0.6成长三围"
+      },
+      "deploy": {
+        "desc": "出战时携带【玛法里奥的祝福】"
+      },
+      "deployExclusive": {
+        "name": "玛法里奥的祝福",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "点击使用获得效果\n视为你已经使用了6次技能书"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 16,
+      "name": "阿尔萨斯",
+      "tier": "S",
+      "faction": "魔兽",
+      "growth": "51 / 14 / 17",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "冰封王座",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "杀敌时晕眩其他单位",
+        "desc": "普攻击杀敌人时会冰冻周围500码的敌人1秒，并造成攻击力*2/3/4点伤害，有3秒的冷却间隔"
+      },
+      "talent": {
+        "name": "阿尔萨斯-天赋",
+        "maxLevel": 3,
+        "desc": "增加所有英雄2/4/6点成长三围"
+      },
+      "deploy": {
+        "desc": "出战时携带【未激活的霜之哀伤】"
+      },
+      "deployExclusive": {
+        "name": "未激活的霜之哀伤",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "杀敌力量/智力/敏捷+0.8\n杀敌1500后，将其转化为真·霜之哀伤（可与遗物获得的霜之哀伤效果叠加）\n真·霜之哀伤：击杀非精英单位时有[动态]%的概率奴役该单位，持续[动态]秒\n\n属性加成：[实时数值]"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 17,
+      "name": "铜须",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "53 / 13 / 10",
+      "weaponEffect": "重武器",
+      "unlock": "地图Lv.3，商城:风语者的祝福",
+      "skill": {
+        "name": "锻造大师",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "降低强化装备所需金币",
+        "desc": "强化装备所需的金币减少250/300/400*品阶^2.5\n[实时数值]"
+      },
+      "talent": {
+        "name": "铜须-天赋",
+        "maxLevel": 1,
+        "desc": "装备升级失败时，返回40%所消耗的资源"
+      },
+      "deploy": {
+        "desc": "出战时携带【矮人铁锤】"
+      },
+      "deployExclusive": {
+        "name": "矮人铁锤",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "每10级为你的装备附魔1次属性（附魔的强度会等级提升而提升）[实时数值]"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 18,
+      "name": "伊利丹",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "23 / 47 / 14",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "恶魔猎手",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "击杀精英怪获得属性加成",
+        "desc": "在击杀精英怪后会收割他的灵魂，增加当前基础主属性的2/2.5/3%，单次不能超过500\n\n属性加成：0"
+      },
+      "talent": {
+        "name": "伊利丹-天赋",
+        "maxLevel": 3,
+        "desc": "增加【同阵营】英雄30/50/100点攻击力"
+      },
+      "deploy": {
+        "desc": "出战时携带【埃辛诺斯之力】"
+      },
+      "deployExclusive": {
+        "name": "埃辛诺斯之力",
+        "cooldown": 25,
+        "manaCost": "",
+        "desc": "主动:化身为恶魔形态，持续7秒\n\n恶魔形态：\n-降低30%的攻击间隔\n-攻击距离+500码\n-攻击目标＋2\n\n被动：杀敌基础主属性+0.3"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 19,
+      "name": "瓦莉拉",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "13 / 41 / 17",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "寻宝",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "杀敌时有概率获得宝箱",
+        "desc": "杀敌时有1/1.5/2%概率掉落宝箱"
+      },
+      "talent": {
+        "name": "瓦莉拉-天赋",
+        "maxLevel": 3,
+        "desc": "增加【敏捷系】英雄1/2/3免疫率"
+      },
+      "deploy": {
+        "desc": "出战时携带【暗影斗篷】"
+      },
+      "deployExclusive": {
+        "name": "暗影斗篷",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "增加8%的免疫率。当成功免疫时攻击间隔-50%，持续1.5秒"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 20,
+      "name": "塞纳留斯",
+      "tier": "B",
+      "faction": "魔兽",
+      "growth": "23 / 26 / 30",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "自然",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "杀敌时有概率获得木材",
+        "desc": "杀敌时有5%概率将对方转换为12/18/24木头\n\n当前已转化木材：[实时数值]"
+      },
+      "talent": {
+        "name": "塞纳留斯-天赋",
+        "maxLevel": 3,
+        "desc": "增加所有英雄150/300/600生命值"
+      },
+      "deploy": {
+        "desc": "出战时携带【自然之力】"
+      },
+      "deployExclusive": {
+        "name": "自然之力",
+        "cooldown": 45,
+        "manaCost": "",
+        "desc": "将所有的木头转换为1只树精，持续45秒；当树精死亡后你可以获得等同消耗量100%的木头\n-攻击/生命值继承英雄的200%*(1+木头/300)\n-攻速为150%*(1+木头/1000)\n-每6秒用藤蔓击飞周围250*(1+木头/1000)码普通敌人1.5秒\n-敌人的技能伤害对树精降低70%\n\n当前已转化木材：[实时数值]"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 21,
+      "name": "加洛德",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "21 / 38 / 12",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "剑舞",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "释放技能后对前方造成伤害",
+        "desc": "每释放3个技能，对前方大力劈斩造成攻击*3/4/5点伤害"
+      },
+      "talent": {
+        "name": "加洛德-天赋",
+        "maxLevel": 3,
+        "desc": "增加所有英雄3/4/8%攻击速度"
+      },
+      "deploy": {
+        "desc": "将大招替换为【凌空重击】"
+      },
+      "deployExclusive": {
+        "name": "凌空重击",
+        "cooldown": "",
+        "manaCost": 75,
+        "desc": "往目标方向跳去(至多600码)，滞空时间获得45%免疫率。落地后对周围400码敌人造成攻击*15点伤害(可以暴击)并减速50%，持续2秒"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 22,
+      "name": "古尔丹",
+      "tier": "S",
+      "faction": "魔兽",
+      "growth": "16 / 21 / 47",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "巫毒",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "释放技能回复蓝量",
+        "desc": "释放3个技能回复10/15/20点法力值"
+      },
+      "talent": {
+        "name": "古尔丹-天赋",
+        "maxLevel": 1,
+        "desc": "增加所有英雄1魔法恢复"
+      },
+      "deploy": {
+        "desc": "出战时携带【邪恶灵魂之蛊】"
+      },
+      "deployExclusive": {
+        "name": "邪恶灵魂之蛊",
+        "cooldown": 30,
+        "manaCost": "",
+        "desc": "当周围1000码内每125个敌人死亡时为其增加1点充能，充能上限10\n点击释放召唤等同于充能数的灵魂为你作战\n在灵魂消亡时你会回复1%的最大法力值\n(攻击间隔0.5下/s，生命/攻击继承150%，护甲50，持续25秒)\n已收集灵魂：[实时数值]"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 23,
+      "name": "提里奥弗丁",
+      "tier": "S",
+      "faction": "魔兽",
+      "growth": "63 / 23 / 31",
+      "weaponEffect": "重武器",
+      "unlock": "默认",
+      "skill": {
+        "name": "奉献",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "杀敌加额外经验",
+        "desc": "杀敌额外经验+2/2.5/3"
+      },
+      "talent": {
+        "name": "提里奥弗丁-天赋",
+        "maxLevel": 1,
+        "desc": "增加所有英雄15%经验获取率"
+      },
+      "deploy": {
+        "desc": "出战时携带【未觉醒的灰烬使者】"
+      },
+      "deployExclusive": {
+        "name": "未觉醒的灰烬使者",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "每杀10个敌人增加1点充能，每点充能增加0.5%的攻击力，充能到达100后觉醒。\n当前攻击增幅：0%\n\n【觉醒的灰烬使者】\n+200%攻击力\n仲裁：攻击时由目标周围400码敌人平摊本次伤害"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 24,
+      "name": "安东尼达斯",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "3 / 15 / 52",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "大法师",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "间隔时间自动施法技能",
+        "desc": "每过9/7/5秒释放技能池中的1张随机技能"
+      },
+      "talent": {
+        "name": "安东尼达斯-天赋",
+        "maxLevel": 3,
+        "desc": "增加同阵营英雄300/450/900生命值"
+      },
+      "deploy": {
+        "desc": "将【雷击】替换为【火球术】"
+      },
+      "deployExclusive": null,
+      "extraDeploys": []
+    },
+    {
+      "id": 25,
+      "name": "维纶",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "10 / 10 / 45",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "博学",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "降低终极技能的蓝耗",
+        "desc": "终极技能的冷却蓝耗减少10/15/20"
+      },
+      "talent": {
+        "name": "维纶-天赋",
+        "maxLevel": 3,
+        "desc": "增加同阵营英雄10/15/20智力"
+      },
+      "deploy": {
+        "desc": "出战时携带【德莱尼的圣光】"
+      },
+      "deployExclusive": {
+        "name": "德莱尼的圣光",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "你的普通攻击被替换为对目标区域300码敌人造成1次圣光爆轰，造成（攻击+力量+敏捷+智力）*40%点伤害"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 26,
+      "name": "地狱咆哮",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "47 / 26 / 8",
+      "weaponEffect": "重武器",
+      "unlock": "默认",
+      "skill": {
+        "name": "愤怒",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "损失生命获得攻速加成",
+        "desc": "每损失20%生命值，获得30/40/50%攻速"
+      },
+      "talent": {
+        "name": "地狱咆哮-天赋",
+        "maxLevel": 3,
+        "desc": "增加同阵营英雄300/450/900生命值"
+      },
+      "deploy": {
+        "desc": "出战时携带【兽人怒火】"
+      },
+      "deployExclusive": {
+        "name": "兽人怒火",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "当承受致命伤害时无法被致死，持续5秒\n冷却9秒"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 27,
+      "name": "变体精灵",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "5 / 50 / 5",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "转换",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "三围成长的数值等同于主属性成长",
+        "desc": "你的三围成长的数值等同于主属性成长\n三围增幅+25/35/50%"
+      },
+      "talent": {
+        "name": "变体精灵-天赋",
+        "maxLevel": 3,
+        "desc": "增加所有英雄初始三围10/15/30"
+      },
+      "deploy": {
+        "desc": "将大招替换为【波浪形态】"
+      },
+      "deployExclusive": {
+        "name": "波浪形态",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "化为波浪向前涌进，最多800码，对路径上的敌人造成(力量+敏捷+智力)*6[实时数值]点伤害\n如果力量>智力则增大50%的范围并造成1秒眩晕\n如果智力>力量则返还20点蓝量"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 28,
+      "name": "雷德黑手",
+      "tier": "B",
+      "faction": "魔兽",
+      "growth": "24 / 41 / 13",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "猎杀",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "对指定敌人伤害更高",
+        "desc": "对一个目标连续攻击8次后，获得15/20/25%暴击率和50/75/100%攻击速度\n效果会在转移攻击目标3秒后消失"
+      },
+      "talent": {
+        "name": "雷德黑手-天赋",
+        "maxLevel": 3,
+        "desc": "增加所有英雄30/50/100攻击力"
+      },
+      "deploy": {
+        "desc": "出战时携带【幻影分身】"
+      },
+      "deployExclusive": {
+        "name": "幻影分身",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "释放技能时有25%概率召唤一个分身，持续12秒\n分身承受300%伤害，造成50%伤害"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 29,
+      "name": "骷髅弓箭手",
+      "tier": "B",
+      "faction": "魔兽",
+      "growth": "9 / 39 / 13",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "扫射",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "被动增加攻击速度",
+        "desc": "增加40/50/75%攻击速度"
+      },
+      "talent": {
+        "name": "骷髅弓箭手-天赋",
+        "maxLevel": 3,
+        "desc": "【敏捷】系英雄增加5/7/9%攻速"
+      },
+      "deploy": {
+        "desc": "出战时携带【灼热之箭】"
+      },
+      "deployExclusive": {
+        "name": "灼热之箭",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "你的箭矢会带有火焰,在命中敌人时会额外造成攻击*0.4点伤害"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 30,
+      "name": "暗影萨满",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "20 / 10 / 45",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "医疗波",
+        "maxLevel": 3,
+        "cooldown": 20,
+        "shortDesc": "治疗",
+        "desc": "每间隔20秒，治疗自身攻击力*2/2.5/3点生命值，600码内的友军会受到50%的治疗\n每次普攻会降低该技能0.5秒冷却"
+      },
+      "talent": null,
+      "deploy": {
+        "desc": "出战时携带【火蛇图腾】"
+      },
+      "deployExclusive": {
+        "name": "火蛇图腾",
+        "cooldown": 15,
+        "manaCost": "",
+        "desc": "被动1：所有召唤物存活时间+2秒\n被动2：每间隔15秒，召唤5只毒蛇守卫，持续12秒\n继承属性:\n攻击力:50%\n生命:20%\n攻击间隔:0.8\n技能:淬毒武器"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 31,
+      "name": "圣骑士",
+      "tier": "B",
+      "faction": "魔兽",
+      "growth": "38 / 13 / 18",
+      "weaponEffect": "重武器",
+      "unlock": "默认",
+      "skill": {
+        "name": "圣骑士信仰",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "治疗",
+        "desc": "护甲+40/50/60\n\n每10点护甲增加1/1.2/1.5%的主属性增幅\n当前增幅：10%"
+      },
+      "talent": null,
+      "deploy": null,
+      "deployExclusive": {
+        "name": "圣骑士徽章",
+        "cooldown": 25,
+        "manaCost": "",
+        "desc": "回复自身100%生命值，增加200点护甲和200%攻速，持续5秒\n\n周围500码友军享有40%的效果"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 32,
+      "name": "赵云",
+      "tier": "A",
+      "faction": "中华",
+      "growth": "23 / 42 / 17",
+      "weaponEffect": "刀剑",
+      "unlock": "商城:首冲礼包",
+      "skill": {
+        "name": "龙胆",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "损失生命增加免疫率，降低攻击间隔",
+        "desc": "每损失20%生命值，增加6/8/10%免疫率，降低7/9/11%攻击间隔"
+      },
+      "talent": {
+        "name": "赵云-天赋",
+        "maxLevel": 1,
+        "desc": "增加所有英雄500基础攻击"
+      },
+      "deploy": {
+        "desc": "将大招替换为【亮银枪】"
+      },
+      "deployExclusive": {
+        "name": "亮银枪",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "将亮银枪扔至前方800码对途径的敌人造成攻击*6的伤害，并将技能替换为【冲刺】\n5秒后自动收回亮银枪\n被动：普攻回血+80，普攻回血效果+25%\n\n冲刺后镜头跟随：[实时数值]"
+      },
+      "extraDeploys": [
+        {
+          "name": "冲刺",
+          "cooldown": "",
+          "manaCost": "",
+          "desc": "冲刺到亮银枪的位置，对途径的敌人造成攻击*10的伤害并击飞，之后将技能替换为【亮银枪】"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "关羽",
+      "tier": "A",
+      "faction": "中华",
+      "growth": "50 / 19 / 12",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "武圣",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "生命值提供额外的攻击",
+        "desc": "每150点生命值增加8/10/12点基础攻击\n目前增加攻击：0"
+      },
+      "talent": {
+        "name": "关羽-天赋",
+        "maxLevel": 3,
+        "desc": "增加同阵营英雄100/150/200生命值"
+      },
+      "deploy": {
+        "desc": "出战时携带【青龙偃月刀】"
+      },
+      "deployExclusive": {
+        "name": "青龙偃月刀",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "过关斩将：每过12秒将会舞动青龙偃月刀2秒，每秒对400码范围敌人造成攻击*2点伤害\n\n青龙偃月刀可以使用水晶强化\n[实时数值]"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 34,
+      "name": "吕布",
+      "tier": "S",
+      "faction": "中华",
+      "growth": "63 / 21 / 6",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "无双",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "主属性提供额外的攻击",
+        "desc": "每点主属性额外增加0.9/1.2/1.5攻击\n当前加成：0"
+      },
+      "talent": {
+        "name": "吕布-天赋",
+        "maxLevel": 1,
+        "desc": "增加所有英雄200点基础主属性"
+      },
+      "deploy": {
+        "desc": "【方天画戟】将替代你的武器"
+      },
+      "deployExclusive": null,
+      "extraDeploys": []
+    },
+    {
+      "id": 35,
+      "name": "貂蝉",
+      "tier": "C",
+      "faction": "中华",
+      "growth": "13 / 20 / 37",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "闭月",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "回合开始获得水晶",
+        "desc": "每3波获得7/9/11颗水晶\n\n累计获得的水晶：0"
+      },
+      "talent": {
+        "name": "貂蝉-天赋",
+        "maxLevel": 3,
+        "desc": "增加同阵营英雄2/3/4免疫率"
+      },
+      "deploy": {
+        "desc": "出战时携带【美人计】"
+      },
+      "deployExclusive": {
+        "name": "美人计",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "每过3秒会魅惑周围800码至多2个普通小兵去帮你攻击敌人，持续5秒。"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 36,
+      "name": "周瑜",
+      "tier": "B",
+      "faction": "中华",
+      "growth": "16 / 29 / 35",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "英姿",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "回合开始全体英雄增加攻速",
+        "desc": "每波开始时全体英雄攻击间隔降低25/30/35%，持续18秒。自身享有双倍效果"
+      },
+      "talent": {
+        "name": "周瑜-天赋",
+        "maxLevel": 3,
+        "desc": "增加同阵营英雄15/20/25智力"
+      },
+      "deploy": {
+        "desc": "出战时携带【火神印记】"
+      },
+      "deployExclusive": {
+        "name": "火神印记",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "敌人攻击你时会有12%的概率被火焰灼烧，每秒造成攻击*1点伤害，持续3秒，可叠加。当敌人因为该效果死亡时你会增加0.5%的攻击速度\n\n累计增加的攻速：0%"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 37,
+      "name": "李白",
+      "tier": "SS",
+      "faction": "中华",
+      "growth": "18 / 56 / 23",
+      "weaponEffect": "刀剑",
+      "unlock": "商城:王者礼包",
+      "skill": {
+        "name": "将进酒",
+        "maxLevel": 3,
+        "cooldown": 1,
+        "shortDesc": "每间隔一段时间获得一个攻击增益效果",
+        "desc": "主动点击，可以切换当前加成buff\n状态：[实时数值]->[实时数值]\n狂舞：获得30/40/50%的溅射并无视单位碰撞\n酒仙：减少30/40/50%的攻击间隔\n酣醉：获得30/40/50%暴击率"
+      },
+      "talent": {
+        "name": "李白-天赋",
+        "maxLevel": 1,
+        "desc": "增加所有英雄5%暴击几率和150%暴击伤害"
+      },
+      "deploy": {
+        "desc": "将终极技能替换为【青莲剑歌】"
+      },
+      "deployExclusive": {
+        "name": "青莲剑歌",
+        "cooldown": "",
+        "manaCost": 100,
+        "desc": "主动：腾空而起变为无敌，并对周围800码内的敌人在1.2秒内共造成12次斩击，每次斩击视作普通攻击\n在20/40/60级时，斩击次数增加至15/18/24\n(施法后会在原地留下一个幻象，直至施法结束)"
+      },
+      "extraDeploys": [
+        {
+          "name": "青莲剑歌-甄",
+          "cooldown": "",
+          "manaCost": "",
+          "desc": "青莲剑歌赋予了李白不一样的能力\n普攻回血+200\n暴击率+5\n杀敌主属性+1\n杀敌攻击增幅+0.02%\n\n当前加成：0/0%"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "甄姬",
+      "tier": "A",
+      "faction": "中华",
+      "growth": "11 / 24 / 35",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "洛神",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "失去最大生命值，获得每秒充能",
+        "desc": "生命上限-30%，每秒充能增加20/25/30"
+      },
+      "talent": {
+        "name": "甄姬-天赋",
+        "maxLevel": 3,
+        "desc": "增加智力系英雄0.4/0.5/0.6法力回复"
+      },
+      "deploy": {
+        "desc": "出战时携带【洛神赋】"
+      },
+      "deployExclusive": {
+        "name": "洛神赋",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "曼妙：视为所有羁绊已拥有一张白色品质的卡\n技能冷却-15%"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 39,
+      "name": "花木兰",
+      "tier": "S",
+      "faction": "中华",
+      "growth": "49 / 29 / 12",
+      "weaponEffect": "刀剑",
+      "unlock": "商城:巾帼礼包",
+      "skill": {
+        "name": "巾帼",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "减少复活时间，复活后回复魔法",
+        "desc": "减少2秒复活所需要的时间。复活后会回复12/16/20%的最大法力值"
+      },
+      "talent": {
+        "name": "花木兰-天赋",
+        "maxLevel": 1,
+        "desc": "减少所有英雄3秒复活所需要的的时间"
+      },
+      "deploy": {
+        "desc": "出战时携带【木兰剑】"
+      },
+      "deployExclusive": {
+        "name": "木兰剑",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "主动：[动态]\n-每秒消耗15点蓝量\n-攻击间隔-25%\n-攻击+75%\n-攻击距离+200码\n-普攻回血+等级*80\n-每攻击3次释放一道剑气波，对沿途的敌人造成攻击*3点伤害\n\n被动：每杀敌2人增加1点全属性\n已增加全属性：0"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 40,
+      "name": "张无忌",
+      "tier": "A",
+      "faction": "中华",
+      "growth": "40 / 21 / 18",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "九阳神功",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "杀敌增加生命上限",
+        "desc": "杀敌提升30/40/50点生命值\n目前累计增加：0"
+      },
+      "talent": {
+        "name": "张无忌-天赋",
+        "maxLevel": 3,
+        "desc": "增加所有英雄80/120/160生命值"
+      },
+      "deploy": {
+        "desc": "将终极技能替换为【乾坤大挪移】"
+      },
+      "deployExclusive": {
+        "name": "乾坤大挪移",
+        "cooldown": "",
+        "manaCost": 35,
+        "desc": "控制并旋转周围500所有敌人(非boss)，并且每0.5秒对他们造成攻击*2点伤害，持续2秒。\n在10秒内连续使用会导致每次蓝耗上升100%，但是伤害也增加100%，最多叠加3层\n当前层数：0"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 41,
+      "name": "郭靖",
+      "tier": "S",
+      "faction": "中华",
+      "growth": "57 / 14 / 17",
+      "weaponEffect": "重武器",
+      "unlock": "默认",
+      "skill": {
+        "name": "九阴真经",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "杀敌增加基础攻击",
+        "desc": "杀敌提升2.5/3/3.5点基础攻击\n目前累计增加：0"
+      },
+      "talent": {
+        "name": "郭靖-天赋",
+        "maxLevel": 3,
+        "desc": "增加力量系英雄0.1/0.2/0.3护盾强度"
+      },
+      "deploy": {
+        "desc": "将终极技能替换为【降龙十八掌】"
+      },
+      "deployExclusive": {
+        "name": "降龙十八掌",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "向周围600打出降龙十八掌直接震飞敌人，并造成攻击*10点的伤害(触发暴击)，如果该单位在震飞到墙体会反弹造成等额伤害\n每次释放后永久提升0.6%攻击增幅\n当前攻击增幅：0%"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 42,
+      "name": "杨过",
+      "tier": "B",
+      "faction": "中华",
+      "growth": "39 / 12 / 19",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "玉女心经",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "技能能量消耗降低",
+        "desc": "技能能量消耗减少25/30/40"
+      },
+      "talent": {
+        "name": "杨过-天赋",
+        "maxLevel": 3,
+        "desc": "增加同阵营英雄20/30/40攻击力"
+      },
+      "deploy": {
+        "desc": "出战时携带【玄铁重剑】"
+      },
+      "deployExclusive": {
+        "name": "玄铁重剑",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "溅射+25%\n基础攻击+英雄等级*75\n\n玄铁：攻击速度无法被提升，每1%的攻击速度将会被额外转化成2.5%的攻击增幅。\n目前增幅：0% -> 0%"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 43,
+      "name": "司马懿",
+      "tier": "A",
+      "faction": "中华",
+      "growth": "15 / 13 / 46",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "鬼才",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "额外的选择技能选项",
+        "desc": "每秒充能+40/50/60%"
+      },
+      "talent": {
+        "name": "司马懿-天赋",
+        "maxLevel": 3,
+        "desc": "【智力】系英雄+0.2/0.3/0.4每秒充能"
+      },
+      "deploy": {
+        "desc": "出战时携带【鬼狼之顾】"
+      },
+      "deployExclusive": {
+        "name": "鬼狼之顾",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "增加1条特殊的技能栏，它不受普攻充能的影响但每秒充能的收益为150%"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 44,
+      "name": "孙悟空",
+      "tier": "S",
+      "faction": "中华",
+      "growth": "29 / 45 / 8",
+      "weaponEffect": "重武器",
+      "unlock": "地图Lv.15，商城:金币礼包",
+      "skill": {
+        "name": "七十二变",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "攻击有概率召唤幻象",
+        "desc": "攻击时有6/8/10%的概率召唤分身，分身造成40%伤害且承受250%的伤害，存在6秒"
+      },
+      "talent": {
+        "name": "孙悟空-天赋",
+        "maxLevel": 3,
+        "desc": "增加所有召唤物1/2/3秒存活时间"
+      },
+      "deploy": {
+        "desc": "出战时携带【金箍】"
+      },
+      "deployExclusive": {
+        "name": "金箍",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "每波开始时会损失当前生命值的50%，然后提升当前3%最大生命值和当前3%攻击力(单次上限400W)\n累计提升生命：0\n累计提升基础攻击：0"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 45,
+      "name": "杨戬",
+      "tier": "A",
+      "faction": "中华",
+      "growth": "21 / 40 / 21",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "天眼",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "对非普通单位造成额外伤害",
+        "desc": "普通攻击对非小兵单位额外造成50/60/70%的伤害"
+      },
+      "talent": {
+        "name": "杨戬-天赋",
+        "maxLevel": 3,
+        "desc": "挑战开启时间提前20/30/40秒"
+      },
+      "deploy": {
+        "desc": "出战时携带【哮天犬剪纸】"
+      },
+      "deployExclusive": {
+        "name": "哮天犬剪纸",
+        "cooldown": 200,
+        "manaCost": "",
+        "desc": "点击消耗剪纸召唤一只哮天犬，哮天犬将只会继承你释放时的属性\n\n攻击：继承150%\n生命：继承250%\n攻击间隔：2.5下/秒\n\n哮天犬自带30%的溅射和30%生命偷取,并继承英雄的暴击率与暴击伤害,敌人的技能伤害对哮天犬降低70%"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 46,
+      "name": "扁鹊",
+      "tier": "特殊",
+      "faction": "中华",
+      "growth": "12 / 17 / 35",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "医德",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "制造急救包用于回血",
+        "desc": "每过10秒向周围撒下1个急救包，拾取后回复周围350码自己攻击*1.5/2/2.5点生命值，最多存在5个急救包"
+      },
+      "talent": {
+        "name": "扁鹊-天赋",
+        "maxLevel": 3,
+        "desc": "使用药瓶时，立即30/40/50最大生命"
+      },
+      "deploy": {
+        "desc": "将【魔法盾】替换为【善恶医术】"
+      },
+      "deployExclusive": null,
+      "extraDeploys": []
+    },
+    {
+      "id": 47,
+      "name": "诸葛亮",
+      "tier": "B",
+      "faction": "中华",
+      "growth": "12 / 18 / 46",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "空城",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "低生命值时获得额外免疫率",
+        "desc": "当生命低于35/40/50%时，增加50%免疫率"
+      },
+      "talent": {
+        "name": "诸葛亮-天赋",
+        "maxLevel": 3,
+        "desc": "重置技能花费减少10/15/20%"
+      },
+      "deploy": {
+        "desc": "出战时携带【八卦阵】"
+      },
+      "deployExclusive": {
+        "name": "八卦阵",
+        "cooldown": "",
+        "manaCost": 10,
+        "desc": "使用切换你的主属性([实时数值]->[实时数值])\n被动:\n-增加等级*30点主属性\n-增加50%主属性增幅\n\n当前增加:[实时数值]"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 48,
+      "name": "马超",
+      "tier": "C",
+      "faction": "中华",
+      "growth": "20 / 41 / 10",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "铁骑",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "增加额外的攻击力",
+        "desc": "增加500/750/1000+等级*80/100/130点基础攻击[实时数值]"
+      },
+      "talent": {
+        "name": "马超-天赋",
+        "maxLevel": 3,
+        "desc": "增加【同阵营】英雄10/15/20点攻击"
+      },
+      "deploy": {
+        "desc": "将技能组中的【斩击】替换为【全军突击】"
+      },
+      "deployExclusive": null,
+      "extraDeploys": []
+    },
+    {
+      "id": 49,
+      "name": "曹操",
+      "tier": "C",
+      "faction": "中华",
+      "growth": "37 / 18 / 12",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "曹操-技能",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "增加攻击吸血",
+        "desc": "增加等级*40/50/70点普攻回血\n每有一个其他玩家，效果增加15%\n\n当前普攻回血：0"
+      },
+      "talent": {
+        "name": "曹操-天赋",
+        "maxLevel": 3,
+        "desc": "增加【同阵营】英雄10/15/20普攻回血"
+      },
+      "deploy": {
+        "desc": "出战时携带【七星宝刀】"
+      },
+      "deployExclusive": {
+        "name": "七星宝刀",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "免疫率+12%\n每秒获得15点经验"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 50,
+      "name": "法海",
+      "tier": "B",
+      "faction": "中华",
+      "growth": "40 / 14 / 19",
+      "weaponEffect": "重武器",
+      "unlock": "默认",
+      "skill": {
+        "name": "请助我修行",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "自己与友军提高经验获取率",
+        "desc": "经验获取率增加60/75/100%，队友享受30%的效果\n自己累计额外获取：0\n队友累计额外获取：0"
+      },
+      "talent": {
+        "name": "法海-天赋",
+        "maxLevel": 3,
+        "desc": "减少同阵营英雄终极技能消耗4/6/8"
+      },
+      "deploy": {
+        "desc": "将终极技能替换为【大威天龙】"
+      },
+      "deployExclusive": {
+        "name": "大威天龙",
+        "cooldown": "",
+        "manaCost": 150,
+        "desc": "将背上天龙释放变为自己的武器\n\n攻击时代替为天龙突袭，对前方直线造成攻击100%的伤害\n攻击速度+200%\n攻击充能+100%\n攻击距离+150\n生命回复+10%\n\n持续7秒"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 51,
+      "name": "郭嘉",
+      "tier": "S",
+      "faction": "中华",
+      "growth": "12 / 15 / 56",
+      "weaponEffect": "无",
+      "unlock": "商城:智囊礼包",
+      "skill": {
+        "name": "神算",
+        "maxLevel": 3,
+        "cooldown": 3,
+        "shortDesc": "每施法几次后，自动施法终极技能",
+        "desc": "每施法24/21/18次技能后将自动免费释放一次终极技能(番外篇中内置冷却4秒)"
+      },
+      "talent": {
+        "name": "郭嘉-天赋",
+        "maxLevel": 1,
+        "desc": "当玩家选择技能和风暴巨龙奖励时，额外增加1个可选技能项"
+      },
+      "deploy": {
+        "desc": "出战时携带【遗计】"
+      },
+      "deployExclusive": {
+        "name": "遗计",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "每3波随机发动1次计谋\n财:全体获得波数*1000金币，自身为200%的收益\n安:增加1个矿工\n权:增加200+波数*20基础全属性\n法:全体获得1本技能书，自身获得2本\n\n累计发动的计谋\n35/30/25/15/权重"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 52,
+      "name": "夏侯惇",
+      "tier": "C",
+      "faction": "中华",
+      "growth": "47 / 10 / 10",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "刚烈",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "受伤时，对敌人造成伤害",
+        "desc": "每次受到伤害有8%的概率对周围敌人造成最大生命*0.09/0.13/0.17点伤害"
+      },
+      "talent": {
+        "name": "夏侯惇-天赋",
+        "maxLevel": 3,
+        "desc": "增加【同阵营】英雄10/15/20点力量"
+      },
+      "deploy": {
+        "desc": "出战时携带【将军印】"
+      },
+      "deployExclusive": {
+        "name": "将军印",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "每击杀10个敌人+120生命，+0.3护甲\n当前增加生命:0\n当前增加护甲:0"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 53,
+      "name": "大乔",
+      "tier": "A",
+      "faction": "中华",
+      "growth": "12 / 16 / 39",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "惜玉",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "开局时获得一个饰品",
+        "desc": "增加1个饰品栏并且初始携带1个C/B/A级饰品"
+      },
+      "talent": {
+        "name": "大乔-天赋",
+        "maxLevel": 3,
+        "desc": "增加【智力】英雄0.1/0.2/0.3法术强度"
+      },
+      "deploy": {
+        "desc": "将终极技能替换为【琉璃】"
+      },
+      "deployExclusive": {
+        "name": "琉璃",
+        "cooldown": "",
+        "manaCost": 125,
+        "desc": "免疫攻击伤害并反弹攻击力*1.2+敌人攻击力*1点伤害给周围所有单位，持续5秒"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 54,
+      "name": "小乔",
+      "tier": "B",
+      "faction": "中华",
+      "growth": "10 / 19 / 40",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "天香",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "有概率免疫敌人伤害并反弹",
+        "desc": "受到攻击时有5/7/10%免疫本次伤害并反弹攻击力*1.5+敌人攻击力*1点伤害给周围400码的敌人"
+      },
+      "talent": {
+        "name": "小乔-天赋",
+        "maxLevel": 3,
+        "desc": "增加同阵营英雄12/16/20法力"
+      },
+      "deploy": {
+        "desc": "出战时携带【折扇】"
+      },
+      "deployExclusive": {
+        "name": "折扇",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "小乔的攻击会向前方扇出一道罡风，对沿途的敌人造成50%的伤害（只对击中的第一个目标触发攻击特效,对后续目标仍然可以暴击）"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 55,
+      "name": "黄蓉",
+      "tier": "特殊",
+      "faction": "中华",
+      "growth": "11 / 21 / 34",
+      "weaponEffect": "刀剑",
+      "unlock": "默认",
+      "skill": {
+        "name": "古灵精怪",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "减少挑战时间，获得额外彩蛋物品",
+        "desc": "减少挑战30秒冷却时间，在探索洞穴发现彩蛋时有30/40/50%的概率额外获得1次彩蛋物品\n获得额外彩蛋物品：[实时数值]"
+      },
+      "talent": {
+        "name": "黄蓉-天赋",
+        "maxLevel": 3,
+        "desc": "减少8/12/16秒挑战时间"
+      },
+      "deploy": {
+        "desc": "出战时携带【打狗棒】"
+      },
+      "deployExclusive": {
+        "name": "打狗棒",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "对小兵额外造成40%的伤害\n\n杀敌时有1%的概率掉落一些新奇的玩物\n目前已掉落过的物品：[实时数值]"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 56,
+      "name": "令狐冲",
+      "tier": "A",
+      "faction": "中华",
+      "growth": "24 / 42 / 10",
+      "weaponEffect": "刀剑",
+      "unlock": "商城:令狐冲礼包",
+      "skill": {
+        "name": "吸星大法",
+        "maxLevel": 3,
+        "cooldown": 5,
+        "shortDesc": "攻击有概率召唤黑洞，控制敌人",
+        "desc": "攻击时有20%的概率将周围200码敌人拉至自身处无法挣脱，持续2秒，造成攻击*4/5/6点伤害并提升技能等级*5点基础主属性\n冷却：5\n\n累计增加基础主属性：0"
+      },
+      "talent": {
+        "name": "令狐冲-天赋",
+        "maxLevel": 3,
+        "desc": "增加所有英雄5/7/9%概率免疫率"
+      },
+      "deploy": {
+        "desc": "出战时携带【独孤九剑】"
+      },
+      "deployExclusive": {
+        "name": "独孤九剑",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "每杀敌500就会增加一条无与伦比的属性\n[实时数值]"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 57,
+      "name": "哪吒",
+      "tier": "A",
+      "faction": "中华",
+      "growth": "19 / 43 / 24",
+      "weaponEffect": "刀剑",
+      "unlock": "商城:魔童礼包",
+      "skill": {
+        "name": "三昧真火",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "施法技能后对敌人喷出三昧真火，并得到额外的木材",
+        "desc": "每释放4次技能会向敌人喷吐三昧真火造成攻击*3/4/6点伤害，只要三昧真火击杀到敌人，就会获得20/25/30木头。\n\n累计掉落木头：0"
+      },
+      "talent": {
+        "name": "哪吒-天赋",
+        "maxLevel": 1,
+        "desc": "杀敌时福袋额外充能+1"
+      },
+      "deploy": {
+        "desc": "出战时携带【风火轮】"
+      },
+      "deployExclusive": {
+        "name": "风火轮",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "移动速度+50%\n\n风火：无视单位碰撞，移动后会在路径上存留火焰，每秒造成攻击*2点伤害，持续3秒\n每波风火轮的燃烧范围5%，攻击系数+0.1"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 58,
+      "name": "嫦娥",
+      "tier": "A",
+      "faction": "中华",
+      "growth": "9 / 21 / 38",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "月神",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "攻击有概率召唤月光打击敌人",
+        "desc": "攻击时有8%的概率坠落1道月光，每道月光造成攻击*3/4/5点伤害\n[实时数值]"
+      },
+      "talent": {
+        "name": "嫦娥-天赋",
+        "maxLevel": 3,
+        "desc": "初始水晶+1"
+      },
+      "deploy": {
+        "desc": "出战时携带【玉兔】"
+      },
+      "deployExclusive": {
+        "name": "玉兔",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "玉兔每20秒会提供一次随机的帮助\n1、对周围造成敌人造成攻击力*5点伤害并禁锢他们2秒(boss除外)([动态])\n2、为你提供波数*500金币([动态])\n3、为你提供200木材([动态])\n4、为你提供5水晶([动态])\n5、为你提升5英雄等级([动态])"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 59,
+      "name": "后羿",
+      "tier": "S",
+      "faction": "中华",
+      "growth": "14 / 44 / 9",
+      "weaponEffect": "无",
+      "unlock": "存档:后羿拥有权",
+      "skill": {
+        "name": "射日",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "对同一单位攻击时增加攻击速度",
+        "desc": "对相同目标攻击时会增加20/25/30%攻速，最多叠加10层"
+      },
+      "talent": {
+        "name": "后羿-天赋",
+        "maxLevel": 1,
+        "desc": "所有英雄增加8%攻速"
+      },
+      "deploy": {
+        "desc": "出战时携带【逐日弓】"
+      },
+      "deployExclusive": {
+        "name": "逐日弓",
+        "cooldown": 60,
+        "manaCost": "",
+        "desc": "杀敌基础攻击+[动态]([动态])\n\n[动态]点击挑战太阳之神，在40秒内击杀后可以增幅逐日弓的属性\n共有5次挑战机会(0/5)\n[动态]"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 60,
+      "name": "妲己",
+      "tier": "A",
+      "faction": "中华",
+      "growth": "12 / 18 / 40",
+      "weaponEffect": "无",
+      "unlock": "地图Lv.7，商城:金币礼包",
+      "skill": {
+        "name": "魅心",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "杀敌回复",
+        "desc": "杀敌法力回复+0.5\n\n每10点法力值增加0.07/0.09/0.12普攻充能\n当前增幅：0"
+      },
+      "talent": null,
+      "deploy": {
+        "desc": "终极技能替换为【狐妖宝珠】"
+      },
+      "deployExclusive": {
+        "name": "狐妖宝珠",
+        "cooldown": "",
+        "manaCost": 60,
+        "desc": "对一条800码直线上的敌人造成攻击*5点伤害，随后宝珠返回造成等额的真实伤害，并回复10%造成伤害的生命"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 61,
+      "name": "孙尚香",
+      "tier": "B",
+      "faction": "中华",
+      "growth": "14 / 34 / 20",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "枭姬",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "武器提供额攻击力",
+        "desc": "武器提供额外30/40/50%攻击力，锻造成功率+10%\n\n目前武器提供额外攻击：0"
+      },
+      "talent": null,
+      "deploy": {
+        "desc": "出战时携带【联姻】"
+      },
+      "deployExclusive": {
+        "name": "联姻",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "联姻：无\n\n孙尚香增加等级*80点基础攻击并减少20%攻击间隔，孙尚香可以选择链接一位其他玩家，该玩家享受50%的效果\n孙尚香额外获得链接方25%基础全属性"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 62,
+      "name": "刘备",
+      "tier": "A",
+      "faction": "中华",
+      "growth": "40 / 15 / 18",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "仁德",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "福袋额外金钱",
+        "desc": "福袋的金币收益+25/30/40%\n当打开福袋时队友享有25%的本福袋金币\n\n目前福袋带来的金币收益：0\n为队友带来的金币收益：0"
+      },
+      "talent": null,
+      "deploy": {
+        "desc": "出战时携带【桃园结义】"
+      },
+      "deployExclusive": {
+        "name": "桃园结义",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "增加等级*60主属性，队友获得50%的增幅效果\n当前增加：0"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 63,
+      "name": "张飞",
+      "tier": "B",
+      "faction": "中华",
+      "growth": "48 / 24 / 3",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "咆哮",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "额外暴击伤害",
+        "desc": "每200点主属性额外提供1.5/2/2.5%暴击伤害\n\n目前增加暴击伤害：0%\n在番外篇/超时空中最多1000%"
+      },
+      "talent": null,
+      "deploy": {
+        "desc": "出战时携带【丈八蛇矛】"
+      },
+      "deployExclusive": {
+        "name": "丈八蛇矛",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "射程+100\n暴击率+5%\n造成暴击伤害时对周围400码敌人造成攻击*3点伤害"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 64,
+      "name": "卡德加",
+      "tier": "A",
+      "faction": "魔兽",
+      "growth": "10 / 24 / 48",
+      "weaponEffect": "无",
+      "unlock": "存档:卡加德拥有权",
+      "skill": {
+        "name": "法术精通",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "额外暴击伤害",
+        "desc": "每张技能增加0.5/0.7/1法术强度\n\n当前法术强度：0"
+      },
+      "talent": null,
+      "deploy": {
+        "desc": "出战时携带【法术幻想】"
+      },
+      "deployExclusive": {
+        "name": "法术幻想",
+        "cooldown": "",
+        "manaCost": "",
+        "desc": "释放技能时有20%概率增加1条释放一次并充能[炎爆术]的技能栏\n炎爆术：对目标400码区域造成主属性*3点伤害，持续3次伤害并且该技能可以暴击"
+      },
+      "extraDeploys": []
+    },
+    {
+      "id": 65,
+      "name": "矮人火枪手",
+      "tier": "S",
+      "faction": "魔兽",
+      "growth": "23 / 40 / 12",
+      "weaponEffect": "无",
+      "unlock": "默认",
+      "skill": {
+        "name": "远距离作战",
+        "maxLevel": 3,
+        "cooldown": "",
+        "shortDesc": "额外暴击伤害",
+        "desc": "获得20/25/30%独立伤害增幅，每距离攻击目标100码伤害加成就提升20%（最多提升400%）"
+      },
+      "talent": null,
+      "deploy": {
+        "desc": "将大招替换为【死亡猎枪】"
+      },
+      "deployExclusive": {
+        "name": "死亡猎枪！",
+        "cooldown": "",
+        "manaCost": 100,
+        "desc": "消耗所有蓝量,对射程内的所有人开火持续3秒，每0.2秒造成攻速*攻击*蓝耗/500伤害,可以暴击(期间无法普通攻击)\n注：超时空模式下,该技能对boss只造成40%"
+      },
+      "extraDeploys": []
+    }
+  ],
+  "skills": [
+    {
+      "id": 1,
+      "skillId": "死亡一指",
+      "name": "死亡一指",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 150,
+      "canMimic": "是",
+      "desc": "对目标造成主属性*15\n击杀单位时，伤害系数+0.5\n\n当前总系数加成：+[实时数值]"
+    },
+    {
+      "id": 2,
+      "skillId": "出卖灵魂",
+      "name": "出卖灵魂",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 50,
+      "canMimic": "否",
+      "desc": "消耗最大生命值的12%,回复15法力"
+    },
+    {
+      "id": 3,
+      "skillId": "恶灵缠绕",
+      "name": "恶灵缠绕",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 100,
+      "canMimic": "是",
+      "desc": "对目标造成主属性*5点伤害，并且施加目标1层【浸毒】"
+    },
+    {
+      "id": 4,
+      "skillId": "霜冻护甲",
+      "name": "霜冻护甲",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "否",
+      "desc": "获得主属性*0.8点护盾，为下一个技能充能100%"
+    },
+    {
+      "id": 5,
+      "skillId": "带毒箭矢",
+      "name": "带毒箭矢",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 150,
+      "canMimic": "是",
+      "desc": "射出一支毒箭，给予路径上的敌人6层中毒，并施加一层持续5秒的浸毒buff"
+    },
+    {
+      "id": 6,
+      "skillId": "腐化毒液",
+      "name": "腐化毒液",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "是",
+      "desc": "腐蚀区域内的敌人，造成主属性*2点伤害，并给予4层中毒和1层易伤"
+    },
+    {
+      "id": 7,
+      "skillId": "巫毒咒语",
+      "name": "巫毒咒语",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 100,
+      "canMimic": "否",
+      "desc": "随机释放卡组中的1个【巫术】技能"
+    },
+    {
+      "id": 8,
+      "skillId": "腐臭蜂群",
+      "name": "腐臭蜂群",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "是",
+      "desc": "召唤腐臭蜂群对范围内的敌人造成主属性*5点伤害，并给予敌人2层虚弱"
+    },
+    {
+      "id": 9,
+      "skillId": "血色狂欢",
+      "name": "血色狂欢",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 50,
+      "canMimic": "否",
+      "desc": "失去10%最大生命值，为其他的【巫术】牌充能200点"
+    },
+    {
+      "id": 10,
+      "skillId": "毒液之球",
+      "name": "毒液之球",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 600,
+      "canMimic": "是",
+      "desc": "给予范围内的敌人30层中毒\n\n若有目标处于【浸毒】状态，则会被施加3倍的层数效果"
+    },
+    {
+      "id": 11,
+      "skillId": "撕咬",
+      "name": "撕咬",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 400,
+      "canMimic": "是",
+      "desc": "对范围内的敌人造成主属性*8伤害，并给予敌方1层【易伤】"
+    },
+    {
+      "id": 12,
+      "skillId": "邪能灵盅",
+      "name": "邪能灵盅",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 450,
+      "canMimic": "否",
+      "desc": "放置一个灵盅在目标附近，5秒后会爆炸对范围600码敌人造成主属性*8点伤害\n\n期间每释放5次巫术技能都会灵盅的伤害提升125%"
+    },
+    {
+      "id": 13,
+      "skillId": "厄运蔓延",
+      "name": "厄运蔓延",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 300,
+      "canMimic": "否",
+      "desc": "对600码内敌人造成主属性×8点伤害并且减少50%移速和100点护甲持续5秒(同名不可叠加)"
+    },
+    {
+      "id": 14,
+      "skillId": "痛苦嚎叫",
+      "name": "痛苦嚎叫",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 400,
+      "canMimic": "是",
+      "desc": "对周围敌人造成主属性*10点伤害，并且清除敌方身上所有【易伤】\n\n每层易伤会额外使该目标受到30%的伤害"
+    },
+    {
+      "id": 15,
+      "skillId": "死神镰刀",
+      "name": "死神镰刀",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "是",
+      "desc": "在控制目标1.5秒后，对目标造成主属性*(20+敌方已损失生命值百分比*60)点伤害"
+    },
+    {
+      "id": 16,
+      "skillId": "贪婪之壶",
+      "name": "贪婪之壶",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 100,
+      "canMimic": "否",
+      "desc": "立即释放技能组的1个随机的可用技能"
+    },
+    {
+      "id": 17,
+      "skillId": "酸性毒雾",
+      "name": "酸性毒雾",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 300,
+      "canMimic": "是",
+      "desc": "生成一片毒雾，每隔1秒，给予范围内的敌人3层中毒, 持续8秒"
+    },
+    {
+      "id": 18,
+      "skillId": "尸爆",
+      "name": "尸爆",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 500,
+      "canMimic": "是",
+      "desc": "给予目标敌人20层中毒，该单位死亡，则会爆炸对周围单位造成主属性*18点伤害"
+    },
+    {
+      "id": 19,
+      "skillId": "涂毒",
+      "name": "涂毒",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 450,
+      "canMimic": "否",
+      "desc": "你每次造成伤害时都会给予敌人1层【中毒】，持续10秒"
+    },
+    {
+      "id": 20,
+      "skillId": "血的力量",
+      "name": "血的力量",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 400,
+      "canMimic": "否",
+      "desc": "每当你的技能造成自身生命值损失，添加【1】条仅可使用【1】次的技能栏，持续8秒"
+    },
+    {
+      "id": 21,
+      "skillId": "燃烧献祭",
+      "name": "燃烧献祭",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "巫术",
+      "type": "充能",
+      "chargeTime": 5,
+      "energyCost": 450,
+      "canMimic": "否",
+      "desc": "每秒消耗5%最大生命值，使得每秒充能的速度提升200%，持续6秒"
+    },
+    {
+      "id": 22,
+      "skillId": "毒箭雨",
+      "name": "毒液爆炸",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "巫术",
+      "type": "充能",
+      "chargeTime": 5,
+      "energyCost": 450,
+      "canMimic": "是",
+      "desc": "使目标区域毒液爆炸,区域内的敌人造成主属性*10点伤害\n\n并且清空他们身上的中毒效果，每层中毒会造成主属性*1点伤害（该系数不受法强影响）"
+    },
+    {
+      "id": 23,
+      "skillId": "鲜血灾难",
+      "name": "死亡灾难",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 1000,
+      "canMimic": "是",
+      "desc": "每秒对周围敌人造成(主属性*8 + 4%*其最大生命值)的伤害，持续4秒并且获得等额的治疗，每个敌人被吸取时都会为【巫术】技能充能5"
+    },
+    {
+      "id": 24,
+      "skillId": "催化剂",
+      "name": "催化剂",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "巫术",
+      "type": "充能",
+      "chargeTime": 10,
+      "energyCost": 350,
+      "canMimic": "是",
+      "desc": "将目标区域敌人身上的中毒层数增加至1.5倍"
+    },
+    {
+      "id": 25,
+      "skillId": "无尽贪婪",
+      "name": "无尽贪婪",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "巫术",
+      "type": "充能",
+      "chargeTime": 5,
+      "energyCost": 300,
+      "canMimic": "是",
+      "desc": "+1水晶"
+    },
+    {
+      "id": 26,
+      "skillId": "跟踪导弹",
+      "name": "呼叫飞机",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "是",
+      "desc": "召唤直升飞机，轰炸前方一条线上的敌人，共轰炸3次，每次造成主属性*4点伤害,自身获得1层【火力】"
+    },
+    {
+      "id": 27,
+      "skillId": "热导飞弹",
+      "name": "热导飞弹",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "是",
+      "desc": "对目标前方一片区域发射数枚导弹，每发导弹都会对128范围内的敌人造成主属性*6+0.5*【火力】层数点伤害"
+    },
+    {
+      "id": 28,
+      "skillId": "高能护盾",
+      "name": "高能护盾",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 120,
+      "canMimic": "否",
+      "desc": "获得30%格挡率，持续5秒，获得1层【火力】"
+    },
+    {
+      "id": 29,
+      "skillId": "机械外壳",
+      "name": "机械外壳",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 150,
+      "canMimic": "否",
+      "desc": "提升150护甲,持续5秒"
+    },
+    {
+      "id": 30,
+      "skillId": "高速齿轮",
+      "name": "高速齿轮",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 100,
+      "canMimic": "是",
+      "desc": "发射齿轮至目标区域对触碰的敌人造成主属性*2伤害"
+    },
+    {
+      "id": 31,
+      "skillId": "感应手雷",
+      "name": "感应手雷",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "机械",
+      "type": "充能",
+      "chargeTime": 10,
+      "energyCost": 350,
+      "canMimic": "是",
+      "desc": "对区域的敌人造成主属性*(10+自身【火力】层数*5)点伤害，释放后移除【火力】的效果"
+    },
+    {
+      "id": 32,
+      "skillId": "精确制导",
+      "name": "精确制导",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "否",
+      "desc": "将剩余卡组中1张能耗为450以上的技能加入临时仅可使用1次的技能栏，并且它的充能速率提升100%"
+    },
+    {
+      "id": 33,
+      "skillId": "连锁爆炸",
+      "name": "连锁爆炸",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 350,
+      "canMimic": "是",
+      "desc": "随机引爆区域3次，每次对150范围的敌人造成主属性*8的伤害，充能期间其他【机械】技能释放时会使此次技能伤害提升100%"
+    },
+    {
+      "id": 34,
+      "skillId": "地精炸弹",
+      "name": "地精炸弹",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 500,
+      "canMimic": "是",
+      "desc": "放下1个炸药桶，3秒后对区域内的敌人造成主属性*30伤害\n\n爆炸后立即获得3层【火力】"
+    },
+    {
+      "id": 35,
+      "skillId": "机械互通",
+      "name": "机械互通",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 80,
+      "canMimic": "否",
+      "desc": "为其他技能充能60,如果是机械技能则充能数提升至100"
+    },
+    {
+      "id": 36,
+      "skillId": "加固",
+      "name": "燃料激昂",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "机械",
+      "type": "充能",
+      "chargeTime": 25,
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "【火力】的获得层数时，该层数提升100%，持续5秒(不可叠加)"
+    },
+    {
+      "id": 37,
+      "skillId": "快速充能",
+      "name": "快速充能",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 80,
+      "canMimic": "否",
+      "desc": "为下个技能充能150"
+    },
+    {
+      "id": 38,
+      "skillId": "催泪瓦斯",
+      "name": "催泪瓦斯",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 350,
+      "canMimic": "是",
+      "desc": "对区域内的敌人释放瓦斯，造成主属性*12的伤害，每有一个充能中的【机械】技能就给予敌人一层【虚弱】和为自己增加一层【火力】"
+    },
+    {
+      "id": 39,
+      "skillId": "多功能技能栏",
+      "name": "多功能技能栏",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "机械",
+      "type": "充能",
+      "chargeTime": 5,
+      "energyCost": 300,
+      "canMimic": "否",
+      "desc": "额外增加1条技能栏，仅供释放2次"
+    },
+    {
+      "id": 40,
+      "skillId": "齿轮大师",
+      "name": "齿轮大师",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "否",
+      "desc": "为你临时添加3条施法【高速齿轮】的技能栏，它们不会进入卡组并且仅释放1次"
+    },
+    {
+      "id": 41,
+      "skillId": "火焰壁垒",
+      "name": "火力支援",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 500,
+      "canMimic": "否",
+      "desc": "获得3层【火力】\n\n攻击增幅+100%\n\n持续5秒"
+    },
+    {
+      "id": 42,
+      "skillId": "负载引擎",
+      "name": "负载引擎",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "增加25点每秒充能，持续5秒"
+    },
+    {
+      "id": 43,
+      "skillId": "人造金币",
+      "name": "人造金币",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 300,
+      "canMimic": "否",
+      "desc": "扔下一枚大金币，对区域敌人造成主属性*10伤害，在其释放时若有【机械】技能正在充能，则伤害提升80%，并且杀死的敌人有50%机率掉落200金币。当前累计砸死的敌人:10"
+    },
+    {
+      "id": 44,
+      "skillId": "高能手雷",
+      "name": "高能手雷",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 800,
+      "canMimic": "是",
+      "desc": "对区域内的敌人投掷一枚手雷，造成区域主属性*30点伤害\n\n技能组中每有1张【机械】技能会提升该技能10%的伤害\n\n目前提升:30%"
+    },
+    {
+      "id": 45,
+      "skillId": "齿轮组",
+      "name": "齿轮组",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 1800,
+      "canMimic": "是",
+      "desc": "向四周六个方向发射2波齿轮，每波对触碰到的敌人造成主属性*30点的伤害\n\n技能池中每张高速齿轮增加25%伤害\n\n当前增加：30%"
+    },
+    {
+      "id": 46,
+      "skillId": "永动齿轮",
+      "name": "永动齿轮",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "机械",
+      "type": "充能",
+      "chargeTime": 15,
+      "energyCost": 300,
+      "canMimic": "否",
+      "desc": "为你的卡组添加【1】张【高速齿轮】且此方式添加的消耗能量仅有20"
+    },
+    {
+      "id": 47,
+      "skillId": "尖端维修",
+      "name": "尖端维修",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "机械",
+      "type": "充能",
+      "chargeTime": 10,
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "使所有其他技能立即释放"
+    },
+    {
+      "id": 48,
+      "skillId": "火力全开",
+      "name": "火力全开!",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "机械",
+      "type": "充能",
+      "chargeTime": 15,
+      "energyCost": 300,
+      "canMimic": "否",
+      "desc": "获得15层【火力】"
+    },
+    {
+      "id": 49,
+      "skillId": "旋涡增压器",
+      "name": "旋涡增压器",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "机械",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 1200,
+      "canMimic": "否",
+      "desc": "+10点法术强度持续8秒"
+    },
+    {
+      "id": 50,
+      "skillId": "超级伟大工程",
+      "name": "超级伟大工程",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "机械",
+      "type": "充能",
+      "chargeTime": 15,
+      "energyCost": 400,
+      "canMimic": "否",
+      "desc": "增加4条技能栏，可以触发1次技能"
+    },
+    {
+      "id": 51,
+      "skillId": "神圣打击",
+      "name": "神圣打击",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "是",
+      "desc": "撒下圣光，对目标区域造成主属性*3.5点伤害\n\n技能池中每有2张圣灵白色品质技能时会增加1次多重施法\n\n当前额外施法数：[实时数值]"
+    },
+    {
+      "id": 52,
+      "skillId": "圣光治疗",
+      "name": "圣光治疗",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 350,
+      "canMimic": "否",
+      "desc": "回复35%生命和20点魔法"
+    },
+    {
+      "id": 53,
+      "skillId": "神圣铠甲",
+      "name": "神圣铠甲",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "获得主属性*1.5点护盾"
+    },
+    {
+      "id": 54,
+      "skillId": "火灵珠",
+      "name": "火灵珠",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 400,
+      "canMimic": "否",
+      "desc": "召唤1个火灵"
+    },
+    {
+      "id": 55,
+      "skillId": "奉献",
+      "name": "奉献",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "否",
+      "desc": "为其他技能充能150点，如果该技能耗能超过400点，充能效果提升至300点"
+    },
+    {
+      "id": 56,
+      "skillId": "圣灵轰爆",
+      "name": "圣灵轰爆",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 300,
+      "canMimic": "是",
+      "desc": "用圣光引爆区域，造成主属性*5点伤害，如果在其释放时有其他【圣灵】技能正在充能，那么本次伤害必定暴击"
+    },
+    {
+      "id": 57,
+      "skillId": "双倍圣光",
+      "name": "双倍圣光",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 300,
+      "canMimic": "否",
+      "desc": "使得下1个【圣灵】技能能够双重施法，持续6秒"
+    },
+    {
+      "id": 58,
+      "skillId": "元素聚变",
+      "name": "元素聚变",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "是",
+      "desc": "将2张不稳定的元素加入你的牌组，该技能仅可使用1次"
+    },
+    {
+      "id": 59,
+      "skillId": "不稳定的元素",
+      "name": "不稳定的元素",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "圣灵",
+      "type": "衍生",
+      "chargeTime": "",
+      "energyCost": 50,
+      "canMimic": "否",
+      "desc": "对目标释放一个不稳定的元素在1秒延迟后对周围500码的敌人造成主属性×4点伤害"
+    },
+    {
+      "id": 60,
+      "skillId": "冰灵珠",
+      "name": "冰灵珠",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 400,
+      "canMimic": "否",
+      "desc": "召唤1个冰灵"
+    },
+    {
+      "id": 61,
+      "skillId": "沐浴",
+      "name": "沐浴",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 500,
+      "canMimic": "否",
+      "desc": "回复50%生命，并提升150护甲,持续6秒"
+    },
+    {
+      "id": 62,
+      "skillId": "先知",
+      "name": "先知",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 150,
+      "canMimic": "否",
+      "desc": "为下一个技能充能100%"
+    },
+    {
+      "id": 63,
+      "skillId": "禁忌盾咒",
+      "name": "禁忌陨石",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 350,
+      "canMimic": "是",
+      "desc": "召唤圣灵结界的陨石，对路径上的敌人造成多次伤害，每次造成主属性*3点伤害"
+    },
+    {
+      "id": 64,
+      "skillId": "元素裂变",
+      "name": "元素裂变",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 350,
+      "canMimic": "否",
+      "desc": "对周围[动态]码敌人造成主属性×[动态]点伤害，并且立即触发当前元素的主动效果"
+    },
+    {
+      "id": 65,
+      "skillId": "同能感应",
+      "name": "同能感应",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "圣灵",
+      "type": "充能",
+      "chargeTime": 8,
+      "energyCost": 400,
+      "canMimic": "否",
+      "desc": "增添1条仅可使用1次的技能栏，剩余技能卡组中每有1个能耗相同的技能则额外增加【1】条技能栏\n最多增加3条"
+    },
+    {
+      "id": 66,
+      "skillId": "雷灵珠",
+      "name": "雷灵珠",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 500,
+      "canMimic": "否",
+      "desc": "召唤1个雷灵"
+    },
+    {
+      "id": 67,
+      "skillId": "圣光护盾",
+      "name": "圣光护盾",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 450,
+      "canMimic": "否",
+      "desc": "获得主属性*1.5点护盾，并且使当前的护盾值增加20%"
+    },
+    {
+      "id": 68,
+      "skillId": "圣灵裁决",
+      "name": "圣灵裁决",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 700,
+      "canMimic": "是",
+      "desc": "裁决一片区域造成主属性*12神圣伤害"
+    },
+    {
+      "id": 69,
+      "skillId": "龙甲",
+      "name": "龙甲",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 550,
+      "canMimic": "否",
+      "desc": "获得主属性*2点点护盾\n每使用一次，护盾系数永久+0.1\n当前总系数加成：+[实时数值]"
+    },
+    {
+      "id": 70,
+      "skillId": "圣灵传承",
+      "name": "圣灵传承",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 500,
+      "canMimic": "是",
+      "desc": "裁决区域内的敌人造成主属性*12的伤害，每使用1次【圣灵传承】技能，它的系数都会提升0.2。当前系数提升:[实时数值]"
+    },
+    {
+      "id": 71,
+      "skillId": "水灵珠",
+      "name": "水灵珠",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "圣灵",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 400,
+      "canMimic": "否",
+      "desc": "召唤1个水灵"
+    },
+    {
+      "id": 72,
+      "skillId": "超速圣光",
+      "name": "超速圣光",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "圣灵",
+      "type": "充能",
+      "chargeTime": 30,
+      "energyCost": 400,
+      "canMimic": "否",
+      "desc": "使得所有技能的能量消耗减少50%，持续8秒"
+    },
+    {
+      "id": 73,
+      "skillId": "圣光祝福",
+      "name": "圣光祝福",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "圣灵",
+      "type": "充能",
+      "chargeTime": 80,
+      "energyCost": 300,
+      "canMimic": "否",
+      "desc": "杀敌主属性+1"
+    },
+    {
+      "id": 74,
+      "skillId": "众生平等",
+      "name": "众生平等",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "圣灵",
+      "type": "充能",
+      "chargeTime": 8,
+      "energyCost": 700,
+      "canMimic": "否",
+      "desc": "将剩余卡组中5张品阶为【普通】的卡牌加入临时仅可使用1次的技能栏，并且他们的充能速率增快150%"
+    },
+    {
+      "id": 75,
+      "skillId": "元素梦境",
+      "name": "元素梦境",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "圣灵",
+      "type": "充能",
+      "chargeTime": 30,
+      "energyCost": 100,
+      "canMimic": "否",
+      "desc": "为你的卡组随机添加1种不同的元素,他们的能量消耗为100,但仅可被使用1次"
+    },
+    {
+      "id": 76,
+      "skillId": "视界术",
+      "name": "视界术",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "圣灵",
+      "type": "充能",
+      "chargeTime": 10,
+      "energyCost": 250,
+      "canMimic": "否",
+      "desc": "永久+1普攻充能"
+    },
+    {
+      "id": 77,
+      "skillId": "雷击",
+      "name": "雷击",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "基础",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 120,
+      "canMimic": "是",
+      "desc": "召唤雷霆打击范围内的敌人,造成主属性*1.5点伤害"
+    },
+    {
+      "id": 78,
+      "skillId": "防御",
+      "name": "防御",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "基础",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 80,
+      "canMimic": "否",
+      "desc": "获得主属性*0.4点护盾"
+    },
+    {
+      "id": 79,
+      "skillId": "召唤幽魂之狼",
+      "name": "召唤幽魂之狼",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 350,
+      "canMimic": "否",
+      "desc": "召唤2个幽魂之狼为你作战，持续20秒。\n继承属性:\n\n攻击力:60%\n生命:40%\n\n攻击间隔:0.8\n\n技能:分裂攻击"
+    },
+    {
+      "id": 80,
+      "skillId": "召唤毒蛇守卫",
+      "name": "召唤毒蛇守卫",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 350,
+      "canMimic": "否",
+      "desc": "召唤一个3个毒蛇守卫为你作战，持续20秒。\n\n继承属性:\n攻击力:50%\n生命:20%\n\n攻击间隔:0.8\n技能:淬毒武器"
+    },
+    {
+      "id": 81,
+      "skillId": "虚空通能",
+      "name": "虚空通能",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 100,
+      "canMimic": "否",
+      "desc": "增加50%每秒充能, 持续5秒"
+    },
+    {
+      "id": 82,
+      "skillId": "爆炸充能",
+      "name": "爆炸充能",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "是",
+      "desc": "引爆一片区域造成主属性*4伤害并为下个技能充能70%"
+    },
+    {
+      "id": 83,
+      "skillId": "魔能契约",
+      "name": "魔能契约",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 150,
+      "canMimic": "否",
+      "desc": "+2点法术强度持续5秒"
+    },
+    {
+      "id": 84,
+      "skillId": "不稳定能量",
+      "name": "不稳定能量",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 50,
+      "canMimic": "否",
+      "desc": "为随机一个技能充能150点，若该技能非【虚空】则有30%概率减少50点充能"
+    },
+    {
+      "id": 85,
+      "skillId": "兽能附体",
+      "name": "兽能附体",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "增加50%的攻速，场上每存在1个召唤物额外增加25%攻速，持续5秒"
+    },
+    {
+      "id": 86,
+      "skillId": "虚空陨石",
+      "name": "虚空陨石",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 500,
+      "canMimic": "是",
+      "desc": "落下3颗陨石，每颗对目标区域造成主属性*4点伤害，如果在其释放时有其他【虚空】技能正在充能，掉落数量增加至6颗"
+    },
+    {
+      "id": 87,
+      "skillId": "召唤米莎",
+      "name": "召唤米莎",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 500,
+      "canMimic": "否",
+      "desc": "召唤1个|巨熊米莎为你作战，持续20秒。\n\n继承属性:\n\n攻击力:60%\n生命:100%\n\n攻击间隔:1\n\n技能:皮糙肉厚\n\n被动：每次释放增加自身2点额外护甲\n\n当前增加护甲：50"
+    },
+    {
+      "id": 88,
+      "skillId": "强化契约",
+      "name": "强化契约",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "虚空",
+      "type": "充能",
+      "chargeTime": 20,
+      "energyCost": 300,
+      "canMimic": "否",
+      "desc": "增加20%法伤持续8秒。如果在其释放时有其他虚空技能正在充能，则永久提升1%法伤\n\n已增加的法伤：[实时数值]%"
+    },
+    {
+      "id": 89,
+      "skillId": "延长召唤",
+      "name": "生生不息",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "回复10%生命值。当生命值少于10%时，回复10%生命值"
+    },
+    {
+      "id": 90,
+      "skillId": "虚无法球",
+      "name": "虚无法球",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 450,
+      "canMimic": "是",
+      "desc": "从虚空坠落巨大的法球对400码区域内的敌人造成主属性*10伤害\n\n如果在其释放时有其他【虚空】技能正在充能，该技能会对目标敌人施加2层【虚无】"
+    },
+    {
+      "id": 91,
+      "skillId": "混乱灵能",
+      "name": "混乱灵能",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 350,
+      "canMimic": "否",
+      "desc": "轰炸500范围区域造成主属性*4点伤害\n\n卡组中每有2种不同类型的技能，该技能就会额外释放1次(最多4次)\n\n当前：[实时数值]"
+    },
+    {
+      "id": 92,
+      "skillId": "不存在的技能",
+      "name": "不存在的技能",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 600,
+      "canMimic": "否",
+      "desc": "增加1条施放随机技能的一次性技能栏,如果有其他【虚空】技能正在充能，则将技能栏数量提升至2"
+    },
+    {
+      "id": 93,
+      "skillId": "虚空法力",
+      "name": "虚空法力",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 450,
+      "canMimic": "否",
+      "desc": "所有【虚空】技能减少50点能耗，持续8秒"
+    },
+    {
+      "id": 94,
+      "skillId": "召唤炎魔",
+      "name": "召唤炎魔",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 400,
+      "canMimic": "否",
+      "desc": "召唤1个炎魔为你作战，持续20秒。\n继承属性:\n\n攻击力:60%\n生命:40%\n\n攻击间隔:0.6\n\n技能:炎石分裂"
+    },
+    {
+      "id": 95,
+      "skillId": "虚无形态",
+      "name": "虚无形态",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "虚空",
+      "type": "充能",
+      "chargeTime": 30,
+      "energyCost": 250,
+      "canMimic": "否",
+      "desc": "使你变为无敌并且基础充能速度提升200%，持续5秒"
+    },
+    {
+      "id": 96,
+      "skillId": "未知能量",
+      "name": "未知能量",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 80,
+      "canMimic": "否",
+      "desc": "提升10%的法术伤害，持续5秒。每有1个额外的召唤物，该技能的效果提升40%(最高150%)"
+    },
+    {
+      "id": 97,
+      "skillId": "召唤地狱火",
+      "name": "召唤地狱火",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 800,
+      "canMimic": "否",
+      "desc": "召唤1个地狱火为你作战，持续20秒。\n继承属性:\n攻击力:200%\n生命:200%\n攻击间隔:0.8\n技能:分裂攻击 重击\n\n(地狱火攻击时会给目标附加1层【虚无】)"
+    },
+    {
+      "id": 98,
+      "skillId": "混乱箭雨",
+      "name": "混乱箭雨",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 600,
+      "canMimic": "是",
+      "desc": "召唤无数的混乱之箭组成箭雨射杀敌人，每枚箭对敌人造成主属性*4点伤害\n持续时间：5秒"
+    },
+    {
+      "id": 99,
+      "skillId": "虚无能量",
+      "name": "虚无能量",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 350,
+      "canMimic": "否",
+      "desc": "增加2点护盾强度和3法术强度,持续8秒"
+    },
+    {
+      "id": 100,
+      "skillId": "破坏死光",
+      "name": "破坏死光",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 1200,
+      "canMimic": "是",
+      "desc": "延迟一段时间后向前放射一条破坏死光，造成主属性*100点伤害，对生命值低于50%的敌人造成额外100%的伤害\n\n使得目标身上的【虚无】层数翻倍"
+    },
+    {
+      "id": 101,
+      "skillId": "异世界的传送门",
+      "name": "异世界的传送门",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "虚空",
+      "type": "充能",
+      "chargeTime": 20,
+      "energyCost": 600,
+      "canMimic": "否",
+      "desc": "生成1座传送门,每隔1秒出现1只随机召唤物,持续8"
+    },
+    {
+      "id": 102,
+      "skillId": "永恒梦魇",
+      "name": "永恒梦魇",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 1000,
+      "canMimic": "是",
+      "desc": "在6秒内反复折磨目标区域单位12次，每次造成主属性*4伤害。"
+    },
+    {
+      "id": 103,
+      "skillId": "花瓣",
+      "name": "花瓣",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "基础",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 50,
+      "canMimic": "是",
+      "desc": "召唤花瓣对区域内的敌人造成主属性*1点伤害"
+    },
+    {
+      "id": 104,
+      "skillId": "兽王-野性呼唤",
+      "name": "野性呼唤",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "基础",
+      "type": "充能",
+      "chargeTime": 20,
+      "energyCost": 100,
+      "canMimic": "否",
+      "desc": "使得周围1200码友军攻击间隔 -60%，移动速度 +100%，持续6秒"
+    },
+    {
+      "id": 105,
+      "skillId": "玛维·影歌-刀扇",
+      "name": "刀扇",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "基础",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 120,
+      "canMimic": "是",
+      "desc": "向前方扇形飞出3枚刀片，每次对敌人造成主属性*6点伤害，共1次\n\n[实时数值]"
+    },
+    {
+      "id": 106,
+      "skillId": "安度因-真·圣光治疗",
+      "name": "真·圣光治疗",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "基础",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 150,
+      "canMimic": "否",
+      "desc": "回复30%生命和25法力"
+    },
+    {
+      "id": 107,
+      "skillId": "飞扑",
+      "name": "飞扑",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "否",
+      "desc": "召唤一只猛兽向前方扑去对经过的敌人造成主属性*2点伤害，对落地范围400内的敌人造成主属性*4点伤害,并给予敌人2层【致残】"
+    },
+    {
+      "id": 108,
+      "skillId": "爪击",
+      "name": "爪击",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 80,
+      "canMimic": "是",
+      "desc": "快速爪击面前的敌人，造成主属性*1.5点伤害，并给予敌人1层【致残】"
+    },
+    {
+      "id": 109,
+      "skillId": "蜂群来袭",
+      "name": "蜂群来袭",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 300,
+      "canMimic": "是",
+      "desc": "放出一堆蜂群攻击前方600码的敌人，造成主属性*5点伤害并减速40%，持续3秒,，并给予敌人2层【致残】"
+    },
+    {
+      "id": 110,
+      "skillId": "掠夺",
+      "name": "掠夺",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "否",
+      "desc": "增加30点杀敌金币收益，持续12秒\n目前已掠夺金币:[实时数值]"
+    },
+    {
+      "id": 111,
+      "skillId": "怒吼",
+      "name": "怒吼",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "是",
+      "desc": "对周围敌人造成主属性*4点伤害并震退他们"
+    },
+    {
+      "id": 112,
+      "skillId": "凶残撕咬",
+      "name": "凶残撕咬",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 400,
+      "canMimic": "是",
+      "desc": "自身进入无法控制的狂暴，不停地对周围500码敌人撕咬攻击4次，每次造成主属性*3点伤害"
+    },
+    {
+      "id": 113,
+      "skillId": "碾压墙",
+      "name": "碾压墙",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 700,
+      "canMimic": "是",
+      "desc": "将两侧的敌人往中间压缩粉碎，当墙体闭上时对这些单位造成主属性*12点伤害\n并使敌人身上的【致残】层数增加50%"
+    },
+    {
+      "id": 114,
+      "skillId": "残暴连击",
+      "name": "残暴连击",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 350,
+      "canMimic": "是",
+      "desc": "打击周围敌人造成主属性*7点伤害，每有1张其他【狂野】牌正在充能，就会额外增加1次打击次数"
+    },
+    {
+      "id": 115,
+      "skillId": "拾荒者的智慧",
+      "name": "拾荒者的智慧",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "狂野",
+      "type": "充能",
+      "chargeTime": 10,
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "获得2000金币，如果在其释放时有其他【狂野】技能正在充能，则额外获取50木头\n\n已获得的金币：[实时数值]\n\n已获得的木材：[实时数值]"
+    },
+    {
+      "id": 116,
+      "skillId": "杀戮命令",
+      "name": "杀戮命令",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 300,
+      "canMimic": "是",
+      "desc": "召唤血渊的力量，对范围敌人造成主属性*3点伤害，该技能享受暴击效果"
+    },
+    {
+      "id": 117,
+      "skillId": "野性之力",
+      "name": "野性之力",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "狂野",
+      "type": "充能",
+      "chargeTime": 20,
+      "energyCost": 600,
+      "canMimic": "否",
+      "desc": "将自己变为一只狂暴的野兽，持续10秒\n\n攻击距离+200\n\n攻击溅射+30%\n\n攻击间隔-30%"
+    },
+    {
+      "id": 118,
+      "skillId": "训练野兽",
+      "name": "兽能训练",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "增加200点基础攻击力和15点基础主属性，每有1只额外的召唤物\n\n该效果增强10%(最高150%)\n\n目前增加基础攻击力:[实时数值]\n\n目前增加基础主属性:[实时数值]"
+    },
+    {
+      "id": 119,
+      "skillId": "熊的力量",
+      "name": "熊的力量",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 600,
+      "canMimic": "否",
+      "desc": "获得熊的力量,持续5秒\n\n+20%全能伤害加成"
+    },
+    {
+      "id": 120,
+      "skillId": "狂暴契约",
+      "name": "狂暴契约",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "狂野",
+      "type": "充能",
+      "chargeTime": 15,
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "在5秒内降低50%攻击间隔\n\n召唤物也享有该效果"
+    },
+    {
+      "id": 121,
+      "skillId": "野性成长",
+      "name": "野性成长",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "狂野",
+      "type": "充能",
+      "chargeTime": 30,
+      "energyCost": 100,
+      "canMimic": "否",
+      "desc": "永久增加1点每秒充能\n当前已增加:[实时数值]"
+    },
+    {
+      "id": 122,
+      "skillId": "狂野草原狮",
+      "name": "狂野草原狮",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 600,
+      "canMimic": "否",
+      "desc": "召唤1只狂野草原狮为你作战，持续20秒\n\n技能池中每有3张狂野技能会额外召唤1只狮子(当前额外数量：[实时数值])\n\n继承属性:\n攻击力:200%\n生命:150%\n\n攻击间隔:0.4\n\n技能:飞扑、爪击"
+    },
+    {
+      "id": 123,
+      "skillId": "凶猛狂暴",
+      "name": "凶猛狂暴",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "狂野",
+      "type": "充能",
+      "chargeTime": 20,
+      "energyCost": 500,
+      "canMimic": "否",
+      "desc": "将自己变为一只狂暴的野兽，持续10秒\n\n攻击距离+200\n\n攻击+100%\n\n攻击溅射+60%\n\n攻击间隔-40%"
+    },
+    {
+      "id": 124,
+      "skillId": "回音重踏",
+      "name": "回音重踏",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 800,
+      "canMimic": "是",
+      "desc": "召唤上古之力，随后对周围700码的敌人造成主属性*(15+目标【致残】层数*5)点伤害并眩晕2.5秒\n秒杀生命低于20%的非BOSS单位"
+    },
+    {
+      "id": 125,
+      "skillId": "狂奔怒吼",
+      "name": "狂奔怒吼",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "狂野",
+      "type": "充能",
+      "chargeTime": 20,
+      "energyCost": 500,
+      "canMimic": "否",
+      "desc": "下一个狂野技能将额外多重施法x4"
+    },
+    {
+      "id": 126,
+      "skillId": "暴龙王",
+      "name": "暴龙王",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "狂野",
+      "type": "充能",
+      "chargeTime": 40,
+      "energyCost": 1000,
+      "canMimic": "否",
+      "desc": "召唤3只暴龙王为你作战，持续30秒。继承属性:\n攻击力:500\n生命:250"
+    },
+    {
+      "id": 127,
+      "skillId": "纳格兰大冲撞",
+      "name": "纳格兰大冲撞",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "狂野",
+      "type": "充能",
+      "chargeTime": 20,
+      "energyCost": 700,
+      "canMimic": "是",
+      "desc": "召唤一只巨大的野兽冲撞目标300码区域，造成主属性*50点伤害并晕眩3.5秒\n\n野兽途径的所有友方单位(包括自己)减少30%攻击间隔和增加60%全能伤害加成，持续5秒"
+    },
+    {
+      "id": 128,
+      "skillId": "狂怒野性",
+      "name": "狂怒野性",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 150,
+      "canMimic": "否",
+      "desc": "增加25%暴击率，持续6秒"
+    },
+    {
+      "id": 129,
+      "skillId": "安东尼达斯-火球术",
+      "name": "火球术",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "基础",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 120,
+      "canMimic": "否",
+      "desc": "对350码区域内的敌人造成主属性*3的伤害。使用该技能每击杀[动态]名敌人可以提升0.1法术强度\n\n当前击杀:[实时数值]\n\n法术强度加成：0\n\n[实时数值]"
+    },
+    {
+      "id": 130,
+      "skillId": "暗影突袭",
+      "name": "暗影突袭",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "是",
+      "desc": "突袭目标区域的敌人，造成主属性*5点伤害"
+    },
+    {
+      "id": 131,
+      "skillId": "诡计",
+      "name": "诡计",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 150,
+      "canMimic": "是",
+      "desc": "熔解目标敌人50点护甲,持续12秒,同名最多叠加5层"
+    },
+    {
+      "id": 132,
+      "skillId": "镜像",
+      "name": "镜像",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 300,
+      "canMimic": "否",
+      "desc": "召唤2个镜像为你作战,持续12秒,镜像造成60%伤害\n\n承受200%点伤害\n镜像可以暴击"
+    },
+    {
+      "id": 133,
+      "skillId": "手里剑",
+      "name": "手里剑",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 150,
+      "canMimic": "是",
+      "desc": "向前方锥形方向飞出3枚手里剑，每枚对路径上的敌人造成主属性*2点伤害"
+    },
+    {
+      "id": 134,
+      "skillId": "无情突击",
+      "name": "无情突击",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "召唤暗影向前方800范围冲去，对途经的敌人造成主属性*3点伤害,并击飞"
+    },
+    {
+      "id": 135,
+      "skillId": "妙手空空",
+      "name": "妙手空空",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "是",
+      "desc": "窃取敌方身上的金币，窃取的数量为500+4*波数*波数，并有15%机率窃取2水晶\n已窃取的金币:[实时数值]\n已窃取的水晶:[实时数值]"
+    },
+    {
+      "id": 136,
+      "skillId": "缠绕陷阱",
+      "name": "缠绕陷阱",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 400,
+      "canMimic": "是",
+      "desc": "布置缠绕陷阱在目标处，触碰后会禁锢周围敌人1.5(BOSS:0.3)秒并造成主属性*7.5点伤害，陷阱爆炸后会获得60%暴击伤害,持续5秒"
+    },
+    {
+      "id": 137,
+      "skillId": "烟幕弹",
+      "name": "烟幕弹",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 450,
+      "canMimic": "是",
+      "desc": "对范围内敌人投掷一颗烟幕弹，造成主属性*8点伤害并且使其中的敌人攻击有30%概率丢失，持续4秒"
+    },
+    {
+      "id": 138,
+      "skillId": "帽子戏法",
+      "name": "帽子戏法",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 500,
+      "canMimic": "否",
+      "desc": "进入1秒的隐身状态并且留下个假人在原地，2秒后假人爆炸对周围的敌人造成主属性*6点伤害，并给予敌人2层易伤"
+    },
+    {
+      "id": 139,
+      "skillId": "爆头",
+      "name": "恩赐解脱",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "是",
+      "desc": "对目标造成主属性*25点伤害并会附带其最大生命值8%点伤害，该技能的最大伤害不会超过主属性*100点"
+    },
+    {
+      "id": 140,
+      "skillId": "赏金猎人",
+      "name": "赏金猎人",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "暗影",
+      "type": "充能",
+      "chargeTime": 30,
+      "energyCost": 150,
+      "canMimic": "否",
+      "desc": "标记目标12秒,你对该单位造成的伤害增加25%,如果该单位在标记时间内死亡你将获得1000+波数*50额外赏金\n\n已获得的赏金:[实时数值]金"
+    },
+    {
+      "id": 141,
+      "skillId": "暗影庇护",
+      "name": "暗影庇护",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 450,
+      "canMimic": "否",
+      "desc": "获得主属性*1.5点护盾，随后对周围敌人造成(主属性*5+总护盾*0.5)点伤害"
+    },
+    {
+      "id": 142,
+      "skillId": "魔刃",
+      "name": "魔刃",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "暗影",
+      "type": "充能",
+      "chargeTime": 20,
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "你的攻击附带攻击力*5%的法术伤害，持续5秒"
+    },
+    {
+      "id": 143,
+      "skillId": "嗜血突刺",
+      "name": "嗜血突刺",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 300,
+      "canMimic": "是",
+      "desc": "在1.2秒内对目标区域进行4次攻击打击，每次造成主属性*2点伤害并回复主属性*0.6点生命"
+    },
+    {
+      "id": 144,
+      "skillId": "精准狙杀",
+      "name": "精准狙杀",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "暗影",
+      "type": "充能",
+      "chargeTime": 5,
+      "energyCost": 50,
+      "canMimic": "否",
+      "desc": "接下来的5次攻击必定暴击"
+    },
+    {
+      "id": 145,
+      "skillId": "暗影之力",
+      "name": "暗影之力",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "暗影",
+      "type": "充能",
+      "chargeTime": 3,
+      "energyCost": 250,
+      "canMimic": "否",
+      "desc": "永久窃取目标20%的攻击力,对boss的效果为3%，单次窃取上限为500\n\n目前已窃取攻击:[实时数值]"
+    },
+    {
+      "id": 146,
+      "skillId": "杀戮艺术",
+      "name": "杀戮艺术",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "暗影",
+      "type": "充能",
+      "chargeTime": 30,
+      "energyCost": 300,
+      "canMimic": "否",
+      "desc": "增加100%的攻击力持续8秒，再次期间击杀的单位会变成一朵优美的花朵短暂延迟后盛开爆炸对周围敌人造成主属性*2点的伤害"
+    },
+    {
+      "id": 147,
+      "skillId": "死神来了",
+      "name": "死神来了",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 600,
+      "canMimic": "是",
+      "desc": "将自己变身成死神10秒，不断裁决周围的单位10次，每次造成主属性*2.5点伤害\n激活期间最终伤害+10%"
+    },
+    {
+      "id": 148,
+      "skillId": "盗贼奥义",
+      "name": "盗贼奥义",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "暗影",
+      "type": "充能",
+      "chargeTime": 25,
+      "energyCost": 400,
+      "canMimic": "否",
+      "desc": "盗取目标身上一件价值连城的物品(金币/木材/水晶/齿轮/技能书/A级饰品)。目前已盗取的物品数量:[实时数值]"
+    },
+    {
+      "id": 149,
+      "skillId": "超级手里剑",
+      "name": "超级手里剑",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 550,
+      "canMimic": "是",
+      "desc": "向前方锥形方向飞出6波超级手里剑，每枚对路径上的敌人造成主属性*2.5点物理伤害，超级手里剑拥有25%额外全能穿透"
+    },
+    {
+      "id": 150,
+      "skillId": "厄运将至",
+      "name": "厄运将至",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 2500,
+      "canMimic": "是",
+      "desc": "对目标区域敌人施加死亡倒计时，在3.5秒后将会面临死亡，受到主属性*(200+技能组中【暗影】技能数量*10)点伤害\n\n当前暗影增加系数:[实时数值]"
+    },
+    {
+      "id": 151,
+      "skillId": "清道夫",
+      "name": "清道夫",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "暗影",
+      "type": "充能",
+      "chargeTime": 25,
+      "energyCost": 350,
+      "canMimic": "是",
+      "desc": "秒杀周围所有小兵！\n\n永久增加20%暴击伤害\n\n已增加:[实时数值]%"
+    },
+    {
+      "id": 152,
+      "skillId": "炼狱影杀阵",
+      "name": "炼狱影杀阵",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "暗影",
+      "type": "充能",
+      "chargeTime": 5,
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "你的下一个技能额外释放2次"
+    },
+    {
+      "id": 153,
+      "skillId": "马超-全军突击",
+      "name": "全军突击",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "基础",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 150,
+      "canMimic": "是",
+      "desc": "派出[动态]名铁骑向敌人冲锋,每名铁骑对敌人造成主属性*3点伤害，并削减15点护甲,持续5秒\n\n每次使用都有5%概率永久使系数增加0.5\n\n目前增加的系数:[实时数值]"
+    },
+    {
+      "id": 154,
+      "skillId": "扁鹊-善恶医术",
+      "name": "善恶医术",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "基础",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "是",
+      "desc": "对目标处扔出特殊的药剂，范围400内敌人每秒受到主属性*0.8点伤害，友军每秒回复主属性*0.5点治疗，持续5秒"
+    },
+    {
+      "id": 155,
+      "skillId": "地狱之手",
+      "name": "地狱之手",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 350,
+      "canMimic": "是",
+      "desc": "对目标区域600码的造成主属性(*8+【虚弱】层数*2)点伤害并禁锢他们1.5秒\n\n(无法禁锢BOSS)"
+    },
+    {
+      "id": 156,
+      "skillId": "大灾变",
+      "name": "大灾变",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 1200,
+      "canMimic": "是",
+      "desc": "每0.5秒对目标区域1000码范围内的敌人造成主属性*5点伤害，持续5秒"
+    },
+    {
+      "id": 157,
+      "skillId": "终极诅咒",
+      "name": "终极诅咒",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 1000,
+      "canMimic": "是",
+      "desc": "创造一片800码的诅咒区域,持续5秒\n\n区域内的敌人会被削弱80%的移动速度和60%护甲\n\n诅咒结束后对其中的敌人造成主属性*40点伤害\n\n此技能每击杀1名敌人将增加0.5点法力值\n\n已增加的法力值:[实时数值]"
+    },
+    {
+      "id": 158,
+      "skillId": "黄金索尼克",
+      "name": "黄金索尼克",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "机械",
+      "type": "充能",
+      "chargeTime": 45,
+      "energyCost": 1000,
+      "canMimic": "否",
+      "desc": "召唤1个机械索尼克为你作战，持续20秒\n\n继承生命:500%\n\n继承攻击:200%\n\n攻击间隔:0.5\n\n护甲:200\n\n技能:攻击时有12%概率向周围8个方向挥出刀光造成攻击*5点伤害"
+    },
+    {
+      "id": 159,
+      "skillId": "圣光普照",
+      "name": "圣光普照",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "圣灵",
+      "type": "充能",
+      "chargeTime": 20,
+      "energyCost": 500,
+      "canMimic": "是",
+      "desc": "回复地图内所有友方单位100%生命值,并且自身获得免疫任何伤害的护盾，持续8秒"
+    },
+    {
+      "id": 160,
+      "skillId": "虚无技能",
+      "name": "虚无技能",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "虚空",
+      "type": "充能",
+      "chargeTime": 10,
+      "energyCost": 120,
+      "canMimic": "否",
+      "desc": "增加1条仅限使用1次的技能栏"
+    },
+    {
+      "id": 161,
+      "skillId": "虚无吞噬",
+      "name": "虚无吞噬",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 150,
+      "canMimic": "是",
+      "desc": "吞噬目标单位（对非小兵单位造成主属性*15点伤害），如果成功吞噬则永久增加0.2每秒充能，上限增加10点\n\n累计增加每秒充能:[实时数值]"
+    },
+    {
+      "id": 162,
+      "skillId": "虚无之炮",
+      "name": "虚无之炮",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 600,
+      "canMimic": "是",
+      "desc": "对前方释放3发虚无之炮，每道造成主属性*(6+目标【虚无】层数*2)点伤害"
+    },
+    {
+      "id": 163,
+      "skillId": "虚空炸弹",
+      "name": "虚空炸弹",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 350,
+      "canMimic": "是",
+      "desc": "用虚空炸弹引爆[动态]码的区域，造成主属性*5点伤害，引爆时有50%概率再次引爆(可以套娃)"
+    },
+    {
+      "id": 164,
+      "skillId": "黑洞",
+      "name": "黑洞",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "虚空",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 750,
+      "canMimic": "是",
+      "desc": "在目标区域制造黑洞，不断吸引敌方至中心点每0.5秒造成主属性*5点伤害，持续3秒"
+    },
+    {
+      "id": 165,
+      "skillId": "虚空魔力",
+      "name": "虚空魔力",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "虚空",
+      "type": "充能",
+      "chargeTime": 60,
+      "energyCost": 1000,
+      "canMimic": "否",
+      "desc": "获得1本技能书\n\n累计获得技能书:[实时数值]"
+    },
+    {
+      "id": 166,
+      "skillId": "毁灭",
+      "name": "毁灭",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "狂野",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 800,
+      "canMimic": "是",
+      "desc": "连续3次形成大范围的穿刺向四周扩散，对敌方单位造成主属性*60点伤害并击飞1秒"
+    },
+    {
+      "id": 167,
+      "skillId": "完美刺杀",
+      "name": "完美刺杀",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "是",
+      "desc": "对目标造成主属性*50点伤害，该技能可以暴击如果暴击后会重复施法，至多施法5次"
+    },
+    {
+      "id": 168,
+      "skillId": "左右互搏",
+      "name": "左右互搏",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "是",
+      "desc": "将两侧600码的敌人擒住至身边造成主属性*4点伤害并眩晕他们1.5秒（只对小兵起作用）\n每点护甲提升该技能0.3%的伤害\n\n目前伤害加成:[实时数值]%"
+    },
+    {
+      "id": 169,
+      "skillId": "战场豪情",
+      "name": "战场豪情",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 300,
+      "canMimic": "否",
+      "desc": "每秒回复10%的生命值，持续5秒"
+    },
+    {
+      "id": 170,
+      "skillId": "重拳",
+      "name": "重拳",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 250,
+      "canMimic": "是",
+      "desc": "重击目标区域，对400码内的敌人造成主属性*6点伤害并眩晕他们1秒（只对小兵起作用）\n随后获得4%的全能增伤，持续5秒"
+    },
+    {
+      "id": 171,
+      "skillId": "久经沙场",
+      "name": "久经沙场",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "永久提升500点生命值和50点基础攻击力和0.05%全能伤害加成\n\n累计增加生命:[实时数值]\n\n累计增加攻击:[实时数值]\n\n累计增加全伤:[实时数值]%"
+    },
+    {
+      "id": 172,
+      "skillId": "狂战士的怒吼",
+      "name": "狂战士的怒吼",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 300,
+      "canMimic": "否",
+      "desc": "对周围400码敌人造成主属性*5点伤害,并且攻击间隔-10%，持续3秒"
+    },
+    {
+      "id": 173,
+      "skillId": "扫堂腿",
+      "name": "扫堂腿",
+      "tier": 1,
+      "tierName": "1阶(白)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 400,
+      "canMimic": "是",
+      "desc": "对周围400码范围内的敌人造成主属性*7点伤害并且削减50点护甲，持续10秒\n\n技能池中每有3张能耗300以下的技能时会增加1次多重施法（基础技能除外）\n\n额外多重施法：[实时数值]"
+    },
+    {
+      "id": 174,
+      "skillId": "狼人之力",
+      "name": "狼人之力",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "体术",
+      "type": "充能",
+      "chargeTime": 20,
+      "energyCost": 500,
+      "canMimic": "否",
+      "desc": "获得狼人的力量，持续8秒\n\n暴击率:+25\n\n暴击伤害:+150\n\n攻击吸血:+20"
+    },
+    {
+      "id": 175,
+      "skillId": "连打",
+      "name": "连打",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 150,
+      "canMimic": "否",
+      "desc": "攻击间隔-60%,持续8次攻击"
+    },
+    {
+      "id": 176,
+      "skillId": "升龙拳",
+      "name": "升龙拳",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 350,
+      "canMimic": "否",
+      "desc": "对目标区域500码的敌人造成主属性*4点伤害并击飞0.5秒(重复2次)\n\n技能池中有3张绿色品质体术技能时，该技能会额外打击3次"
+    },
+    {
+      "id": 177,
+      "skillId": "强身健体",
+      "name": "强身健体",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "体术",
+      "type": "充能",
+      "chargeTime": 2,
+      "energyCost": 250,
+      "canMimic": "否",
+      "desc": "获得英雄等级*1点基础主属性\n\n累计获得:[实时数值]"
+    },
+    {
+      "id": 178,
+      "skillId": "疾风骤雨",
+      "name": "疾风骤雨",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "是",
+      "desc": "对目标造成主属性*3点伤害6次"
+    },
+    {
+      "id": 179,
+      "skillId": "裂地斩",
+      "name": "裂地斩",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 300,
+      "canMimic": "是",
+      "desc": "对前方释放3道冲击波，每道造成主属性*4点伤害"
+    },
+    {
+      "id": 180,
+      "skillId": "格斗技巧",
+      "name": "格斗技巧",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "体术",
+      "type": "充能",
+      "chargeTime": 20,
+      "energyCost": 150,
+      "canMimic": "否",
+      "desc": "使得所有技能的能耗减少70，持续8秒"
+    },
+    {
+      "id": 181,
+      "skillId": "嗜血",
+      "name": "嗜血",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "体术",
+      "type": "充能",
+      "chargeTime": 30,
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "永久增加125点普攻回血\n\n永久增加0.2%最终伤害\n\n累计普攻回血:[实时数值]\n\n累计最终伤害:[实时数值]%"
+    },
+    {
+      "id": 182,
+      "skillId": "蓄力轰拳",
+      "name": "蓄力轰拳",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 500,
+      "canMimic": "是",
+      "desc": "向目标区域轰击，造成主属性*12+自己已损失生命值*0.5点伤害"
+    },
+    {
+      "id": 183,
+      "skillId": "波动拳",
+      "name": "波动拳",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 700,
+      "canMimic": "是",
+      "desc": "向前放出一个巨大的波动拳，对命中的单位造成主属性*25点伤害，并且削弱他们50+10%点护甲，持续5秒(同名不可叠加)"
+    },
+    {
+      "id": 184,
+      "skillId": "隔山打牛",
+      "name": "隔山打牛",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 120,
+      "canMimic": "是",
+      "desc": "对目标及其身后的单位造成主属性*5点伤害"
+    },
+    {
+      "id": 185,
+      "skillId": "精益求精",
+      "name": "精益求精",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "获得8%全能伤害加成，持续5秒"
+    },
+    {
+      "id": 186,
+      "skillId": "空手道",
+      "name": "空手道",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "体术",
+      "type": "充能",
+      "chargeTime": 20,
+      "energyCost": 400,
+      "canMimic": "否",
+      "desc": "顿悟空手道的秘密诀窍，持续8秒\n\n护甲:+250\n\n免疫率:+30%\n\n攻击间隔:-40"
+    },
+    {
+      "id": 187,
+      "skillId": "冥想",
+      "name": "冥想",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 200,
+      "canMimic": "否",
+      "desc": "获得20%法伤加成，持续5秒"
+    },
+    {
+      "id": 188,
+      "skillId": "铁砂掌",
+      "name": "铁砂掌",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 700,
+      "canMimic": "是",
+      "desc": "对周围500码范围内的敌人造成主属性*18点伤害并施加3层【易伤】"
+    },
+    {
+      "id": 189,
+      "skillId": "嗜血双拳",
+      "name": "嗜血双拳",
+      "tier": 4,
+      "tierName": "4阶(紫)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 400,
+      "canMimic": "否",
+      "desc": "下2次普通攻击对目标及其周围350码敌人造成主属性*10点伤害\n\n自身每损失1%生命值，该技能的伤害提升3%"
+    },
+    {
+      "id": 190,
+      "skillId": "八门齐开",
+      "name": "八门齐开",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "体术",
+      "type": "充能",
+      "chargeTime": 20,
+      "energyCost": 500,
+      "canMimic": "否",
+      "desc": "将生命值回复至100%并且获取毁天灭地的力量，持续10秒\n\n溅射:+100%\n\n攻击间隔:-60%\n\n攻击增幅:+200%\n\n攻击吸血:+50%\n\n状态结束后生命值将重置为最大生命值的5%"
+    },
+    {
+      "id": 191,
+      "skillId": "不可侵犯",
+      "name": "不可侵犯",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 400,
+      "canMimic": "否",
+      "desc": "受到伤害时对周围400码敌人造成主属性*(20+护甲*0.02)点伤害，持续3次"
+    },
+    {
+      "id": 192,
+      "skillId": "狂战四方",
+      "name": "狂战四方",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "体术",
+      "type": "充能",
+      "chargeTime": 25,
+      "energyCost": 300,
+      "canMimic": "否",
+      "desc": "在8秒内，+50%的全能伤害，-70%受到的伤害"
+    },
+    {
+      "id": 193,
+      "skillId": "一拳超人",
+      "name": "一拳超人",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "体术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 800,
+      "canMimic": "是",
+      "desc": "击飞500码区域内的所有敌人并且对他们造成主属性*50点的伤害\n\n如果区域内只有1个单位那么伤害将提升3倍"
+    },
+    {
+      "id": 194,
+      "skillId": "荣耀之痕",
+      "name": "荣耀之痕",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "基础",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 400,
+      "canMimic": "否",
+      "desc": "这是一张特殊的卡，只有在极限挑战模式中才会出现，没有任何效果\n\n人们往往只看到英雄的荣耀，总会忽视英雄的背后满是伤痕"
+    },
+    {
+      "id": 195,
+      "skillId": "卡德加-炎爆术",
+      "name": "炎爆术",
+      "tier": 5,
+      "tierName": "5阶(橙)",
+      "school": "基础",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 400,
+      "canMimic": "是",
+      "desc": "对目标400码区域造成主属性*3点伤害，持续3次伤害并且该技能可以暴击"
+    },
+    {
+      "id": 196,
+      "skillId": "识破",
+      "name": "识破",
+      "tier": 2,
+      "tierName": "2阶(绿)",
+      "school": "暗影",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 350,
+      "canMimic": "否",
+      "desc": "基础攻击+2000\n\n全能穿透+4%\n\n全能伤害+4%\n\n持续5秒"
+    },
+    {
+      "id": 197,
+      "skillId": "腐朽一击",
+      "name": "腐朽一击",
+      "tier": 3,
+      "tierName": "3阶(蓝)",
+      "school": "巫术",
+      "type": "通用",
+      "chargeTime": "",
+      "energyCost": 500,
+      "canMimic": "是",
+      "desc": "对目标200码区域造成主属性*15点伤害\n\n区域内的敌人每有1种特殊状态（易伤、浸毒、虚弱、中毒、虚无、致残）则会额外受到30%的伤害"
+    }
+  ],
+  "combos": [
+    {
+      "id": 1,
+      "type": 1,
+      "name": "无限成长",
+      "skills": [
+        "火灵珠",
+        "死亡一指",
+        "死亡一指"
+      ]
+    },
+    {
+      "id": 2,
+      "type": 1,
+      "name": "铜墙铁壁",
+      "skills": [
+        "高能护盾",
+        "高能护盾",
+        "机械外壳"
+      ]
+    },
+    {
+      "id": 3,
+      "type": 1,
+      "name": "剧毒来袭",
+      "skills": [
+        "带毒箭矢",
+        "带毒箭矢",
+        "腐化毒液"
+      ]
+    },
+    {
+      "id": 4,
+      "type": 1,
+      "name": "齿轮王",
+      "skills": [
+        "高速齿轮",
+        "高速齿轮",
+        "高速齿轮"
+      ]
+    },
+    {
+      "id": 5,
+      "type": 1,
+      "name": "生命献祭",
+      "skills": [
+        "出卖灵魂",
+        "血色狂欢"
+      ]
+    },
+    {
+      "id": 6,
+      "type": 1,
+      "name": "成长达人",
+      "skills": [
+        "强身健体",
+        "虚无吞噬"
+      ]
+    },
+    {
+      "id": 7,
+      "type": 1,
+      "name": "动物伙伴",
+      "skills": [
+        "召唤毒蛇守卫",
+        "召唤幽魂之狼"
+      ]
+    },
+    {
+      "id": 8,
+      "type": 1,
+      "name": "移动的血包",
+      "skills": [
+        "战场豪情",
+        "沐浴"
+      ]
+    },
+    {
+      "id": 9,
+      "type": 1,
+      "name": "阴谋诡计",
+      "skills": [
+        "诡计",
+        "烟幕弹"
+      ]
+    },
+    {
+      "id": 10,
+      "type": 1,
+      "name": "虚空结界",
+      "skills": [
+        "虚空陨石",
+        "虚空陨石"
+      ]
+    },
+    {
+      "id": 11,
+      "type": 1,
+      "name": "能量倾泻",
+      "skills": [
+        "虚空通能",
+        "不稳定能量",
+        "不稳定能量"
+      ]
+    },
+    {
+      "id": 12,
+      "type": 1,
+      "name": "禁锢大师",
+      "skills": [
+        "缠绕陷阱",
+        "地狱之手"
+      ]
+    },
+    {
+      "id": 13,
+      "type": 1,
+      "name": "资源补给",
+      "skills": [
+        "拾荒者的智慧",
+        "拾荒者的智慧"
+      ]
+    },
+    {
+      "id": 14,
+      "type": 1,
+      "name": "不择手段",
+      "skills": [
+        "掠夺",
+        "掠夺",
+        "妙手空空"
+      ]
+    },
+    {
+      "id": 15,
+      "type": 1,
+      "name": "斩击艺术",
+      "skills": [
+        "暗影突袭",
+        "裂地斩"
+      ]
+    },
+    {
+      "id": 16,
+      "type": 1,
+      "name": "迷踪幻影",
+      "skills": [
+        "镜像",
+        "帽子戏法"
+      ]
+    },
+    {
+      "id": 17,
+      "type": 1,
+      "name": "蜜蜂来袭",
+      "skills": [
+        "腐臭蜂群",
+        "蜂群来袭"
+      ]
+    },
+    {
+      "id": 18,
+      "type": 1,
+      "name": "科技达人",
+      "skills": [
+        "感应手雷",
+        "连锁爆炸"
+      ]
+    },
+    {
+      "id": 19,
+      "type": 1,
+      "name": "万夫莫当",
+      "skills": [
+        "怒吼",
+        "狂战士的怒吼"
+      ]
+    },
+    {
+      "id": 20,
+      "type": 1,
+      "name": "极致充能",
+      "skills": [
+        "快速充能",
+        "快速充能"
+      ]
+    },
+    {
+      "id": 21,
+      "type": 2,
+      "name": "绝对充能",
+      "skills": [
+        "贪婪之壶",
+        "贪婪之壶"
+      ]
+    },
+    {
+      "id": 22,
+      "type": 2,
+      "name": "恐惧毒液",
+      "skills": [
+        "毒箭雨",
+        "毒液之球"
+      ]
+    },
+    {
+      "id": 23,
+      "type": 2,
+      "name": "单点爆破",
+      "skills": [
+        "爆头",
+        "疾风骤雨",
+        "死神镰刀"
+      ]
+    },
+    {
+      "id": 24,
+      "type": 2,
+      "name": "盗窃达人",
+      "skills": [
+        "妙手空空",
+        "妙手空空",
+        "盗贼奥义"
+      ]
+    },
+    {
+      "id": 25,
+      "type": 2,
+      "name": "机械达人",
+      "skills": [
+        "齿轮大师",
+        "齿轮大师"
+      ]
+    },
+    {
+      "id": 26,
+      "type": 2,
+      "name": "野性爆发",
+      "skills": [
+        "飞扑",
+        "凶残撕咬",
+        "残暴连击"
+      ]
+    },
+    {
+      "id": 27,
+      "type": 2,
+      "name": "钢筋铁骨",
+      "skills": [
+        "加固",
+        "龙甲"
+      ]
+    },
+    {
+      "id": 28,
+      "type": 2,
+      "name": "狂轰滥炸",
+      "skills": [
+        "跟踪导弹",
+        "热导飞弹",
+        "高能手雷"
+      ]
+    },
+    {
+      "id": 29,
+      "type": 2,
+      "name": "蛮力",
+      "skills": [
+        "重拳",
+        "回音重踏"
+      ]
+    },
+    {
+      "id": 30,
+      "type": 2,
+      "name": "剥皮拆骨",
+      "skills": [
+        "诡计",
+        "扫堂腿",
+        "厄运蔓延"
+      ]
+    },
+    {
+      "id": 31,
+      "type": 2,
+      "name": "技能栏专家",
+      "skills": [
+        "多功能技能栏",
+        "同能感应"
+      ]
+    },
+    {
+      "id": 32,
+      "type": 2,
+      "name": "灵珠恩赐",
+      "skills": [
+        "火灵珠",
+        "冰灵珠",
+        "雷灵珠"
+      ]
+    },
+    {
+      "id": 33,
+      "type": 2,
+      "name": "揠苗助长",
+      "skills": [
+        "野性成长",
+        "强化契约",
+        "久经沙场"
+      ]
+    },
+    {
+      "id": 34,
+      "type": 2,
+      "name": "循环充能",
+      "skills": [
+        "先知",
+        "先知",
+        "霜冻护甲"
+      ]
+    },
+    {
+      "id": 35,
+      "type": 2,
+      "name": "圣光制裁",
+      "skills": [
+        "圣灵轰爆",
+        "神圣打击",
+        "圣灵裁决"
+      ]
+    },
+    {
+      "id": 36,
+      "type": 2,
+      "name": "快速循坏",
+      "skills": [
+        "格斗技巧",
+        "爪击",
+        "爪击"
+      ]
+    },
+    {
+      "id": 37,
+      "type": 2,
+      "name": "状态狂人",
+      "skills": [
+        "空手道",
+        "野性之力"
+      ]
+    },
+    {
+      "id": 38,
+      "type": 2,
+      "name": "肉搏王",
+      "skills": [
+        "爪击",
+        "升龙拳",
+        "熊的力量"
+      ]
+    },
+    {
+      "id": 39,
+      "type": 2,
+      "name": "吸血王",
+      "skills": [
+        "嗜血",
+        "嗜血突刺"
+      ]
+    },
+    {
+      "id": 40,
+      "type": 2,
+      "name": "刀刀烈火",
+      "skills": [
+        "精准狙杀",
+        "精准狙杀"
+      ]
+    },
+    {
+      "id": 41,
+      "type": 3,
+      "name": "超级忍者",
+      "skills": [
+        "超级手里剑",
+        "炼狱影杀阵"
+      ]
+    },
+    {
+      "id": 42,
+      "type": 3,
+      "name": "万箭穿心",
+      "skills": [
+        "毒箭雨",
+        "混乱箭雨"
+      ]
+    },
+    {
+      "id": 43,
+      "type": 3,
+      "name": "终极毁灭",
+      "skills": [
+        "黑洞",
+        "大灾变"
+      ]
+    },
+    {
+      "id": 44,
+      "type": 3,
+      "name": "拳王",
+      "skills": [
+        "嗜血双拳",
+        "一拳超人"
+      ]
+    },
+    {
+      "id": 45,
+      "type": 3,
+      "name": "大自然的愤怒",
+      "skills": [
+        "狂野草原狮",
+        "纳格兰大冲撞"
+      ]
+    },
+    {
+      "id": 46,
+      "type": 3,
+      "name": "无尽的部队",
+      "skills": [
+        "召唤地狱火",
+        "异世界的传送门"
+      ]
+    },
+    {
+      "id": 47,
+      "type": 3,
+      "name": "超级工程",
+      "skills": [
+        "尖端维修",
+        "超级伟大工程"
+      ]
+    },
+    {
+      "id": 48,
+      "type": 3,
+      "name": "血之力量",
+      "skills": [
+        "燃烧献祭",
+        "鲜血灾难"
+      ]
+    },
+    {
+      "id": 49,
+      "type": 3,
+      "name": "极端体术",
+      "skills": [
+        "冥想",
+        "八门齐开"
+      ]
+    },
+    {
+      "id": 50,
+      "type": 3,
+      "name": "死亡如风",
+      "skills": [
+        "死神来了",
+        "厄运将至"
+      ]
+    },
+    {
+      "id": 51,
+      "type": 3,
+      "name": "狂暴之力",
+      "skills": [
+        "狼人之力",
+        "野性之力",
+        "狂战四方"
+      ]
+    },
+    {
+      "id": 52,
+      "type": 3,
+      "name": "面面俱到",
+      "skills": [
+        "恶灵缠绕",
+        "先知",
+        "虚无形态"
+      ]
+    },
+    {
+      "id": 53,
+      "type": 3,
+      "name": "毒王",
+      "skills": [
+        "尸爆",
+        "酸性毒雾",
+        "涂毒"
+      ]
+    },
+    {
+      "id": 54,
+      "type": 3,
+      "name": "终极灵珠",
+      "skills": [
+        "水灵珠",
+        "元素梦境"
+      ]
+    },
+    {
+      "id": 55,
+      "type": 3,
+      "name": "精确的毁灭",
+      "skills": [
+        "精确制导",
+        "精确制导",
+        "破坏死光"
+      ]
+    },
+    {
+      "id": 56,
+      "type": 3,
+      "name": "暗杀的艺术",
+      "skills": [
+        "完美刺杀",
+        "爆头",
+        "爆头"
+      ]
+    }
+  ]
+}

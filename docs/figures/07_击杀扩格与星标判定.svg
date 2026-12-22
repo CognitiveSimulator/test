@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1120 568" width="1120" height="568" role="img" aria-labelledby="title desc">
+  <title id="title">战斗中累计扩格次数，波间解锁边界格</title>
+  <desc id="desc">战斗中累计两次扩格机会，左列仍锁定。波间将其中一次用于第二行左端，长弓和短弩各左移一格，分别获得穿透。</desc>
+  <defs>
+    <g id="board">
+      <rect width="384" height="256" rx="10" fill="#e1eafa"/>
+      <rect width="64" height="256" rx="8" fill="#c3ccd9"/>
+      <path d="M64 0V256 M128 0V256 M192 0V256 M256 0V256 M320 0V256 M0 64H384 M0 128H384 M0 192H384" fill="none" stroke="#fff" stroke-width="2"/>
+      <g fill="#5e6d80" font-size="16">
+        <text x="32" y="38">锁</text><text x="32" y="102">锁</text>
+        <text x="32" y="166">锁</text><text x="32" y="230">锁</text>
+      </g>
+      <rect x="133" y="133" width="54" height="54" rx="12" fill="#7546a3"/>
+      <text x="160" y="167" fill="white" font-size="20" font-weight="bold">棱镜</text>
+      <rect x="197" y="133" width="54" height="118" rx="12" fill="#0c746d"/>
+      <text x="224" y="205" fill="white" font-size="17">导能</text>
+      <text x="224" y="228" fill="white" font-size="17">匣</text>
+      <path d="M224 145L238 160 224 175 210 160Z" fill="#86f6e6" stroke="#fff" stroke-width="2"/>
+    </g>
+    <g id="weapons">
+      <rect x="5" y="69" width="182" height="54" rx="11" fill="#28394c"/>
+      <text x="32" y="103" fill="#fff" font-size="18">长弓</text>
+      <rect x="197" y="69" width="118" height="54" rx="11" fill="#485e80"/>
+      <text x="288" y="103" fill="#fff" font-size="18">短弩</text>
+    </g>
+    <path id="star" d="M0 -16L4.7 -5.5 16 -5 7.3 2.7 10 14 0 8 -10 14 -7.3 2.7 -16 -5 -4.7 -5.5Z" fill="#ffce53" stroke="#fff0be" stroke-width="1.5"/>
+  </defs>
+  <rect width="1120" height="568" rx="20" fill="#f6f7f9"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#162f45" text-anchor="middle">
+    <g font-weight="bold" font-size="24">
+      <text x="284" y="46">战斗中　已攒 2 次扩格机会</text>
+      <text x="836" y="46">波间　用掉 1 次，还剩 1 次</text>
+    </g>
+    <path d="M560 23V464" stroke="#d6dee7" stroke-width="2"/>
+    <g transform="translate(92 72)">
+      <use xlink:href="#board"/>
+      <use xlink:href="#weapons" x="64"/>
+      <use xlink:href="#star" x="160" y="96"/>
+      <path d="M224 80L228.7 90.5 240 91 231.3 98.7 234 110 224 104 214 110 216.7 98.7 208 91 219.3 90.5Z" fill="none" stroke="#ffdb86" stroke-width="1.6" stroke-dasharray="4 3"/>
+    </g>
+    <g transform="translate(644 72)">
+      <use xlink:href="#board"/>
+      <rect x="1.5" y="65.5" width="61" height="61" rx="7" fill="#41bd97" stroke="#007256" stroke-width="3"/>
+      <use xlink:href="#weapons"/>
+      <path d="M77 43L41 61M46 51L40 61 52 63" fill="none" stroke="#007256" stroke-width="3" stroke-linecap="round"/>
+      <text x="133" y="37" font-size="17" fill="#006447" font-weight="bold">新解锁一格</text>
+      <use xlink:href="#star" x="160" y="96"/>
+      <use xlink:href="#star" x="224" y="96"/>
+    </g>
+    <g font-size="23" font-weight="bold">
+      <text x="284" y="376">长弓穿透 +1，短弩穿透 +0</text>
+      <text x="836" y="376">长弓、短弩各得穿透 +1</text>
+    </g>
+    <g font-size="19" fill="#405770">
+      <text x="284" y="412">两颗星覆盖同一把长弓，只加一次。</text>
+      <text x="284" y="444">左列仍锁定，不打断战斗。</text>
+      <text x="836" y="412">解锁左侧一格后，两把武器各左移一格。</text>
+      <text x="836" y="444">两颗星各作用于一把武器。</text>
+    </g>
+    <rect x="40" y="478" width="1040" height="66" rx="12" fill="#e8eaf3"/>
+    <use xlink:href="#star" x="107" y="511" stroke="#8c630b"/>
+    <text x="303" y="519" font-size="20">星标覆盖的每把远程武器穿透 +1</text>
+    <path d="M582 496L596 511 582 526 568 511Z" fill="#0c746d"/>
+    <text x="823" y="519" font-size="20">两种摆法都令导能匣的槽伤 +25%</text>
+  </g>
+</svg>

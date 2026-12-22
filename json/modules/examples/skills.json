@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "namespace": "example",
+  "effects": [
+    {
+      "id": "example:effect.venom_dose",
+      "effects": [
+        {
+          "type": "applyStatus",
+          "target": "eventTarget",
+          "statusId": "poison",
+          "stacks": 3,
+          "tickDamage": {
+            "damageTrack": "magic",
+            "extraTags": ["magic", "venom", "poison", "dot"],
+            "scalings": [{ "stat": "spellPower", "coeff": 0.1 }],
+            "procCoeff": 0
+          }
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "example:skill.mist_needle",
+      "name": "青雾针",
+      "school": "venom",
+      "tags": ["skill", "venom", "magic"],
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 12,
+      "castAnchor": "projectile",
+      "multiProjScalable": true,
+      "imitable": true,
+      "effects": [
+        {
+          "type": "damage",
+          "target": "eventTarget",
+          "damage": {
+            "damageTrack": "magic",
+            "extraTags": ["direct", "projectile"],
+            "scalings": [{ "stat": "spellPower", "coeff": 1 }]
+          }
+        },
+        { "type": "use", "effectId": "example:effect.venom_dose" }
+      ]
+    },
+    {
+      "id": "example:skill.boiling_burst",
+      "name": "逆沸",
+      "school": "venom",
+      "tags": ["skill", "venom"],
+      "tier": 3,
+      "kind": "charge",
+      "energyCost": 30,
+      "rechargeSeconds": 6,
+      "castAnchor": "hitTarget",
+      "imitable": true,
+      "effects": [
+        {
+          "type": "detonate",
+          "target": { "radiusPx": 90, "limit": 12 },
+          "statusId": "poison",
+          "damagePerStack": {
+            "damageTrack": "magic",
+            "extraTags": ["magic", "direct", "aoe"],
+            "scalings": [{ "stat": "spellPower", "coeff": 0.4 }],
+            "procCoeff": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "example:skill.tidal_relay",
+      "name": "引潮",
+      "school": "void",
+      "tags": ["skill"],
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 18,
+      "castAnchor": "self",
+      "imitable": false,
+      "effects": [
+        { "type": "charge", "slots": "others", "amount": 4 },
+        { "type": "enqueueDerived", "skillId": "example:skill.falling_star" }
+      ]
+    },
+    {
+      "id": "example:skill.falling_star",
+      "name": "落星矢",
+      "school": "void",
+      "tags": ["skill", "astral"],
+      "tier": 1,
+      "kind": "derived",
+      "energyCost": 9,
+      "castAnchor": "projectile",
+      "imitable": true,
+      "effects": [
+        {
+          "type": "damage",
+          "target": "eventTarget",
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "projectile"],
+            "scalings": [
+              { "stat": "attackPower", "coeff": 1.2 },
+              { "stat": "armor", "coeff": 0.8 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "example:skill.night_lantern",
+      "name": "巡夜灯",
+      "school": "summon",
+      "tags": ["skill", "astral"],
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 24,
+      "castAnchor": "self",
+      "imitable": true,
+      "effects": [
+        {
+          "type": "summon",
+          "durationSec": 9,
+          "attackIntervalSec": 1.5,
+          "rangePx": 250,
+          "damage": {
+            "damageTrack": "magic",
+            "extraTags": ["magic", "summon", "direct", "projectile"],
+            "scalings": [{ "stat": "spellPower", "coeff": 0.8 }],
+            "procCoeff": 0.3
+          }
+        }
+      ]
+    }
+  ]
+}

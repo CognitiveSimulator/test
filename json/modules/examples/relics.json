@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "namespace": "example",
+  "relics": [
+    {
+      "id": "example:relic.venom_flask",
+      "name": "余毒瓶",
+      "rarity": "rare",
+      "maxStacks": 1,
+      "weight": 4,
+      "passive": {
+        "triggers": [
+          {
+            "id": "dose_on_hit",
+            "event": "onWeaponHit",
+            "when": [{ "type": "targetStatus", "statusId": "poison" }],
+            "chance": 0.25,
+            "cooldownSec": 0.5,
+            "effects": [{ "type": "use", "effectId": "example:effect.venom_dose" }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "example:relic.iron_seed",
+      "name": "铁种",
+      "rarity": "common",
+      "maxStacks": 2,
+      "weight": 10,
+      "passive": {
+        "triggers": [
+          {
+            "id": "temper",
+            "event": "onKill",
+            "useKillWeight": true,
+            "every": 10,
+            "effects": [{ "type": "growStat", "stat": "armor", "delta": 1, "cap": 10 }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "example:relic.double_ignition",
+      "name": "双生引信",
+      "rarity": "mythic",
+      "maxStacks": 1,
+      "minWave": 6,
+      "weight": 1,
+      "passive": {
+        "modifiers": [
+          { "stat": "triggerBudgetBonus", "op": "flat", "value": 1, "scope": "global" },
+          { "stat": "slotEnergyCostPct", "op": "flat", "value": 0.2, "scope": "global" }
+        ]
+      }
+    }
+  ]
+}

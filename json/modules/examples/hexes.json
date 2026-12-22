@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "namespace": "example",
+  "hexes": [
+    {
+      "id": "example:hex.extra_shelf",
+      "name": "秘典增订",
+      "grade": "gold",
+      "category": "economy",
+      "weight": 5,
+      "exclusiveGroup": "book_contract",
+      "passive": {
+        "rules": { "bookQuotaBonus": [0, 0, 0, 1, 0] },
+        "triggers": [
+          {
+            "id": "advance",
+            "event": "onAcquire",
+            "effects": [{ "type": "grantGold", "amount": 30 }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "example:hex.pulse_guard",
+      "name": "脉冲护卫",
+      "grade": "gold",
+      "category": "combat",
+      "weight": 5,
+      "passive": {
+        "triggers": [
+          {
+            "id": "guard",
+            "event": "onCast",
+            "every": 3,
+            "effects": [{ "type": "grantShield", "amount": 12 }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "example:hex.astral_echo",
+      "name": "星核回响",
+      "grade": "gold",
+      "category": "mechanic",
+      "weight": 3,
+      "passive": {
+        "triggers": [
+          {
+            "id": "echo",
+            "event": "onCast",
+            "every": 4,
+            "effects": [{ "type": "castSkill", "skillId": "example:skill.falling_star" }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "example:hex.volatile_dose",
+      "name": "剧毒裂变",
+      "grade": "gold",
+      "category": "mechanic",
+      "requiresSkillTags": ["venom"],
+      "weight": 3,
+      "passive": {
+        "rules": {
+          "canDotCrit": true,
+          "moreDamage": [{ "value": 0.15, "requireTags": ["dot", "venom"] }]
+        }
+      }
+    },
+    {
+      "id": "example:hex.burn_ledger",
+      "name": "焚书契约",
+      "grade": "gold",
+      "category": "economy",
+      "weight": 2,
+      "exclusiveGroup": "book_contract",
+      "passive": {
+        "modifiers": [
+          { "stat": "removalInflationAdd", "op": "flat", "value": -0.2, "scope": "global" }
+        ],
+        "triggers": [
+          {
+            "id": "burn",
+            "event": "onSkillRemoved",
+            "effects": [{ "type": "growStat", "stat": "skillDmgPct", "delta": 0.12, "cap": 0.6 }]
+          }
+        ]
+      }
+    }
+  ]
+}

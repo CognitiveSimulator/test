@@ -1,0 +1,577 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "星界秘匣 · 模块化内容分片 v1（属性契约 05 v1.0）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "namespace"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "namespace": {"$ref": "#/$defs/localId"},
+    "talents": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/TalentDef"}},
+    "skills": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/SkillDef"}},
+    "effects": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/EffectBlock"}},
+    "relics": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/RelicDef"}},
+    "hexes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/HexDef"}}
+  },
+  "minProperties": 3,
+  "$defs": {
+    "localId": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}$"},
+    "skillId": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}:skill\\.[a-z][a-z0-9_]{0,47}$"},
+    "effectId": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}:effect\\.[a-z][a-z0-9_]{0,47}$"},
+    "school": {"enum": ["venom", "mech", "aegis", "summon", "void", "shadow", "body", "arcane"]},
+    "CharacterStatKey": {
+      "enum": [
+        "maxHp", "hpRegen", "lifeOnHit", "lifeOnKill", "lifeOnCast", "lifestealPct", "initShield", "shieldGainPct",
+        "shieldCapMult", "armor", "magicResist", "blockFlat", "dodgePct", "damageReductionPct", "thornsFlat",
+        "thornsArmorScale", "invulnDuration", "attackPower", "spellPower", "critRatePct", "critDmgPct",
+        "overCritToDmgRatio", "physPenFlat", "physPenPct", "magicPenFlat", "magicPenPct", "allPenPct", "allDmgPct",
+        "physDmgPct", "magicDmgPct", "trueDmgPct", "fireDmgPct", "frostDmgPct", "lightningDmgPct", "venomDmgPct",
+        "voidDmgPct", "astralDmgPct", "directDmgPct", "dotDmgPct", "bleedDmgPct", "burnDmgPct", "poisonDmgPct",
+        "reflectDmgPct", "weaponDmgPct", "skillDmgPct", "summonDmgPct", "meleeDmgPct", "projDmgPct", "aoeDmgPct",
+        "mobDmgPct", "eliteBossDmgPct", "vsShieldedDmgPct", "vsDebuffedDmgPct", "executeDmgPct", "slotDmgPct",
+        "cdFlatReduce", "cdHastePct", "weaponHastePct", "skillRechargeHastePct", "attackRangePct", "areaSizePct",
+        "projCountBonus", "pierceBonus", "bounceBonus", "projSpeedPct", "knockbackForcePct", "moveSpeed",
+        "pickupRadius", "attackCharge", "autoCharge", "autoChargePct", "activeSlotCount", "triggerBudgetBonus",
+        "slotEnergyCostPct", "multicastChancePct", "onCastChargeOthers", "slotSelfHpCostPct", "disableAutoCharge",
+        "disableAttackCharge", "statusDurationPct", "statusPotencyPct", "maxSummonCapBonus", "summonDurationPct",
+        "summonInheritMultPct", "summonToughnessPct", "goldGainPct", "interestRatePct", "interestCap",
+        "skipDraftGoldFlat", "skipDraftGoldPct", "luck", "cashoutStackMultPct", "shopRerollCostPct",
+        "freeRerollsPerWave", "shopItemPricePct", "shopSellRatio", "merchantSaleCellChancePct", "skillBookPricePct",
+        "skillBookDoubleRollPct", "removalPriceFlatReduce", "removalPriceTotalPct", "removalInflationAdd",
+        "removalInflationMultPct", "removalSpawnWeightPct", "removalExactShareBonus", "removalCandidateBonus",
+        "removalFreeKeepChancePct"
+      ]
+    },
+    "flagStat": {"enum": ["disableAutoCharge", "disableAttackCharge"]},
+    "numericStat": {"$ref": "#/$defs/CharacterStatKey", "not": {"$ref": "#/$defs/flagStat"}},
+    "discreteStat": {
+      "enum": [
+        "activeSlotCount", "projCountBonus", "pierceBonus", "bounceBonus",
+        "maxSummonCapBonus", "freeRerollsPerWave", "removalCandidateBonus"
+      ]
+    },
+    "runtimeSource": {
+      "enum": [
+        "currentGold", "currentShield", "missingHpPct", "ownedSkillCount", "removedSkillCount",
+        "activeSynergyCount", "activeSummonCount"
+      ]
+    },
+    "source": {"oneOf": [{"$ref": "#/$defs/numericStat"}, {"$ref": "#/$defs/runtimeSource"}], "not": {"const": "slotDmgPct"}},
+    "outputStat": {
+      "enum": [
+        "attackPower", "spellPower", "critRatePct", "critDmgPct", "overCritToDmgRatio",
+        "physPenFlat", "physPenPct", "magicPenFlat", "magicPenPct", "allPenPct",
+        "allDmgPct", "physDmgPct", "magicDmgPct", "trueDmgPct", "fireDmgPct", "frostDmgPct",
+        "lightningDmgPct", "venomDmgPct", "voidDmgPct", "astralDmgPct", "directDmgPct", "dotDmgPct",
+        "bleedDmgPct", "burnDmgPct", "poisonDmgPct", "reflectDmgPct", "weaponDmgPct", "skillDmgPct",
+        "summonDmgPct", "meleeDmgPct", "projDmgPct", "aoeDmgPct", "mobDmgPct", "eliteBossDmgPct",
+        "vsShieldedDmgPct", "vsDebuffedDmgPct", "executeDmgPct"
+      ]
+    },
+    "functionalStat": {
+      "$ref": "#/$defs/numericStat",
+      "not": {"anyOf": [{"$ref": "#/$defs/outputStat"}, {"enum": ["slotDmgPct", "activeSlotCount", "triggerBudgetBonus"]}]}
+    },
+    "StatusId": {"enum": ["bleed", "burn", "poison", "soaked", "shock", "chill", "freeze", "vulnerable", "weak", "sunder"]},
+    "CombatTag": {
+      "oneOf": [
+        {
+          "enum": [
+            "physical", "magic", "true", "fire", "frost", "lightning", "venom", "void", "astral", "direct", "dot",
+            "bleed", "burn", "poison", "reflect", "weapon", "skill", "summon", "melee", "projectile", "aoe"
+          ]
+        },
+        {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}:tag\\.[a-z][a-z0-9_]{0,47}$"}
+      ]
+    },
+    "tags": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/CombatTag"}, "uniqueItems": true},
+    "StatModifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stat", "op", "value", "scope"],
+      "properties": {
+        "stat": {"$ref": "#/$defs/CharacterStatKey"},
+        "op": {"enum": ["flat", "incPct", "morePct", "flag"]},
+        "value": {"type": "number"},
+        "scope": {"enum": ["global", "selfSlot", "starTarget"]},
+        "sourceId": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"op": {"enum": ["flag"]}}, "required": ["op"]},
+          "then": {"properties": {"stat": {"$ref": "#/$defs/flagStat"}, "value": {"enum": [0, 1]}}},
+          "else": {"properties": {"stat": {"$ref": "#/$defs/numericStat"}}}
+        },
+        {
+          "if": {"properties": {"op": {"enum": ["morePct"]}}, "required": ["op"]},
+          "then": {"properties": {"value": {"exclusiveMinimum": -1}}}
+        },
+        {
+          "if": {"properties": {"stat": {"$ref": "#/$defs/discreteStat"}}, "required": ["stat"]},
+          "then": {"properties": {"op": {"const": "flat"}, "value": {"type": "integer"}}}
+        },
+        {
+          "if": {"properties": {"scope": {"enum": ["global"]}}, "required": ["scope"]},
+          "then": {"properties": {"stat": {"not": {"const": "slotDmgPct"}}}}
+        },
+        {
+          "if": {"properties": {"scope": {"enum": ["selfSlot"]}}, "required": ["scope"]},
+          "then": {
+            "properties": {
+              "stat": {
+                "enum": [
+                  "critRatePct", "cdFlatReduce", "slotDmgPct", "slotEnergyCostPct", "multicastChancePct",
+                  "onCastChargeOthers", "slotSelfHpCostPct", "disableAutoCharge", "disableAttackCharge"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"scope": {"enum": ["starTarget"]}}, "required": ["scope"]},
+          "then": {
+            "properties": {
+              "stat": {
+                "enum": [
+                  "attackPower", "critRatePct", "cdFlatReduce", "weaponHastePct", "attackRangePct",
+                  "projCountBonus", "pierceBonus", "bounceBonus"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "globalModifier": {"$ref": "#/$defs/StatModifier", "properties": {"scope": {"const": "global"}}},
+    "StatConversionRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "phase", "source", "perSource", "target", "targetOp", "ratio"],
+      "properties": {
+        "id": {"$ref": "#/$defs/localId"},
+        "phase": {"enum": [1, 2]},
+        "source": {"$ref": "#/$defs/source"},
+        "threshold": {"type": "number"},
+        "perSource": {"type": "number", "exclusiveMinimum": 0},
+        "target": {"$ref": "#/$defs/numericStat"},
+        "targetOp": {"enum": ["flat", "incPct"]},
+        "ratio": {"type": "number"},
+        "maxBonusCap": {"type": "number", "minimum": 0},
+        "lockSourceTo": {"type": "number"}
+      },
+      "if": {"properties": {"phase": {"enum": [1]}}, "required": ["phase"]},
+      "then": {"properties": {"source": {"$ref": "#/$defs/runtimeSource"}, "target": {"$ref": "#/$defs/functionalStat"}}},
+      "else": {
+        "properties": {
+          "source": {"oneOf": [{"$ref": "#/$defs/runtimeSource"}, {"$ref": "#/$defs/functionalStat"}]},
+          "target": {"$ref": "#/$defs/outputStat"}
+        }
+      },
+      "dependentSchemas": {"lockSourceTo": {"properties": {"source": {"$ref": "#/$defs/functionalStat"}}}},
+      "allOf": [
+        {
+          "if": {"properties": {"target": {"$ref": "#/$defs/discreteStat"}}, "required": ["target"]},
+          "then": {
+            "properties": {
+              "targetOp": {"const": "flat"},
+              "ratio": {"type": "integer"},
+              "maxBonusCap": {"type": "integer"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"source": {"$ref": "#/$defs/discreteStat"}}, "required": ["source"]},
+          "then": {"properties": {"lockSourceTo": {"type": "integer"}}}
+        },
+        {
+          "if": {"properties": {"source": {"const": "maxHp"}}, "required": ["source"]},
+          "then": {"properties": {"lockSourceTo": {"anyOf": [{"const": 1}, {"minimum": 10}]}}}
+        }
+      ]
+    },
+    "DamageScalingTerm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stat", "coeff"],
+      "properties": {
+        "stat": {"enum": ["attackPower", "spellPower", "maxHp", "armor", "currentShield", "moveSpeed", "currentGold"]},
+        "coeff": {"type": "number"}
+      }
+    },
+    "DamageSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["damageTrack", "scalings"],
+      "properties": {
+        "damageTrack": {"enum": ["physical", "magic", "true"]},
+        "extraTags": {"$ref": "#/$defs/tags"},
+        "scalings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/DamageScalingTerm"}},
+        "canCrit": {"type": "boolean"},
+        "procCoeff": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "target": {
+      "oneOf": [
+        {"const": "eventTarget"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["radiusPx", "limit"],
+          "properties": {"radiusPx": {"type": "number", "exclusiveMinimum": 0}, "limit": {"type": "integer", "minimum": 1}}
+        }
+      ]
+    },
+    "conditions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "tag"],
+            "properties": {"type": {"const": "sourceTag"}, "tag": {"$ref": "#/$defs/CombatTag"}}
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "statusId"],
+            "properties": {
+              "type": {"const": "targetStatus"},
+              "statusId": {"$ref": "#/$defs/StatusId"},
+              "minStacks": {"type": "integer", "minimum": 1}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "rank"],
+            "properties": {"type": {"const": "targetRank"}, "rank": {"enum": ["minion", "normal", "elite", "boss"]}}
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "source", "value"],
+            "properties": {"type": {"const": "atLeast"}, "source": {"$ref": "#/$defs/source"}, "value": {"type": "number"}}
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "school"],
+            "properties": {"type": {"const": "skillSchool"}, "school": {"$ref": "#/$defs/school"}}
+          }
+        ]
+      }
+    },
+    "EffectSpec": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "effectId"],
+          "properties": {
+            "type": {"const": "use"},
+            "effectId": {"$ref": "#/$defs/effectId"},
+            "when": {"$ref": "#/$defs/conditions"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "target", "damage"],
+          "properties": {
+            "type": {"const": "damage"},
+            "target": {"$ref": "#/$defs/target"},
+            "damage": {"$ref": "#/$defs/DamageSpec"},
+            "when": {"$ref": "#/$defs/conditions"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "target", "statusId", "stacks"],
+          "properties": {
+            "type": {"const": "applyStatus"},
+            "target": {"$ref": "#/$defs/target"},
+            "statusId": {"$ref": "#/$defs/StatusId"},
+            "stacks": {"type": "integer", "minimum": 1},
+            "durationSec": {"type": "number", "exclusiveMinimum": 0},
+            "tickDamage": {"$ref": "#/$defs/DamageSpec"},
+            "when": {"$ref": "#/$defs/conditions"}
+          },
+          "allOf": [
+            {
+              "if": {"properties": {"statusId": {"enum": ["bleed", "burn", "poison"]}}, "required": ["statusId"]},
+              "then": {"required": ["tickDamage"]},
+              "else": {"not": {"required": ["tickDamage"]}}
+            },
+            {
+              "if": {"properties": {"statusId": {"enum": ["bleed", "burn"]}}, "required": ["statusId"]},
+              "then": {"required": ["durationSec"]},
+              "else": {"not": {"required": ["durationSec"]}}
+            },
+            {
+              "if": {"properties": {"statusId": {"const": "bleed"}}},
+              "then": {"properties": {"tickDamage": {"properties": {"damageTrack": {"const": "physical"}}}}},
+              "else": {"properties": {"tickDamage": {"properties": {"damageTrack": {"const": "magic"}}}}}
+            },
+            {
+              "if": {"properties": {"statusId": {"enum": ["freeze"]}}, "required": ["statusId"]},
+              "then": {"properties": {"stacks": {"const": 1}}}
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "target", "statusId", "damagePerStack"],
+          "properties": {
+            "type": {"const": "detonate"},
+            "target": {"$ref": "#/$defs/target"},
+            "statusId": {"enum": ["bleed", "burn", "poison"]},
+            "damagePerStack": {"$ref": "#/$defs/DamageSpec"},
+            "when": {"$ref": "#/$defs/conditions"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "amount"],
+          "properties": {
+            "type": {"const": "heal"},
+            "amount": {"type": "number", "exclusiveMinimum": 0},
+            "when": {"$ref": "#/$defs/conditions"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "amount"],
+          "properties": {
+            "type": {"const": "grantShield"},
+            "amount": {"type": "number", "exclusiveMinimum": 0},
+            "when": {"$ref": "#/$defs/conditions"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "amount"],
+          "properties": {
+            "type": {"const": "grantGold"},
+            "amount": {"type": "integer", "minimum": 1},
+            "when": {"$ref": "#/$defs/conditions"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "slots", "amount"],
+          "properties": {
+            "type": {"const": "charge"},
+            "slots": {"enum": ["others", "allCharging"]},
+            "amount": {"type": "number", "exclusiveMinimum": 0},
+            "when": {"$ref": "#/$defs/conditions"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "modifier", "durationSec"],
+          "properties": {
+            "type": {"const": "buff"},
+            "modifier": {
+              "$ref": "#/$defs/StatModifier",
+              "properties": {
+                "scope": {"enum": ["global", "selfSlot"]},
+                "stat": {"not": {"enum": ["triggerBudgetBonus", "activeSlotCount"]}}
+              }
+            },
+            "durationSec": {"type": "number", "exclusiveMinimum": 0},
+            "when": {"$ref": "#/$defs/conditions"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "stat", "delta", "cap"],
+          "properties": {
+            "type": {"const": "growStat"},
+            "stat": {
+              "$ref": "#/$defs/numericStat",
+              "not": {"enum": ["slotDmgPct", "triggerBudgetBonus", "activeSlotCount"]}
+            },
+            "delta": {"type": "number", "exclusiveMinimum": 0},
+            "cap": {"type": "number", "exclusiveMinimum": 0},
+            "when": {"$ref": "#/$defs/conditions"}
+          },
+          "if": {"properties": {"stat": {"$ref": "#/$defs/discreteStat"}}, "required": ["stat"]},
+          "then": {"properties": {"delta": {"type": "integer"}, "cap": {"type": "integer"}}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "skillId"],
+          "properties": {
+            "type": {"const": "castSkill"},
+            "skillId": {"$ref": "#/$defs/skillId"},
+            "when": {"$ref": "#/$defs/conditions"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "skillId"],
+          "properties": {
+            "type": {"const": "enqueueDerived"},
+            "skillId": {"$ref": "#/$defs/skillId"},
+            "when": {"$ref": "#/$defs/conditions"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "durationSec", "attackIntervalSec", "rangePx", "damage"],
+          "properties": {
+            "type": {"const": "summon"},
+            "durationSec": {"type": "number", "exclusiveMinimum": 0},
+            "attackIntervalSec": {"type": "number", "exclusiveMinimum": 0},
+            "rangePx": {"type": "number", "exclusiveMinimum": 0},
+            "damage": {"$ref": "#/$defs/DamageSpec"},
+            "when": {"$ref": "#/$defs/conditions"}
+          }
+        }
+      ]
+    },
+    "EffectBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "effects"],
+      "properties": {
+        "id": {"$ref": "#/$defs/effectId"},
+        "effects": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/EffectSpec"}}
+      }
+    },
+    "Trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "event", "effects"],
+      "properties": {
+        "id": {"$ref": "#/$defs/localId"},
+        "event": {
+          "enum": [
+            "onAcquire", "onWaveStart", "onWaveEnd", "onWeaponHit", "onDamageDealt", "onCast", "onKill",
+            "onPlayerDodge", "onPlayerHit", "onSkillRemoved", "onDraftSkipped", "onBookBought"
+          ]
+        },
+        "when": {"$ref": "#/$defs/conditions"},
+        "every": {"type": "integer", "minimum": 1},
+        "useKillWeight": {"type": "boolean"},
+        "chance": {"type": "number", "minimum": 0, "maximum": 1},
+        "cooldownSec": {"type": "number", "minimum": 0},
+        "maxPerWave": {"type": "integer", "minimum": 1},
+        "effects": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/EffectSpec"}}
+      },
+      "dependentSchemas": {"useKillWeight": {"properties": {"event": {"const": "onKill"}}}}
+    },
+    "Rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "canDotCrit": {"const": true},
+        "canReflectCrit": {"const": true},
+        "bookQuotaBonus": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 5, "maxItems": 5},
+        "moreDamage": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value"],
+            "properties": {"value": {"type": "number", "exclusiveMinimum": -1}, "requireTags": {"$ref": "#/$defs/tags"}}
+          }
+        }
+      },
+      "minProperties": 1
+    },
+    "Passive": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "modifiers": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/globalModifier"}},
+        "conversions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/StatConversionRule"}},
+        "rules": {"$ref": "#/$defs/Rules"},
+        "triggers": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/Trigger"}}
+      },
+      "minProperties": 1
+    },
+    "TalentDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "heroId", "passive"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}:talent\\.[a-z][a-z0-9_]{0,47}$"},
+        "name": {"type": "string", "minLength": 1},
+        "heroId": {"$ref": "#/$defs/localId"},
+        "passive": {"$ref": "#/$defs/Passive"}
+      }
+    },
+    "SkillDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "school", "tags", "tier", "kind", "energyCost", "castAnchor", "imitable", "effects"],
+      "properties": {
+        "id": {"$ref": "#/$defs/skillId"},
+        "name": {"type": "string", "minLength": 1},
+        "school": {"$ref": "#/$defs/school"},
+        "tags": {"$ref": "#/$defs/tags", "contains": {"const": "skill"}},
+        "tier": {"type": "integer", "minimum": 1, "maximum": 5},
+        "kind": {"enum": ["normal", "charge", "derived"]},
+        "energyCost": {"type": "number", "exclusiveMinimum": 0},
+        "rechargeSeconds": {"type": "number", "exclusiveMinimum": 0},
+        "castAnchor": {"enum": ["self", "projectile", "hitTarget"]},
+        "multiProjScalable": {"type": "boolean"},
+        "imitable": {"type": "boolean"},
+        "effects": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/EffectSpec"}}
+      },
+      "dependentSchemas": {
+        "multiProjScalable": {"properties": {"castAnchor": {"const": "projectile"}}}
+      },
+      "if": {"properties": {"kind": {"enum": ["charge"]}}, "required": ["kind"]},
+      "then": {"required": ["rechargeSeconds"]},
+      "else": {"not": {"required": ["rechargeSeconds"]}}
+    },
+    "RelicDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "rarity", "maxStacks", "weight", "passive"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}:relic\\.[a-z][a-z0-9_]{0,47}$"},
+        "name": {"type": "string", "minLength": 1},
+        "rarity": {"enum": ["common", "rare", "mythic"]},
+        "maxStacks": {"type": "integer", "minimum": 1},
+        "weight": {"type": "number", "exclusiveMinimum": 0},
+        "minWave": {"type": "integer", "minimum": 1},
+        "exclusiveGroup": {"$ref": "#/$defs/localId"},
+        "requiresSkillTags": {"$ref": "#/$defs/tags"},
+        "passive": {"$ref": "#/$defs/Passive"}
+      }
+    },
+    "HexDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "grade", "category", "weight", "passive"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}:hex\\.[a-z][a-z0-9_]{0,47}$"},
+        "name": {"type": "string", "minLength": 1},
+        "grade": {"enum": ["silver", "gold", "prismatic"]},
+        "category": {"enum": ["economy", "combat", "mechanic"]},
+        "weight": {"type": "number", "exclusiveMinimum": 0},
+        "minWave": {"type": "integer", "minimum": 1},
+        "exclusiveGroup": {"$ref": "#/$defs/localId"},
+        "requiresSkillTags": {"$ref": "#/$defs/tags"},
+        "passive": {"$ref": "#/$defs/Passive"}
+      }
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "aegis": [
+    {
+      "name": "引光",
+      "passive": {
+        "triggers": [{
+          "id": "light_on_cast",
+          "event": "onCast",
+          "when": [{"type": "skillSchool", "school": "aegis"}],
+          "effects": [{"type": "grantShield", "amount": 4}]
+        }]
+      }
+    },
+    {
+      "name": "重光",
+      "passive": {
+        "modifiers": [{"stat": "shieldGainPct", "op": "flat", "value": 0.25, "scope": "global"}]
+      }
+    },
+    {
+      "name": "折光",
+      "passive": {
+        "conversions": [{
+          "id": "shield_to_astral",
+          "phase": 2,
+          "source": "currentShield",
+          "perSource": 10,
+          "target": "astralDmgPct",
+          "targetOp": "flat",
+          "ratio": 0.03,
+          "maxBonusCap": 0.30
+        }]
+      }
+    },
+    {
+      "name": "日冕",
+      "passive": {
+        "triggers": [{
+          "id": "corona",
+          "event": "onCast",
+          "when": [{"type": "skillSchool", "school": "aegis"}],
+          "every": 3,
+          "effects": [{
+            "type": "damage",
+            "target": {"radiusPx": 120, "limit": 12},
+            "damage": {
+              "damageTrack": "magic",
+              "extraTags": ["magic", "astral", "direct", "aoe"],
+              "scalings": [{"stat": "spellPower", "coeff": 1.5}, {"stat": "currentShield", "coeff": 0.60}],
+              "canCrit": false,
+              "procCoeff": 0
+            }
+          }]
+        }]
+      }
+    }
+  ],
+  "summon": [
+    {
+      "name": "引伴",
+      "passive": {
+        "triggers": [{
+          "id": "scout",
+          "event": "onCast",
+          "when": [{"type": "skillSchool", "school": "summon"}],
+          "every": 2,
+          "effects": [{
+            "type": "summon",
+            "durationSec": 6,
+            "attackIntervalSec": 1.2,
+            "rangePx": 260,
+            "damage": {
+              "damageTrack": "physical",
+              "extraTags": ["physical", "direct", "summon", "projectile"],
+              "scalings": [{"stat": "attackPower", "coeff": 0.45}],
+              "procCoeff": 0.25
+            }
+          }]
+        }]
+      }
+    },
+    {
+      "name": "久驻",
+      "passive": {
+        "modifiers": [
+          {"stat": "summonDurationPct", "op": "flat", "value": 0.25, "scope": "global"},
+          {"stat": "maxSummonCapBonus", "op": "flat", "value": 1, "scope": "global"}
+        ]
+      }
+    },
+    {
+      "name": "同猎",
+      "passive": {
+        "conversions": [{
+          "id": "pack_haste",
+          "phase": 1,
+          "source": "activeSummonCount",
+          "perSource": 1,
+          "target": "weaponHastePct",
+          "targetOp": "flat",
+          "ratio": 0.04,
+          "maxBonusCap": 0.24
+        }]
+      }
+    },
+    {
+      "name": "合围",
+      "passive": {
+        "triggers": [{
+          "id": "encircle",
+          "event": "onDamageDealt",
+          "when": [{"type": "sourceTag", "tag": "summon"}],
+          "every": 4,
+          "cooldownSec": 1,
+          "effects": [
+            {"type": "applyStatus", "target": {"radiusPx": 96, "limit": 8}, "statusId": "vulnerable", "stacks": 1},
+            {
+              "type": "damage",
+              "target": {"radiusPx": 96, "limit": 8},
+              "damage": {
+                "damageTrack": "physical",
+                "extraTags": ["physical", "direct", "aoe"],
+                "scalings": [{"stat": "attackPower", "coeff": 2.4}],
+                "canCrit": false,
+                "procCoeff": 0
+              }
+            }
+          ]
+        }]
+      }
+    }
+  ]
+}

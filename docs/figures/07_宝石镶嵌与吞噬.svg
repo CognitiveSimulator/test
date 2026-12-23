@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1120 536" width="1120" height="536" role="img" aria-labelledby="title desc">
   <title id="title">时间宝石的镶嵌与吞噬</title>
-  <desc id="desc">背包侧面有三个宝石槽，其中一个已镶嵌时间宝石。背包和暂存区各有一颗未镶嵌的时间宝石，暂存的遗物仍然生效。槽内宝石依次吞噬两颗同种一级宝石，总经验从一变为二时属性不变，达到三时自动升到二级，羁绊始终只计一颗。</desc>
+  <desc id="desc">背包侧面有三个宝石槽，其中一个已镶嵌时间宝石。背包和暂存区各有一颗未镶嵌的时间宝石，暂存的遗物仍然生效。槽内宝石依次吞噬两颗同种一级宝石，总经验从一变为二时属性不变，达到三时自动升到二级，时间的合计等级从一级升到二级，始终只占一槽。</desc>
   <defs>
     <g id="gem">
       <path d="M0 -24L20 -12V12L0 24 -20 12V-12Z" fill="#7546a3" stroke="#54307e" stroke-width="1.5"/>
@@ -21,7 +21,7 @@
   <rect width="1120" height="536" rx="20" fill="#f6f7f9"/>
   <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#162f45">
     <g font-size="24" font-weight="bold" text-anchor="middle">
-      <text x="280" y="48">三颗时间宝石，只有一颗生效</text>
+      <text x="280" y="48">三颗时间宝石，一颗已镶嵌</text>
       <text x="840" y="48">槽内宝石连续吞噬两次</text>
     </g>
     <path d="M560 24V430" stroke="#d6dee7" stroke-width="2"/>
@@ -75,7 +75,7 @@
     <rect x="40" y="451" width="1040" height="62" rx="12" fill="#e8eaf3"/>
     <g text-anchor="middle" font-size="20">
       <text x="280" y="490">网格内的宝石不提供属性或羁绊。</text>
-      <text x="840" y="490">吞噬前后，羁绊始终只计 1 颗。</text>
+      <text x="840" y="490">仍占一槽，时间合计从 1 级升到 2 级。</text>
     </g>
   </g>
 </svg>

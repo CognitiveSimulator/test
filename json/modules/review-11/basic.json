@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "namespace": "review",
+  "skills": [
+    {
+      "id": "review:skill.c01",
+      "name": "普通攻击",
+      "school": "arcane",
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 9,
+      "castAnchor": "hitTarget",
+      "tags": ["skill", "physical", "direct"],
+      "imitable": true,
+      "effects": [
+        {
+          "type": "damage",
+          "target": {"radiusPx": 48, "limit": 1},
+          "damage": {
+            "damageTrack": "physical",
+            "scalings": [{"stat": "attackPower", "coeff": 1.2}],
+            "procCoeff": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "review:skill.c02",
+      "name": "普通防御",
+      "school": "arcane",
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 12,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": true,
+      "effects": [{"type": "grantShield", "amount": 8}]
+    }
+  ]
+}

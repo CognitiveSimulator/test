@@ -1,0 +1,476 @@
+{
+  "schemaVersion": 1,
+  "namespace": "review",
+  "skills": [
+    {
+      "id": "review:skill.a01",
+      "name": "折光印",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 10,
+      "castAnchor": "hitTarget",
+      "imitable": true,
+      "effects": [
+        {"type":"damage","target":{"radiusPx":60,"limit":4},"damage":{"damageTrack":"magic","extraTags":["magic","astral","direct","aoe"],"scalings":[{"stat":"spellPower","coeff":0.9}],"procCoeff":0.5}},
+        {"type":"damage","target":{"radiusPx":60,"limit":4},"damage":{"damageTrack":"magic","extraTags":["magic","astral","direct","aoe"],"scalings":[{"stat":"spellPower","coeff":0.5}],"procCoeff":0.25},"when":[{"type":"atLeast","source":"currentShield","value":8}]}
+      ]
+    },
+    {
+      "id": "review:skill.a02",
+      "name": "回光泉",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 15,
+      "castAnchor": "self",
+      "imitable": true,
+      "effects": [
+        {"type":"heal","amount":10},
+        {"type":"buff","modifier":{"stat":"autoCharge","op":"flat","value":0.8,"scope":"global"},"durationSec":4}
+      ]
+    },
+    {
+      "id": "review:skill.a03",
+      "name": "星砂甲",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 12,
+      "castAnchor": "self",
+      "imitable": true,
+      "effects": [
+        {"type":"grantShield","amount":12}
+      ]
+    },
+    {
+      "id": "review:skill.a04",
+      "name": "烬心灯",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 16,
+      "castAnchor": "hitTarget",
+      "imitable": true,
+      "effects": [
+        {"type":"summon","durationSec":8,"attackIntervalSec":1.25,"rangePx":240,"damage":{"damageTrack":"magic","extraTags":["magic","fire","direct","summon"],"scalings":[{"stat":"spellPower","coeff":0.3}],"procCoeff":0.25}},
+        {"type":"applyStatus","statusId":"burn","stacks":1,"target":{"radiusPx":72,"limit":5},"durationSec":2,"tickDamage":{"damageTrack":"magic","extraTags":["magic","fire","burn","dot"],"scalings":[{"stat":"spellPower","coeff":0.1}],"procCoeff":0}}
+      ]
+    },
+    {
+      "id": "review:skill.a05",
+      "name": "分辉",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 12,
+      "castAnchor": "self",
+      "imitable": false,
+      "effects": [
+        {"type":"charge","slots":"others","amount":4},
+        {"type":"charge","slots":"others","amount":2,"when":[{"type":"atLeast","source":"currentShield","value":20}]},
+        {"type":"grantShield","amount":4}
+      ]
+    },
+    {
+      "id": "review:skill.a06",
+      "name": "镜面震爆",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 15,
+      "castAnchor": "hitTarget",
+      "imitable": true,
+      "effects": [
+        {"type":"damage","target":{"radiusPx":76,"limit":6},"damage":{"damageTrack":"magic","extraTags":["magic","astral","direct","aoe"],"scalings":[{"stat":"spellPower","coeff":1.25},{"stat":"currentShield","coeff":0.16}],"procCoeff":0.5}}
+      ]
+    },
+    {
+      "id": "review:skill.a07",
+      "name": "双映镜",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 2,
+      "kind": "normal",
+      "energyCost": 16,
+      "castAnchor": "self",
+      "imitable": false,
+      "effects": [
+        {"type":"buff","modifier":{"stat":"multicastChancePct","op":"flat","value":1,"scope":"selfSlot"},"durationSec":6}
+      ]
+    },
+    {
+      "id": "review:skill.a08",
+      "name": "裂晶匣",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 2,
+      "kind": "normal",
+      "energyCost": 18,
+      "castAnchor": "self",
+      "imitable": false,
+      "effects": [
+        {"type":"enqueueDerived","skillId":"review:skill.a09"},
+        {"type":"enqueueDerived","skillId":"review:skill.a09"}
+      ]
+    },
+    {
+      "id": "review:skill.a09",
+      "name": "游星碎晶",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 2,
+      "kind": "derived",
+      "energyCost": 6,
+      "castAnchor": "hitTarget",
+      "imitable": true,
+      "effects": [
+        {"type":"damage","target":{"radiusPx":75,"limit":6},"damage":{"damageTrack":"magic","extraTags":["magic","astral","direct","aoe"],"scalings":[{"stat":"spellPower","coeff":1.7}],"procCoeff":0.5}}
+      ]
+    },
+    {
+      "id": "review:skill.a10",
+      "name": "凝霜灯",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 2,
+      "kind": "normal",
+      "energyCost": 18,
+      "castAnchor": "hitTarget",
+      "imitable": true,
+      "effects": [
+        {"type":"summon","durationSec":8,"attackIntervalSec":1.2,"rangePx":240,"damage":{"damageTrack":"magic","extraTags":["magic","frost","direct","summon"],"scalings":[{"stat":"spellPower","coeff":0.4}],"procCoeff":0.25}},
+        {"type":"applyStatus","statusId":"chill","stacks":3,"target":{"radiusPx":80,"limit":6}}
+      ]
+    },
+    {
+      "id": "review:skill.a11",
+      "name": "银辉浴",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 2,
+      "kind": "normal",
+      "energyCost": 21,
+      "castAnchor": "self",
+      "imitable": true,
+      "effects": [
+        {"type":"heal","amount":18},
+        {"type":"buff","modifier":{"stat":"armor","op":"flat","value":20,"scope":"global"},"durationSec":6}
+      ]
+    },
+    {
+      "id": "review:skill.a12",
+      "name": "引路星",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 2,
+      "kind": "normal",
+      "energyCost": 10,
+      "castAnchor": "self",
+      "imitable": false,
+      "effects": [
+        {"type":"buff","modifier":{"stat":"slotEnergyCostPct","op":"flat","value":-0.45,"scope":"selfSlot"},"durationSec":5}
+      ]
+    },
+    {
+      "id": "review:skill.a13",
+      "name": "三叠陨火",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 2,
+      "kind": "normal",
+      "energyCost": 20,
+      "castAnchor": "hitTarget",
+      "imitable": true,
+      "effects": [
+        {"type":"damage","target":{"radiusPx":70,"limit":6},"damage":{"damageTrack":"magic","extraTags":["magic","fire","direct","aoe"],"scalings":[{"stat":"spellPower","coeff":0.65}],"procCoeff":0.2}},
+        {"type":"damage","target":{"radiusPx":70,"limit":6},"damage":{"damageTrack":"magic","extraTags":["magic","fire","direct","aoe"],"scalings":[{"stat":"spellPower","coeff":0.65}],"procCoeff":0.2}},
+        {"type":"damage","target":{"radiusPx":70,"limit":6},"damage":{"damageTrack":"magic","extraTags":["magic","fire","direct","aoe"],"scalings":[{"stat":"spellPower","coeff":0.65}],"procCoeff":0.2}}
+      ]
+    },
+    {
+      "id": "review:skill.a14",
+      "name": "四色棱镜",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 2,
+      "kind": "normal",
+      "energyCost": 22,
+      "castAnchor": "self",
+      "imitable": true,
+      "effects": [
+        {"type":"damage","target":{"radiusPx":130,"limit":8},"damage":{"damageTrack":"magic","extraTags":["magic","astral","direct","aoe"],"scalings":[{"stat":"spellPower","coeff":1.25}],"procCoeff":0.5}},
+        {"type":"detonate","target":{"radiusPx":130,"limit":8},"statusId":"burn","damagePerStack":{"damageTrack":"magic","extraTags":["magic","fire","direct","aoe"],"scalings":[{"stat":"spellPower","coeff":0.5}],"procCoeff":0.25}},
+        {"type":"applyStatus","statusId":"chill","stacks":4,"target":{"radiusPx":130,"limit":8},"when":[{"type":"targetStatus","statusId":"chill"}]},
+        {"type":"damage","target":{"radiusPx":130,"limit":8},"damage":{"damageTrack":"magic","extraTags":["magic","lightning","direct","aoe"],"scalings":[{"stat":"spellPower","coeff":0.8}],"procCoeff":0.25},"when":[{"type":"targetStatus","statusId":"shock"}]},
+        {"type":"applyStatus","statusId":"vulnerable","stacks":1,"target":{"radiusPx":130,"limit":8},"when":[{"type":"targetStatus","statusId":"weak"}]}
+      ]
+    },
+    {
+      "id": "review:skill.a15",
+      "name": "列阵共振",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 3,
+      "kind": "charge",
+      "energyCost": 24,
+      "rechargeSeconds": 8,
+      "castAnchor": "hitTarget",
+      "imitable": false,
+      "effects": [
+        {"type":"castSkill","skillId":"review:skill.a09"},
+        {"type":"castSkill","skillId":"review:skill.a09","when":[{"type":"atLeast","source":"activeSlotCount","value":2}]},
+        {"type":"castSkill","skillId":"review:skill.a09","when":[{"type":"atLeast","source":"activeSlotCount","value":3}]}
+      ]
+    },
+    {
+      "id": "review:skill.a16",
+      "name": "鸣电灯",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 3,
+      "kind": "normal",
+      "energyCost": 24,
+      "castAnchor": "hitTarget",
+      "imitable": true,
+      "effects": [
+        {"type":"summon","durationSec":10,"attackIntervalSec":1,"rangePx":260,"damage":{"damageTrack":"magic","extraTags":["magic","lightning","direct","summon"],"scalings":[{"stat":"spellPower","coeff":0.45}],"procCoeff":0.25}},
+        {"type":"applyStatus","statusId":"shock","stacks":2,"target":{"radiusPx":92,"limit":8}}
+      ]
+    },
+    {
+      "id": "review:skill.a17",
+      "name": "双层星壁",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 3,
+      "kind": "normal",
+      "energyCost": 22,
+      "castAnchor": "self",
+      "imitable": true,
+      "effects": [
+        {"type":"grantShield","amount":8,"when":[{"type":"atLeast","source":"currentShield","value":40}]},
+        {"type":"grantShield","amount":18}
+      ]
+    },
+    {
+      "id": "review:skill.a18",
+      "name": "天衡裁光",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 3,
+      "kind": "normal",
+      "energyCost": 30,
+      "castAnchor": "hitTarget",
+      "imitable": true,
+      "effects": [
+        {"type":"damage","target":{"radiusPx":110,"limit":12},"damage":{"damageTrack":"magic","extraTags":["magic","astral","direct","aoe"],"scalings":[{"stat":"spellPower","coeff":2.3},{"stat":"currentShield","coeff":0.32}],"procCoeff":0.5}}
+      ]
+    },
+    {
+      "id": "review:skill.a19",
+      "name": "刻纹鳞甲",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 4,
+      "kind": "normal",
+      "energyCost": 28,
+      "castAnchor": "self",
+      "imitable": false,
+      "effects": [
+        {"type":"grantShield","amount":25},
+        {"type":"growStat","stat":"shieldGainPct","delta":0.03,"cap":0.24}
+      ]
+    },
+    {
+      "id": "review:skill.a20",
+      "name": "长明刻印",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 4,
+      "kind": "normal",
+      "energyCost": 28,
+      "castAnchor": "hitTarget",
+      "imitable": false,
+      "effects": [
+        {"type":"damage","target":{"radiusPx":105,"limit":10},"damage":{"damageTrack":"magic","extraTags":["magic","astral","direct","aoe"],"scalings":[{"stat":"spellPower","coeff":2.6}],"procCoeff":0.5}},
+        {"type":"growStat","stat":"astralDmgPct","delta":0.025,"cap":0.25}
+      ]
+    },
+    {
+      "id": "review:skill.a21",
+      "name": "汐声灯",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 4,
+      "kind": "normal",
+      "energyCost": 24,
+      "castAnchor": "hitTarget",
+      "imitable": true,
+      "effects": [
+        {"type":"summon","durationSec":10,"attackIntervalSec":1,"rangePx":260,"damage":{"damageTrack":"magic","extraTags":["magic","astral","direct","summon"],"scalings":[{"stat":"spellPower","coeff":0.45}],"procCoeff":0.25}},
+        {"type":"applyStatus","statusId":"weak","stacks":2,"target":{"radiusPx":104,"limit":10}},
+        {"type":"grantShield","amount":8}
+      ]
+    },
+    {
+      "id": "review:skill.a22",
+      "name": "轻盈天幕",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 4,
+      "kind": "charge",
+      "energyCost": 24,
+      "rechargeSeconds": 30,
+      "castAnchor": "self",
+      "imitable": false,
+      "effects": [
+        {"type":"buff","modifier":{"stat":"slotEnergyCostPct","op":"flat","value":-0.5,"scope":"global"},"durationSec":8}
+      ]
+    },
+    {
+      "id": "review:skill.a23",
+      "name": "守望者誓言",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 4,
+      "kind": "charge",
+      "energyCost": 18,
+      "rechargeSeconds": 80,
+      "castAnchor": "self",
+      "imitable": false,
+      "effects": [
+        {"type":"growStat","stat":"spellPower","delta":4,"cap":20}
+      ]
+    },
+    {
+      "id": "review:skill.a24",
+      "name": "五芒同辉",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 5,
+      "kind": "charge",
+      "energyCost": 40,
+      "rechargeSeconds": 8,
+      "castAnchor": "hitTarget",
+      "imitable": false,
+      "effects": [
+        {"type":"castSkill","skillId":"review:skill.a03"},
+        {"type":"castSkill","skillId":"review:skill.a01"},
+        {"type":"castSkill","skillId":"review:skill.a04"},
+        {"type":"castSkill","skillId":"review:skill.a06"},
+        {"type":"castSkill","skillId":"review:skill.a02"}
+      ]
+    },
+    {
+      "id": "review:skill.a25",
+      "name": "万色灯会",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 5,
+      "kind": "charge",
+      "energyCost": 36,
+      "rechargeSeconds": 30,
+      "castAnchor": "hitTarget",
+      "imitable": false,
+      "effects": [
+        {"type":"castSkill","skillId":"review:skill.a04"},
+        {"type":"castSkill","skillId":"review:skill.a10"},
+        {"type":"castSkill","skillId":"review:skill.a16"},
+        {"type":"castSkill","skillId":"review:skill.a21"}
+      ]
+    },
+    {
+      "id": "review:skill.a26",
+      "name": "远星指引",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 5,
+      "kind": "charge",
+      "energyCost": 25,
+      "rechargeSeconds": 10,
+      "castAnchor": "self",
+      "imitable": false,
+      "effects": [
+        {"type":"growStat","stat":"attackCharge","delta":0.5,"cap":2}
+      ]
+    },
+    {
+      "id": "review:skill.a27",
+      "name": "不落穹顶",
+      "school": "aegis",
+      "tags": [
+        "skill"
+      ],
+      "tier": 5,
+      "kind": "charge",
+      "energyCost": 36,
+      "rechargeSeconds": 20,
+      "castAnchor": "self",
+      "imitable": false,
+      "effects": [
+        {"type":"heal","amount":50},
+        {"type":"grantShield","amount":40},
+        {"type":"buff","modifier":{"stat":"damageReductionPct","op":"flat","value":0.45,"scope":"global"},"durationSec":4}
+      ]
+    }
+  ]
+}

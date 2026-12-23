@@ -1,0 +1,942 @@
+{
+  "schemaVersion": 1,
+  "namespace": "review",
+  "skills": [
+    {
+      "id": "review:skill.b01",
+      "name": "灰月双猎",
+      "school": "summon",
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 18,
+      "castAnchor": "hitTarget",
+      "tags": ["skill"],
+      "imitable": true,
+      "effects": [
+        {
+          "type": "damage",
+          "target": {"radiusPx": 60, "limit": 5},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.55}],
+            "procCoeff": 0.5
+          }
+        },
+        {
+          "type": "summon",
+          "durationSec": 8,
+          "attackIntervalSec": 1,
+          "rangePx": 140,
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "summon"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.22}],
+            "procCoeff": 0.2
+          }
+        },
+        {
+          "type": "summon",
+          "durationSec": 8,
+          "attackIntervalSec": 1,
+          "rangePx": 140,
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "summon"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.22}],
+            "procCoeff": 0.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b02",
+      "name": "翡翠针巢",
+      "school": "summon",
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 21,
+      "castAnchor": "hitTarget",
+      "tags": ["skill"],
+      "imitable": true,
+      "effects": [
+        {
+          "type": "applyStatus",
+          "target": {"radiusPx": 70, "limit": 5},
+          "statusId": "poison",
+          "stacks": 2,
+          "tickDamage": {
+            "damageTrack": "magic",
+            "extraTags": ["magic", "venom", "poison", "dot"],
+            "scalings": [{"stat": "spellPower", "coeff": 0.12}],
+            "procCoeff": 0
+          }
+        },
+        {
+          "type": "summon",
+          "durationSec": 6,
+          "attackIntervalSec": 1.25,
+          "rangePx": 210,
+          "damage": {
+            "damageTrack": "magic",
+            "extraTags": ["magic", "venom", "direct", "summon"],
+            "scalings": [{"stat": "spellPower", "coeff": 0.15}],
+            "procCoeff": 0.2
+          }
+        },
+        {
+          "type": "summon",
+          "durationSec": 6,
+          "attackIntervalSec": 1.25,
+          "rangePx": 210,
+          "damage": {
+            "damageTrack": "magic",
+            "extraTags": ["magic", "venom", "direct", "summon"],
+            "scalings": [{"stat": "spellPower", "coeff": 0.15}],
+            "procCoeff": 0.2
+          }
+        },
+        {
+          "type": "summon",
+          "durationSec": 6,
+          "attackIntervalSec": 1.25,
+          "rangePx": 210,
+          "damage": {
+            "damageTrack": "magic",
+            "extraTags": ["magic", "venom", "direct", "summon"],
+            "scalings": [{"stat": "spellPower", "coeff": 0.15}],
+            "procCoeff": 0.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b03",
+      "name": "裂隙扑袭",
+      "school": "summon",
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 14,
+      "castAnchor": "hitTarget",
+      "tags": ["skill"],
+      "imitable": true,
+      "effects": [
+        {
+          "type": "damage",
+          "target": "eventTarget",
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.55}],
+            "procCoeff": 0.5
+          }
+        },
+        {
+          "type": "damage",
+          "target": {"radiusPx": 75, "limit": 6},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 1.2}],
+            "procCoeff": 0.5
+          }
+        },
+        {
+          "type": "applyStatus",
+          "target": {"radiusPx": 75, "limit": 6},
+          "statusId": "bleed",
+          "stacks": 2,
+          "durationSec": 3,
+          "tickDamage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "bleed", "dot"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.06}],
+            "procCoeff": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b04",
+      "name": "星痕短爪",
+      "school": "summon",
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 8,
+      "castAnchor": "hitTarget",
+      "tags": ["skill"],
+      "imitable": true,
+      "effects": [
+        {
+          "type": "damage",
+          "target": {"radiusPx": 52, "limit": 3},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.8}],
+            "procCoeff": 0.5
+          }
+        },
+        {
+          "type": "applyStatus",
+          "target": {"radiusPx": 52, "limit": 3},
+          "statusId": "bleed",
+          "stacks": 1,
+          "durationSec": 3,
+          "tickDamage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "bleed", "dot"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.06}],
+            "procCoeff": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b05",
+      "name": "霜翅针阵",
+      "school": "summon",
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 17,
+      "castAnchor": "hitTarget",
+      "tags": ["skill"],
+      "imitable": true,
+      "effects": [
+        {
+          "type": "damage",
+          "target": {"radiusPx": 88, "limit": 8},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.9}],
+            "procCoeff": 0.5
+          }
+        },
+        {"type": "applyStatus", "target": {"radiusPx": 88, "limit": 8}, "statusId": "chill", "stacks": 4},
+        {
+          "type": "applyStatus",
+          "target": {"radiusPx": 88, "limit": 8},
+          "statusId": "bleed",
+          "stacks": 2,
+          "durationSec": 3,
+          "tickDamage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "bleed", "dot"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.06}],
+            "procCoeff": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b06",
+      "name": "沿途拾金",
+      "school": "summon",
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 14,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [
+        {"type": "buff", "modifier": {"stat": "goldGainPct", "op": "flat", "value": 0.2, "scope": "global"}, "durationSec": 7},
+        {"type": "buff", "modifier": {"stat": "pickupRadius", "op": "flat", "value": 35, "scope": "global"}, "durationSec": 7}
+      ]
+    },
+    {
+      "id": "review:skill.b07",
+      "name": "回谷威吓",
+      "school": "summon",
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 15,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": true,
+      "effects": [
+        {
+          "type": "damage",
+          "target": {"radiusPx": 96, "limit": 10},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 1.15}],
+            "procCoeff": 0.5
+          }
+        },
+        {"type": "applyStatus", "target": {"radiusPx": 96, "limit": 10}, "statusId": "weak", "stacks": 2}
+      ]
+    },
+    {
+      "id": "review:skill.b08",
+      "name": "四牙轮斩",
+      "school": "summon",
+      "tier": 1,
+      "kind": "normal",
+      "energyCost": 22,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": true,
+      "effects": [
+        {
+          "type": "damage",
+          "target": {"radiusPx": 72, "limit": 6},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.65}],
+            "procCoeff": 0.25
+          }
+        },
+        {
+          "type": "damage",
+          "target": {"radiusPx": 72, "limit": 6},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.65}],
+            "procCoeff": 0.25
+          }
+        },
+        {
+          "type": "damage",
+          "target": {"radiusPx": 72, "limit": 6},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.65}],
+            "procCoeff": 0.25
+          }
+        },
+        {
+          "type": "damage",
+          "target": {"radiusPx": 72, "limit": 6},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.65}],
+            "procCoeff": 0.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b09",
+      "name": "群心疾驰",
+      "school": "summon",
+      "tier": 2,
+      "kind": "normal",
+      "energyCost": 14,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [
+        {
+          "type": "buff",
+          "modifier": {"stat": "weaponHastePct", "op": "flat", "value": 0.15, "scope": "global"},
+          "durationSec": 5
+        },
+        {
+          "type": "buff",
+          "modifier": {"stat": "weaponHastePct", "op": "flat", "value": 0.1, "scope": "global"},
+          "durationSec": 5,
+          "when": [{"type": "atLeast", "source": "activeSummonCount", "value": 2}]
+        },
+        {
+          "type": "buff",
+          "modifier": {"stat": "weaponHastePct", "op": "flat", "value": 0.1, "scope": "global"},
+          "durationSec": 5,
+          "when": [{"type": "atLeast", "source": "activeSummonCount", "value": 4}]
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b10",
+      "name": "磁甲巨灵",
+      "school": "summon",
+      "tier": 2,
+      "kind": "normal",
+      "energyCost": 24,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [
+        {
+          "type": "summon",
+          "durationSec": 12,
+          "attackIntervalSec": 1.3,
+          "rangePx": 150,
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "summon"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.65}],
+            "procCoeff": 0.2
+          }
+        },
+        {"type": "growStat", "stat": "armor", "delta": 1, "cap": 6}
+      ]
+    },
+    {
+      "id": "review:skill.b11",
+      "name": "苔息复苏",
+      "school": "summon",
+      "tier": 2,
+      "kind": "normal",
+      "energyCost": 13,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [
+        {"type": "heal", "amount": 8, "when": [{"type": "atLeast", "source": "missingHpPct", "value": 0.75}]},
+        {"type": "heal", "amount": 12}
+      ]
+    },
+    {
+      "id": "review:skill.b12",
+      "name": "断齿夹击",
+      "school": "summon",
+      "tier": 2,
+      "kind": "normal",
+      "energyCost": 24,
+      "castAnchor": "hitTarget",
+      "tags": ["skill"],
+      "imitable": true,
+      "effects": [
+        {
+          "type": "damage",
+          "target": {"radiusPx": 92, "limit": 10},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 2}],
+            "procCoeff": 0.5
+          }
+        },
+        {
+          "type": "applyStatus",
+          "target": {"radiusPx": 92, "limit": 10},
+          "statusId": "bleed",
+          "stacks": 1,
+          "when": [{"type": "targetStatus", "statusId": "bleed", "minStacks": 4}],
+          "durationSec": 3,
+          "tickDamage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "bleed", "dot"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.06}],
+            "procCoeff": 0
+          }
+        },
+        {
+          "type": "applyStatus",
+          "target": {"radiusPx": 92, "limit": 10},
+          "statusId": "bleed",
+          "stacks": 1,
+          "when": [{"type": "targetStatus", "statusId": "bleed", "minStacks": 2}],
+          "durationSec": 3,
+          "tickDamage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "bleed", "dot"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.06}],
+            "procCoeff": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b13",
+      "name": "共狩三连",
+      "school": "summon",
+      "tier": 2,
+      "kind": "normal",
+      "energyCost": 19,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": true,
+      "effects": [
+        {
+          "type": "damage",
+          "target": {"radiusPx": 84, "limit": 8},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 1.2}],
+            "procCoeff": 0.33
+          }
+        },
+        {
+          "type": "damage",
+          "target": {"radiusPx": 84, "limit": 8},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 1.2}],
+            "procCoeff": 0.33
+          },
+          "when": [{"type": "atLeast", "source": "activeSummonCount", "value": 1}]
+        },
+        {
+          "type": "damage",
+          "target": {"radiusPx": 84, "limit": 8},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 1.2}],
+            "procCoeff": 0.33
+          },
+          "when": [{"type": "atLeast", "source": "activeSummonCount", "value": 3}]
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b14",
+      "name": "猎场回收",
+      "school": "summon",
+      "tier": 2,
+      "kind": "charge",
+      "energyCost": 18,
+      "rechargeSeconds": 10,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [
+        {"type": "grantGold", "amount": 1},
+        {
+          "type": "charge",
+          "slots": "others",
+          "amount": 3,
+          "when": [{"type": "atLeast", "source": "activeSummonCount", "value": 2}]
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b15",
+      "name": "朱印点杀",
+      "school": "summon",
+      "tier": 2,
+      "kind": "normal",
+      "energyCost": 16,
+      "castAnchor": "hitTarget",
+      "tags": ["skill"],
+      "imitable": true,
+      "effects": [
+        {
+          "type": "damage",
+          "target": {"radiusPx": 78, "limit": 8},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 1.7}],
+            "procCoeff": 0.5
+          }
+        },
+        {
+          "type": "damage",
+          "target": {"radiusPx": 78, "limit": 8},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.65}],
+            "procCoeff": 0.5
+          },
+          "when": [{"type": "targetStatus", "statusId": "bleed", "minStacks": 1}]
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b16",
+      "name": "猎廊突进",
+      "school": "summon",
+      "tier": 2,
+      "kind": "charge",
+      "energyCost": 22,
+      "rechargeSeconds": 20,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [
+        {
+          "type": "damage",
+          "target": {"radiusPx": 98, "limit": 8},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 1.2}],
+            "procCoeff": 0.5
+          }
+        },
+        {
+          "type": "buff",
+          "modifier": {"stat": "weaponHastePct", "op": "flat", "value": 0.3, "scope": "global"},
+          "durationSec": 7
+        },
+        {
+          "type": "buff",
+          "modifier": {"stat": "attackRangePct", "op": "flat", "value": 0.2, "scope": "global"},
+          "durationSec": 7
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b17",
+      "name": "百工校猎",
+      "school": "summon",
+      "tier": 2,
+      "kind": "normal",
+      "energyCost": 17,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [
+        {"type": "growStat", "stat": "attackPower", "delta": 0.5, "cap": 4},
+        {
+          "type": "growStat",
+          "stat": "spellPower",
+          "delta": 0.5,
+          "cap": 4,
+          "when": [{"type": "atLeast", "source": "activeSummonCount", "value": 1}]
+        },
+        {
+          "type": "growStat",
+          "stat": "attackPower",
+          "delta": 0.25,
+          "cap": 2,
+          "when": [{"type": "atLeast", "source": "activeSummonCount", "value": 3}]
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b18",
+      "name": "岩背战歌",
+      "school": "summon",
+      "tier": 3,
+      "kind": "normal",
+      "energyCost": 22,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [
+        {"type": "buff", "modifier": {"stat": "allDmgPct", "op": "flat", "value": 0.2, "scope": "global"}, "durationSec": 5},
+        {"type": "grantShield", "amount": 6, "when": [{"type": "atLeast", "source": "activeSummonCount", "value": 3}]}
+      ]
+    },
+    {
+      "id": "review:skill.b19",
+      "name": "同脉超频",
+      "school": "summon",
+      "tier": 3,
+      "kind": "charge",
+      "energyCost": 20,
+      "rechargeSeconds": 15,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [{"type": "buff", "modifier": {"stat": "cdHastePct", "op": "flat", "value": 0.5, "scope": "global"}, "durationSec": 5}]
+    },
+    {
+      "id": "review:skill.b20",
+      "name": "春芽芯炉",
+      "school": "summon",
+      "tier": 3,
+      "kind": "charge",
+      "energyCost": 19,
+      "rechargeSeconds": 30,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [{"type": "growStat", "stat": "autoCharge", "delta": 0.2, "cap": 1.2}]
+    },
+    {
+      "id": "review:skill.b21",
+      "name": "绯月猎眼",
+      "school": "summon",
+      "tier": 3,
+      "kind": "normal",
+      "energyCost": 18,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [
+        {"type": "buff", "modifier": {"stat": "critRatePct", "op": "flat", "value": 0.2, "scope": "global"}, "durationSec": 6},
+        {
+          "type": "buff",
+          "modifier": {"stat": "critDmgPct", "op": "flat", "value": 0.15, "scope": "global"},
+          "durationSec": 6,
+          "when": [{"type": "atLeast", "source": "activeSummonCount", "value": 2}]
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b22",
+      "name": "曜鬃领主",
+      "school": "summon",
+      "tier": 4,
+      "kind": "normal",
+      "energyCost": 30,
+      "castAnchor": "hitTarget",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [
+        {
+          "type": "summon",
+          "durationSec": 10,
+          "attackIntervalSec": 0.9,
+          "rangePx": 180,
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "summon"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.36}],
+            "procCoeff": 0.2
+          },
+          "when": [{"type": "atLeast", "source": "activeSummonCount", "value": 5}]
+        },
+        {
+          "type": "summon",
+          "durationSec": 10,
+          "attackIntervalSec": 0.9,
+          "rangePx": 180,
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "summon"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.36}],
+            "procCoeff": 0.2
+          },
+          "when": [{"type": "atLeast", "source": "activeSummonCount", "value": 2}]
+        },
+        {
+          "type": "summon",
+          "durationSec": 10,
+          "attackIntervalSec": 0.9,
+          "rangePx": 180,
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "summon"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.36}],
+            "procCoeff": 0.2
+          }
+        },
+        {"type": "castSkill", "skillId": "review:skill.b03"},
+        {"type": "castSkill", "skillId": "review:skill.b04"}
+      ]
+    },
+    {
+      "id": "review:skill.b23",
+      "name": "赤脊猎王",
+      "school": "summon",
+      "tier": 4,
+      "kind": "charge",
+      "energyCost": 28,
+      "rechargeSeconds": 20,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [
+        {
+          "type": "damage",
+          "target": {"radiusPx": 124, "limit": 12},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 1.8}],
+            "procCoeff": 0.5
+          }
+        },
+        {
+          "type": "buff",
+          "modifier": {"stat": "weaponHastePct", "op": "flat", "value": 0.55, "scope": "global"},
+          "durationSec": 8
+        },
+        {
+          "type": "buff",
+          "modifier": {"stat": "attackRangePct", "op": "flat", "value": 0.28, "scope": "global"},
+          "durationSec": 8
+        },
+        {
+          "type": "buff",
+          "modifier": {"stat": "attackPower", "op": "incPct", "value": 0.35, "scope": "global"},
+          "durationSec": 8
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b24",
+      "name": "沉星撼地",
+      "school": "summon",
+      "tier": 4,
+      "kind": "normal",
+      "energyCost": 34,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": true,
+      "effects": [
+        {
+          "type": "damage",
+          "target": {"radiusPx": 132, "limit": 14},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 2.6}],
+            "procCoeff": 0.5
+          }
+        },
+        {
+          "type": "applyStatus",
+          "target": {"radiusPx": 132, "limit": 14},
+          "statusId": "freeze",
+          "stacks": 1,
+          "when": [{"type": "targetStatus", "statusId": "bleed", "minStacks": 4}]
+        },
+        {
+          "type": "detonate",
+          "target": {"radiusPx": 132, "limit": 14},
+          "statusId": "bleed",
+          "damagePerStack": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.75}],
+            "procCoeff": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b25",
+      "name": "群兽回声",
+      "school": "summon",
+      "tier": 5,
+      "kind": "charge",
+      "energyCost": 30,
+      "rechargeSeconds": 20,
+      "castAnchor": "hitTarget",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [
+        {"type": "castSkill", "skillId": "review:skill.b03"},
+        {"type": "castSkill", "skillId": "review:skill.b04"},
+        {"type": "castSkill", "skillId": "review:skill.b03"},
+        {"type": "castSkill", "skillId": "review:skill.b04"}
+      ]
+    },
+    {
+      "id": "review:skill.b26",
+      "name": "天钺三卫",
+      "school": "summon",
+      "tier": 5,
+      "kind": "charge",
+      "energyCost": 48,
+      "rechargeSeconds": 40,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [
+        {
+          "type": "summon",
+          "durationSec": 22,
+          "attackIntervalSec": 1.5,
+          "rangePx": 230,
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "summon"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.95}],
+            "procCoeff": 0.2
+          }
+        },
+        {
+          "type": "summon",
+          "durationSec": 22,
+          "attackIntervalSec": 1.5,
+          "rangePx": 230,
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "summon"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.95}],
+            "procCoeff": 0.2
+          }
+        },
+        {
+          "type": "summon",
+          "durationSec": 22,
+          "attackIntervalSec": 1.5,
+          "rangePx": 230,
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "summon"],
+            "scalings": [{"stat": "attackPower", "coeff": 0.95}],
+            "procCoeff": 0.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "review:skill.b27",
+      "name": "霜蹄破阵",
+      "school": "summon",
+      "tier": 5,
+      "kind": "charge",
+      "energyCost": 38,
+      "rechargeSeconds": 20,
+      "castAnchor": "hitTarget",
+      "tags": ["skill"],
+      "imitable": false,
+      "effects": [
+        {
+          "type": "damage",
+          "target": {"radiusPx": 126, "limit": 14},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 4}],
+            "procCoeff": 0.5
+          }
+        },
+        {"type": "applyStatus", "target": {"radiusPx": 126, "limit": 14}, "statusId": "freeze", "stacks": 1},
+        {"type": "buff", "modifier": {"stat": "cdHastePct", "op": "flat", "value": 0.2, "scope": "global"}, "durationSec": 5},
+        {"type": "buff", "modifier": {"stat": "allDmgPct", "op": "flat", "value": 0.25, "scope": "global"}, "durationSec": 5}
+      ]
+    },
+    {
+      "id": "review:skill.b28",
+      "name": "星陨裂地",
+      "school": "summon",
+      "tier": 5,
+      "kind": "normal",
+      "energyCost": 42,
+      "castAnchor": "self",
+      "tags": ["skill"],
+      "imitable": true,
+      "effects": [
+        {
+          "type": "damage",
+          "target": {"radiusPx": 65, "limit": 6},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 2.2}],
+            "procCoeff": 0.33
+          }
+        },
+        {
+          "type": "damage",
+          "target": {"radiusPx": 105, "limit": 12},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 2.2}],
+            "procCoeff": 0.33
+          }
+        },
+        {
+          "type": "damage",
+          "target": {"radiusPx": 145, "limit": 18},
+          "damage": {
+            "damageTrack": "physical",
+            "extraTags": ["physical", "direct", "aoe"],
+            "scalings": [{"stat": "attackPower", "coeff": 2.2}],
+            "procCoeff": 0.33
+          }
+        },
+        {"type": "applyStatus", "target": {"radiusPx": 145, "limit": 18}, "statusId": "chill", "stacks": 6}
+      ]
+    }
+  ]
+}

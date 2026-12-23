@@ -17,6 +17,8 @@
 - [06_角色天赋、技能效果、遗物与海克斯的模块化 JSON 配置规范](docs/06_角色天赋_技能效果_遗物_海克斯模块化JSON配置规范.md) — v1 设计稿，附 [JSON Schema](json/modules/modules.schema.json)、[四类示例](json/modules/examples/)、[校验脚本](json/modules/validate.ps1)和[回归测试](json/modules/test-validation.ps1)
 - [07_背包物品与星标系统](docs/07_背包物品与星标系统.md) — v0.2 评审稿，含[击杀扩格](docs/07_背包物品与星标系统.md#expansion)、[固定格暂存区与遗物](docs/07_背包物品与星标系统.md#storage)、[三槽镶嵌与宝石融合升级](docs/07_背包物品与星标系统.md#gems)、星标联动、装备合成提案与槽位装卸
 - [08_武器与攻击](docs/08_武器与攻击.md) — v0.1 评审稿，含[五把武器的试算值](docs/08_武器与攻击.md#weapon-templates)、自动索敌、近战扇区、弹道碰撞、穿透与弹射、[重复命中与点火](docs/08_武器与攻击.md#hit-rules)及验收用例
+- [09_角色与双魂印](docs/09_角色与双魂印.md) — v0.1 评审稿，含[单人、单魂与双魂的起始参数对照](docs/09_角色与双魂印.md#starting-stats)、三名代行者的天赋与起始配置、灵魂选择和天赋结算
+- [10_怪物行为、波次与难度](docs/10_怪物行为、波次与难度.md) — v0.3 基础逻辑评审稿，含[攻击预警示意图](docs/10_怪物行为、波次与难度.md#attacks)、[精英与词条概率](docs/10_怪物行为、波次与难度.md#spawn-chances)、[强度与叠加示例](docs/10_怪物行为、波次与难度.md#affix-scaling)、[多词条释放顺序](docs/10_怪物行为、波次与难度.md#rotation)和[关卡试算表](docs/10_怪物行为、波次与难度.md#waves)。[正式怪物词条库待设计](docs/10_怪物行为、波次与难度.md#affix-library)
 
 ### Excel 表格数据（`csv/`，UTF-8 BOM 编码可直接用 Excel 打开）
 - [01_英雄列表.csv](csv/01_英雄列表.csv) — 65 位英雄三维成长、技能、天赋、出战与专属

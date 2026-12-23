@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1120 470" width="1120" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">近战扇扫与移动弹幕的蓄力预警</title>
+  <desc id="desc">左图中，精英停在原地，朝角色起点预警一个总角度为 120 度、半径为自身体型半径 3 倍的扇区。角色在挥砍前横移到扇区外。右图中，远程 Boss 在蓄力时向预计发射点移动，抵达后沿预先标出的三条弹道齐射。角色可以从两条弹道间的空隙躲过这一轮。</desc>
+  <defs>
+    <g id="player">
+      <circle r="18" fill="#28394c"/>
+      <path d="M-8 -9L11 0 -8 9 -4 0Z" fill="#fff"/>
+    </g>
+    <g id="lane">
+      <path d="M0 0H337" stroke="#c2563b" stroke-width="21" stroke-linecap="round"/>
+      <path d="M0 0H337" stroke="#fce3d9" stroke-width="18" stroke-linecap="round"/>
+      <path d="M0 0H312" stroke="#b74a30" stroke-width="2" stroke-dasharray="7 6"/>
+      <path d="M313 -6L329 0 313 6 316 0Z" fill="#ac412b"/>
+    </g>
+  </defs>
+  <rect width="1120" height="470" rx="20" fill="#f6f7f9"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#162f45" text-anchor="middle">
+    <path d="M560 24V372" stroke="#d6dee7" stroke-width="2"/>
+    <g font-size="24" font-weight="bold">
+      <text x="280" y="45">近战精英 · 原地挥砍</text>
+      <text x="840" y="45">远程 Boss · 移动齐射</text>
+    </g>
+    <g font-size="19" fill="#405770">
+      <text x="280" y="79">总扇角 120°　挥砍半径为体型半径的 3 倍</text>
+      <text x="840" y="79">蓄力开始时锁定发射点和三条弹道</text>
+    </g>
+
+    <path d="M212 241L287 111.096A150 150 0 0 1 287 370.904Z" fill="#fce3d9" stroke="#c2563b" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M212 241H294" stroke="#b74a30" stroke-width="2" stroke-dasharray="7 6"/>
+    <circle cx="212" cy="241" r="50" fill="#a8432c"/>
+    <text x="212" y="248" font-size="20" font-weight="bold" fill="#fff">精英</text>
+    <circle cx="319" cy="241" r="18" fill="#fff" stroke="#617790" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <path d="M319 241H335" stroke="#617790" stroke-width="2" transform="rotate(-136 319 241)"/>
+    <circle cx="319" cy="241" r="3.5" fill="#617790"/>
+    <path d="M300 223L237 161" fill="none" stroke="#00756a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M226 151L245 158 237 162 233 170Z" fill="#00756a"/>
+    <use xlink:href="#player" transform="translate(209 134) rotate(-136)"/>
+    <path d="M158 134H183M131 241H153M345 241H393" fill="none" stroke="#73859c" stroke-width="1.7"/>
+    <g font-size="19">
+      <text x="107" y="141" font-weight="bold" fill="#00675f">横移躲开</text>
+      <text x="83" y="248">原地蓄力</text>
+      <text x="444" y="248">角色起点</text>
+    </g>
+
+    <use xlink:href="#lane" transform="translate(742 233) rotate(-20)"/>
+    <use xlink:href="#lane" x="742" y="233"/>
+    <use xlink:href="#lane" transform="translate(742 233) rotate(20)"/>
+    <circle cx="742" cy="340" r="33" fill="#a8432c"/>
+    <circle cx="742" cy="233" r="33" fill="#fff5ef" stroke="#a8432c" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <g font-size="19" font-weight="bold">
+      <text x="742" y="347" fill="#fff">Boss</text>
+      <text x="742" y="240" fill="#a8432c">Boss</text>
+    </g>
+    <path d="M742 300V282" stroke="#a8432c" stroke-width="4" stroke-linecap="round"/>
+    <path d="M742 271L751 287 742 284 733 287Z" fill="#a8432c"/>
+    <use xlink:href="#player" transform="translate(977 188) rotate(-90)"/>
+    <path d="M685 233H702M685 340H702M1002 188H1022" fill="none" stroke="#73859c" stroke-width="1.7"/>
+    <g font-size="19">
+      <text x="628" y="240">预计发射点</text>
+      <text x="638" y="347">移动起点</text>
+      <text x="1052" y="195" font-weight="bold" fill="#00675f">空隙</text>
+    </g>
+
+    <rect x="40" y="391" width="1040" height="57" rx="12" fill="#e8eaf3"/>
+    <g font-size="20">
+      <text x="280" y="427">挥砍只判定一次，角色的碰撞圆须完全移出扇区。</text>
+      <text x="840" y="427">弹体碰到角色才会命中，弹道之间可以穿行。</text>
+    </g>
+  </g>
+</svg>

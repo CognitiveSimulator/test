@@ -7,7 +7,7 @@
 
 | 要配置的内容 | 定义的职责 | 可直接修改的完整示例 |
 | --- | --- | --- |
-| 角色天赋 | 绑定主角，装载初始正负词条、动态转化和开局规则 | [铁壁誓约、玄铁重剑、黄金储备](../json/modules/examples/talents.json) |
+| 角色天赋 | 每名角色绑定一份核心天赋。主代行者和最多两名链接角色的天赋共同决定起始面板与开局规则 | [铁壁誓约、玄铁重剑、黄金储备](../json/modules/examples/talents.json) |
 | 技能及复用效果 | 定义卡牌、施法锚点、动作顺序和共享效果块 | [青雾针、逆沸、引潮、落星矢、巡夜灯](../json/modules/examples/skills.json) |
 | 遗物 | 独立全局被动，声明稀有度、候选条件和可持有份数 | [余毒瓶、铁种、双生引信](../json/modules/examples/relics.json) |
 | 海克斯 | 分阶三选一，区分获取时奖励与持有期间的规则 | [秘典增订、脉冲护卫、星核回响、剧毒裂变、焚书契约](../json/modules/examples/hexes.json) |
@@ -87,9 +87,13 @@
 
 ## 三、四类内容的专属字段
 
+<a id="talent-def"></a>
+
 ### 3.1 角色天赋 TalentDef
 
-`id / name / heroId / passive` 均必填。选择主代行者后装载一次，持续本局。初始背包形状、武器、初始卡组由角色表负责。魂印有自己的解锁和抽取流程，可以复用被动结构，不重复装载主天赋。天赋里的 `onAcquire` 在初始装备和技能入账、面板首次重算后执行一次。
+`id / name / heroId / passive` 均必填。按 [09 角色与双魂印](09_角色与双魂印.md#initialization)，主代行者可链接 0～2 个灵魂。出战组合由角色系统记录，按各自的 `heroId` 查找同一套天赋定义，无需另建魂印被动。只有主代行者提供基础属性、背包、装备、基础槽、起始卡组和资源。
+
+初始装备和技能入账后，为主代行者及每个已链接角色的天赋各创建一个来源实例。先登记全部常驻正负词条、转化、规则与监听，再按 §4 统一计算起始参数。首次重算后，每个来源各收到一次 `onAcquire`，预览、面板刷新和读档均不重发。
 
 例如「铁壁誓约」把初始护甲和移速代价写入 `modifiers`，把护甲转攻击写入 `conversions`。以后拾取加甲物品或获得「铁种」成长都会更新攻击力，卸下加甲物品也会回落。
 
@@ -132,7 +136,7 @@
 | 分类 | `rarity` 取 `common / rare / mythic` | `grade` 取 `silver / gold / prismatic`，`category` 取 `economy / combat / mechanic` |
 | 持有 | `maxStacks` 正整数。背包与固定格暂存区内的每份遗物都独立生效，合计达到上限后移出候选 | 同 ID 每局只能选一次，确认后持续到局末 |
 | 获取 | 可由商人货箱刷新出售，也可由奖励系统按时点和稀有度发放 | 节点表决定时点和阶级。一次展示三个不同 ID，只确认其中一个 |
-| 可选过滤 | `minWave?` 默认 1，`requiresSkillTags?`、`exclusiveGroup?` 默认无限制 | 同左。阶级与技能品阶、魂印波次独立 |
+| 可选过滤 | `minWave?` 默认 1，`requiresSkillTags?`、`exclusiveGroup?` 默认无限制 | 同左。海克斯阶级与技能品阶独立 |
 
 `requiresSkillTags` 要求至少一张已拥有的非衍生牌的 `searchTags` 包含全部指定标签。不可拼合多张牌的标签。已拥有包括等待、活跃槽和回队冷却中的牌。只在抽取时判定，之后删牌不会卸载已选被动。`exclusiveGroup` 是跨遗物和海克斯共享的互斥组。同组不同 ID 只能持有一种，同 ID 仍按份数规则处理。互斥选项可以同时出现在一次三选一里。
 
@@ -241,7 +245,7 @@
 | --- | --- | --- |
 | `sourceTag` | `tag` | 来源的标签集包含指定值，取值见下表 |
 | `skillSchool` | `school` | 事件关联技能的流派相等 |
-| `targetRank` | `rank` | 目标为 `minion / normal / elite / boss` 中的指定阶级 |
+| `targetRank` | `rank` | 当前 v1 校验接受 `minion / normal / elite / boss`。旧值 `minion` 指分裂子体。四类怪物的接入差异见 §8.3 |
 | `targetStatus` | `statusId, minStacks?` | 目标该状态层数至少为给定值，默认 1 |
 | `atLeast` | `source, value` | 玩家全局数值属性或资源计数大于等于阈值，不能用局部槽值或布尔标记 |
 
@@ -450,6 +454,8 @@ pwsh -NoProfile -File ./json/modules/test-validation.ps1
 | 波间保存 | 波末剩 2 秒增益，波间购书触发衍生入队和充能，停留 30 秒后读档开波 | 增益仍剩 2 秒，牌与能量各入账一次，无额外点火 |
 
 ### 8.3 扩展边界
+
+[10 怪物行为](10_怪物行为、波次与难度.md#reward)将怪物分为普通、精英、Boss 和特殊奖励怪。分裂子体归普通怪，另记生成来源 `split`。现有 [v1 Schema](../json/modules/modules.schema.json) 的 `targetRank` 尚不能筛选 `special`。迁移时应保留旧 `minion` 对分裂来源的筛选含义。角色天赋触发奖励怪还需要敌方生成动作，现有 `summon` 只生成友方召唤物。
 
 v1 的 `heroId / exclusiveGroup` 使用本地名，在同一加载集按完整字符串比较。外部角色表须分配唯一键。跨包同名互斥组会共享互斥关系，独立分组可用包名前缀区分。带命名空间的角色引用和互斥组留待后续版本统一迁移。
 

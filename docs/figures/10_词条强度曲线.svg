@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 470" width="1120" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">当前难度与怪物词条强度的关系</title>
+  <desc id="desc">当前难度 D 等于开局档位加累计战斗分钟数除以 5。词条难度系数 K = 1 + 0.9 × (D − 1) + 0.1 × (D − 1)²。难度从 1 升到 6，系数依次为 1、2、3.2、4.6、6.2、8，每档增量从 1 增至 1.8。</desc>
+  <rect width="1120" height="470" rx="20" fill="#f6f7f9"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#162f45">
+    <text x="40" y="44" font-weight="bold" font-size="24">难度越高，词条系数每档的增量越大</text>
+    <text x="1080" y="43" text-anchor="end" font-size="19" fill="#405770">当前难度 D = 开局档位 + 累计战斗分钟数 ÷ 5</text>
+    <text x="40" y="84" font-size="19" fill="#405770">词条难度系数 K</text>
+
+    <!-- x = 166 + 170(D − 1), y = 352 − 30K. The quadratic Bézier is exact. -->
+    <path d="M166 322Q591 254.5 1016 112V352H166Z" fill="#d8f0eb"/>
+    <path d="M166 112H1052M166 172H1052M166 232H1052M166 292H1052" stroke="#d2dde4" stroke-width="1.5" fill="none"/>
+    <path d="M166 104V352H1052" fill="none" stroke="#8395a9" stroke-width="1.8"/>
+    <path d="M336 292V352M506 256V352M676 214V352M846 166V352M1016 112V352" stroke="#8bbeb7" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <g font-size="18" text-anchor="end" fill="#405770">
+      <text x="147" y="118">8</text>
+      <text x="147" y="178">6</text>
+      <text x="147" y="238">4</text>
+      <text x="147" y="298">2</text>
+      <text x="147" y="358">0</text>
+    </g>
+
+    <rect x="201" y="99" width="354" height="105" rx="12" fill="#e8eaf3"/>
+    <g font-size="19">
+      <text x="224" y="128" font-weight="bold">难度从 1 升至 2，词条强度翻倍</text>
+      <text x="224" y="159">技能伤害　攻击的 100% → 200%</text>
+      <text x="224" y="188">攻击加成　+50% → +100%</text>
+    </g>
+
+    <path d="M166 322Q591 254.5 1016 112" stroke="#00756a" stroke-width="4.5" fill="none"/>
+    <g stroke="#00756a" stroke-width="3.5" fill="#fff">
+      <circle cx="166" cy="322" r="6.5"/>
+      <circle cx="336" cy="292" r="6.5"/>
+      <circle cx="506" cy="256" r="6.5"/>
+      <circle cx="676" cy="214" r="6.5"/>
+      <circle cx="846" cy="166" r="6.5"/>
+      <circle cx="1016" cy="112" r="6.5"/>
+    </g>
+    <path d="M485 232H527" stroke="#f6f7f9" stroke-width="6"/>
+    <g font-size="21" font-weight="bold" text-anchor="middle" fill="#00675f">
+      <text x="182" y="310">1</text>
+      <text x="336" y="274">2</text>
+      <text x="506" y="238">3.2</text>
+      <text x="676" y="196">4.6</text>
+      <text x="846" y="148">6.2</text>
+      <text x="1016" y="94">8</text>
+    </g>
+    <text x="40" y="382" font-size="19" fill="#405770">当前难度 D</text>
+    <g font-size="20" font-weight="bold" text-anchor="middle">
+      <text x="166" y="382">1</text>
+      <text x="336" y="382">2</text>
+      <text x="506" y="382">3</text>
+      <text x="676" y="382">4</text>
+      <text x="846" y="382">5</text>
+      <text x="1016" y="382">6</text>
+    </g>
+    <rect x="40" y="399" width="1012" height="51" rx="12" fill="#e8eaf3"/>
+    <text x="56" y="431" font-size="19" fill="#405770">K 的增量</text>
+    <path d="M166 410V439M336 410V439M506 410V439M676 410V439M846 410V439M1016 410V439" stroke="#b4c2d0" stroke-width="1.5"/>
+    <g font-size="20" font-weight="bold" text-anchor="middle" fill="#345b8a">
+      <text x="251" y="432">+1.0</text>
+      <text x="421" y="432">+1.2</text>
+      <text x="591" y="432">+1.4</text>
+      <text x="761" y="432">+1.6</text>
+      <text x="931" y="432">+1.8</text>
+    </g>
+  </g>
+</svg>

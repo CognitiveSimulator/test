@@ -1,0 +1,724 @@
+/* 《代号：星界秘匣》暗黑星界秘仪 UI 样式 (参考 beibao.html 深蓝鎏金双栏模板 & Doc 18 规范) */
+:root {
+  --bg: #0f1626;
+  --panel: #1b2337;
+  --panel2: #242e47;
+  --surface: #131b2c;
+  --border: #3d4a68;
+  --gold: #ffd77e;
+  --ivory: #fff5d7;
+  --mute: #9eb0cb;
+  --red: #fb7185;
+  --green: #4ade80;
+  --blue: #38bdf8;
+  --purple: #c084fc;
+  --amber: #f59e0b;
+  --side-w: clamp(314px, min(31vw, 46vh), 470px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; width: 100%; height: 100%; background: var(--bg); color: var(--ivory); font: 600 13.5px/1.45 "Microsoft YaHei","PingFang SC",system-ui,sans-serif; overflow: hidden; user-select: none; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; outline: none; }
+button:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.6); }
+#app {
+  height: 100%; height: 100dvh;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+button, label, .gem-socket, .node-row, .grid-item, .g-cell { touch-action: manipulation; }
+select { max-width: 100%; }
+.touch-hint { display: none; }
+
+/* 通用按钮 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 14px; border-radius: 8px;
+  background: linear-gradient(180deg, #2b3856, #1d273f);
+  border: 1.5px solid #4d5d82; color: var(--ivory);
+  box-shadow: 0 2px 0 #0a0f1c; transition: transform .08s, filter .12s;
+}
+.btn:not(:disabled):hover { filter: brightness(1.14); }
+.btn:not(:disabled):active { transform: translateY(1px); }
+.btn-gold {
+  background: linear-gradient(180deg, #f6c963, #d18c2e);
+  border-color: #ffe9a8; color: #1b1207; font-weight: 800;
+  box-shadow: 0 3px 0 #814d12;
+}
+.btn-purple {
+  background: linear-gradient(180deg, #8b5cf6, #6d28d9);
+  border-color: #c4b5fd; color: #fff;
+}
+.btn-danger {
+  background: linear-gradient(180deg, #e11d48, #9f1239);
+  border-color: #fda4af; color: #fff;
+}
+.btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+.btn-lg { padding: 11px 22px; font-size: 15px; border-radius: 10px; }
+.btn-active { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(255,215,126,.45), 0 2px 0 #0a0f1c; }
+
+/* 场景切换 */
+.scene { display: none; width: 100%; height: 100%; overflow: hidden; }
+.scene.active { display: flex; flex-direction: column; }
+.scene-center { align-items: center; padding: 20px; overflow-y: auto; background: radial-gradient(ellipse at top, #1f2a47 0%, #0d1322 72%); }
+.scene-center > * { margin-block: auto; flex: none; }
+
+/* ==================== 主菜单 ==================== */
+.menu-shell { max-width: 780px; width: 100%; text-align: center; background: rgba(24,32,52,.9); border: 2px solid #49577a; border-radius: 16px; padding: 28px 30px; box-shadow: 0 20px 50px rgba(0,0,0,.55); }
+.menu-emblem { font-size: 46px; color: var(--gold); text-shadow: 0 0 24px rgba(255,215,126,.55); line-height: 1; }
+.game-logo { margin: 8px 0 4px; font-size: 32px; letter-spacing: 4px; color: var(--gold); text-shadow: 0 3px 0 #0b101e; }
+.menu-sub { color: var(--mute); margin: 0 0 18px; font-size: 13px; }
+.menu-meta-bar { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.meta-pill { background: #141c2f; border: 1px solid #3c4a6b; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; color: var(--ivory); }
+.menu-primary-actions { display: flex; flex-direction: column; gap: 10px; max-width: 420px; margin: 0 auto 18px; }
+.menu-sub-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.menu-foot-note { font-size: 12px; color: var(--mute); }
+
+/* ==================== 局外子页与出战大厅 ==================== */
+.subpage-shell { width: 100%; max-width: 1120px; height: 100%; max-height: 92dvh; display: flex; flex-direction: column; background: var(--panel); border: 2px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 44px rgba(0,0,0,.55); }
+.subpage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: #141c2e; border-bottom: 1.5px solid #34415e; flex-shrink: 0; }
+.subpage-head h2 { margin: 0; font-size: 18px; color: var(--gold); }
+.subpage-head { flex-wrap: wrap; }
+.subpage-head > div { max-width: 100%; }
+.subpage-head .btn, .modal-head .btn, .book-row > :nth-child(2), .stat-kv label, .node-row > :nth-child(2) { flex: none; }
+.codex-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-width, 290px)), 1fr)); }
+#prep-diff-summary { color: var(--mute); margin-top: 10px; font-size: 12.5px; }
+.subpage-body { flex: 1; overflow-y: auto; padding: 16px 18px; }
+.banner-warn { background: rgba(245,158,11,.15); border: 1px solid var(--amber); color: #fde68a; padding: 8px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 12.5px; }
+.banner-err { background: rgba(244,63,94,.16); border: 1px solid var(--red); color: #fecdd3; padding: 8px 14px; border-radius: 8px; margin-bottom: 10px; font-size: 12.5px; }
+
+/* 星盘四象布局 */
+.disk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.track-card { background: #141c2f; border: 1.5px solid #364362; border-radius: 12px; padding: 12px; }
+.track-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #2b3752; }
+.node-list { display: flex; flex-direction: column; gap: 8px; }
+.node-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #1e2840; border: 1.5px solid #3c4b6e; border-radius: 8px; padding: 8px 10px; cursor: pointer; transition: border-color .12s; }
+.node-row:hover { border-color: var(--gold); }
+.node-row.locked { opacity: .5; }
+.node-row.maxed { border-color: #4ade80; background: rgba(34,197,94,.1); }
+.node-ring { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #0f172a; color: var(--gold); }
+
+/* 出战大厅 */
+.prep-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+.hero-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.hero-card { background: #151e33; border: 2px solid #374667; border-radius: 10px; padding: 10px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 5px; }
+.hero-card.selected { border-color: var(--gold); background: rgba(255,215,126,.1); }
+.hero-card.locked { opacity: .72; border-style: dashed; }
+.soul-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.soul-box { background: #151e33; border: 1.5px solid #3a496a; border-radius: 10px; padding: 10px; }
+.preview-box { background: #141c2f; border: 1.5px solid #3a496a; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.stat-kv-grid { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.stat-kv { background: #1d2740; padding: 6px 10px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+/* ==================== 参考 beibao.html 的属性与统计展示规范 ==================== */
+.attr-sec-title {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13.5px; font-weight: 800; color: #ffdb8a;
+  margin: 14px 0 6px; padding-bottom: 5px;
+  border-bottom: 1.5px solid #455169; letter-spacing: .03em;
+}
+.attr-sec-title:first-child { margin-top: 2px; }
+.attr-list { display: flex; flex-direction: column; gap: 0; }
+.attr-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 6px 10px 6px 12px;
+  border-left: 3px solid #657691;
+  border-bottom: 1px solid rgba(69, 81, 105, 0.52);
+  background: rgba(19, 27, 45, 0.45);
+  font-size: 13px; line-height: 1.45;
+  transition: background .1s, border-left-color .1s;
+}
+.attr-row:nth-child(even) { background: rgba(25, 35, 58, 0.55); }
+.attr-row:hover { background: rgba(39, 52, 82, 0.72); border-left-color: var(--gold); }
+.attr-row .attr-label { display: flex; align-items: baseline; gap: 6px; min-width: 0; color: #d3dceb; font-weight: 600; }
+.attr-row .attr-sub { font-size: 11px; color: #8fa4c4; font-weight: 500; white-space: nowrap; }
+.attr-row .attr-val {
+  font-family: "Trebuchet MS","Arial",sans-serif; font-variant-numeric: tabular-nums;
+  font-weight: 800; color: #ffe3a0; text-align: right; white-space: nowrap; flex-shrink: 0;
+}
+.attr-row .attr-val.pos { color: #86efac; }
+.attr-row .attr-val.neg { color: #fda4af; }
+.attr-row .attr-val.dim { color: #9eb0cb; font-weight: 700; }
+.show-source { flex-wrap: wrap; row-gap: 4px; }
+.show-source::after { content: attr(title); flex-basis: 100%; color: #93c5fd; font-size: 12px; }
+
+/* beibao.html 风格左侧细条详情行（道具检视 / 技能说明 / 公式备注） */
+.beibao-details { margin-top: 8px; }
+.beibao-details p {
+  border-left: 3px solid #657691; padding-left: 10px; margin: 6px 0;
+  line-height: 1.6; font-weight: 500; color: #d3dceb; font-size: 12.5px;
+}
+.beibao-details p b { color: #ffe3a0; font-family: "Trebuchet MS","Arial",sans-serif; font-variant-numeric: tabular-nums; }
+
+/* beibao.html 风格统计顶栏与条形占比 */
+.figures-bar {
+  display: flex; justify-content: space-around; align-items: center; text-align: center;
+  padding: 11px 8px; background: #151e30; border: 1px solid #394766; border-radius: 8px;
+  margin: 8px 0 10px; font-size: 12px; color: #b3c4df;
+}
+.figures-bar b {
+  display: block; margin-top: 2px;
+  font: 900 17px/1.4 "Trebuchet MS","Arial",sans-serif; font-variant-numeric: tabular-nums;
+  color: #ffe3a0;
+}
+.meter-row { display: flex; align-items: center; gap: 10px; font-size: 12.5px; margin: 7px 0; }
+.meter-row .m-name { min-width: 96px; max-width: 132px; color: #d3dceb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meter-row .m-track { flex: 1; height: 8px; border-radius: 3px; background: #0f172c; overflow: hidden; }
+.meter-row .m-fill { display: block; height: 100%; background: #8cd2f0; border-radius: 3px; }
+.meter-row .m-fill.charge { background: #ffd77e; }
+.meter-row .m-val {
+  min-width: 92px; text-align: right; color: #cdd7eb;
+  font-family: "Trebuchet MS","Arial",sans-serif; font-variant-numeric: tabular-nums;
+  font-weight: 800; font-size: 12px; white-space: nowrap;
+}
+.modal-box.compact { width: min(560px, 95vw); }
+
+/* ==================== 战斗主场景 (对齐 beibao.html 双栏与铜铆钉侧栏) ==================== */
+.combat-shell { display: grid; grid-template-columns: minmax(0, 1fr) var(--side-w); grid-template-rows: minmax(0, 1fr); width: 100%; height: 100%; }
+.arena-col { container: arena / inline-size; position: relative; display: flex; flex-direction: column; background: #101726; min-width: 0; min-height: 0; }
+.combat-topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 12px; background: linear-gradient(180deg, #1b2439, #131a2b);
+  border-bottom: 2px solid #364362; z-index: 5; flex-shrink: 0;
+}
+.hero-badge-btn { display: flex; align-items: center; gap: 8px; background: #222d46; border: 1.5px solid #52638a; border-radius: 10px; padding: 4px 10px; text-align: left; }
+.hero-badge-btn:hover { border-color: var(--gold); }
+.hero-info { min-width: 0; flex: 1; }
+.hero-name-row, .hero-hp-row { display: flex; align-items: center; gap: 5px; font-size: 12.5px; }
+.hero-name-row { flex-wrap: wrap; row-gap: 0; }
+.hero-hp-row { margin-top: 2px; white-space: nowrap; }
+#c-souls-badges { display: flex; flex-wrap: wrap; gap: 2px; }
+.hp-bar-wrap { width: 155px; height: 11px; background: #0c1220; border: 1px solid #485678; border-radius: 99px; overflow: hidden; position: relative; }
+.hp-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f87171); transition: width .12s; }
+.wave-center-hud { text-align: center; }
+.wave-center-hud .w-title { font-size: 14px; font-weight: 800; color: var(--gold); }
+.wave-center-hud .w-sub { font-size: 11.5px; color: var(--mute); }
+.right-pills { display: flex; align-items: center; gap: 8px; }
+.hud-pill { background: #141c2f; border: 1px solid #3b4968; padding: 4px 9px; border-radius: 8px; font-size: 12.5px; }
+
+.canvas-wrap { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #0d1322; }
+.canvas-wrap { container-type: size; }
+#arena-canvas { max-width: 100%; max-height: 100%; width: min(100%, 100cqh * 920 / 580); height: auto; aspect-ratio: 920 / 580; outline: 1px solid #2b3754; border-radius: 8px; touch-action: none; }
+
+/* 首领顶部独立血条 */
+.boss-bar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: min(440px, 72%); background: rgba(16,22,38,.9); border: 1.5px solid #fb7185; border-radius: 8px; padding: 5px 10px; z-index: 8; }
+.boss-bar-track { height: 11px; background: #2b1322; border-radius: 5px; overflow: hidden; position: relative; margin-top: 3px; }
+.boss-bar-fill { height: 100%; background: linear-gradient(90deg, #f43f5e, #fb923c); }
+.boss-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.7); }
+
+/* 中央传送门互动提示按钮 (L1最高层，点击不穿透) */
+.portal-btn {
+  position: absolute; left: 50%; top: max(8px, 50% - 88px); transform: translateX(-50%); white-space: nowrap;
+  z-index: 12; padding: 9px 18px; border-radius: 10px; font-size: 14px; font-weight: 900;
+  box-shadow: 0 0 24px rgba(56,189,248,.6), 0 4px 0 #0a1428;
+  animation: pulseBtn 1.1s infinite ease-in-out;
+}
+@keyframes pulseBtn { 0%,100% { transform: translateX(-50%); } 50% { transform: translate(-50%, -4px) scale(1.04); } }
+
+/* 底部操控条 */
+.combat-footbar { display: flex; justify-content: space-between; align-items: center; padding: 7px 12px; background: #141c2e; border-top: 1.5px solid #313e5c; flex-shrink: 0; }
+.combat-footbar .grp { display: flex; gap: 8px; align-items: center; }
+.combat-guide { font-size: 11.5px; color: var(--mute); }
+.combat-skills { flex: 1; }
+
+/* 战斗右侧只读侧栏（beibao.html 铜边铆钉质感） */
+.combat-side {
+  position: relative; display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 12px 10px 18px;
+  background: radial-gradient(ellipse at top, #28324a 0%, #192134 65%);
+  box-shadow: inset 3px 0 #a57144, inset 5px 0 #f3cb83, inset 8px 0 #7b4e34, inset 11px 0 #0f1422;
+  overflow-y: auto; min-height: 0;
+}
+.side-card { background: rgba(16,23,38,.78); border: 1.5px solid #394666; border-radius: 10px; padding: 8px 10px; }
+.side-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12.5px; color: var(--gold); font-weight: 800; }
+
+/* ==================== 背包、暂存、三槽宝石与货箱网格 ==================== */
+.bp-with-gems { display: flex; gap: 8px; align-items: flex-start; justify-content: center; }
+.grid-frame {
+  min-width: 0; width: 100%; max-width: calc(var(--cols) * (var(--cell-size, 44px) + 2px) + 8px);
+  padding: 4px; background: #0c1220; border: 1px solid #445272; border-radius: 8px; position: relative;
+}
+.theme-board-bronze .grid-frame { background: #1c150e; border-color: #b47b44; }
+.item-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 2px; position: relative; }
+.g-cell {
+  aspect-ratio: 1; min-width: 0;
+  background: #232d45; border: 1px solid #3c4a69; border-radius: 4px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.g-cell.locked {
+  background: repeating-linear-gradient(-45deg, #161d2e 0 4px, #121726 4px 8px);
+  border-color: #252e45; opacity: .75;
+}
+.g-cell.expandable {
+  background: #1f4d3a; border: 1.5px solid #4ade80; cursor: pointer;
+  animation: pulseExpand 1.2s infinite;
+}
+.g-cell.expandable::after { content: "+"; color: #86efac; font-size: 18px; font-weight: 900; }
+@keyframes pulseExpand { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.3); } }
+.g-cell.sale-cell { background: linear-gradient(135deg, rgba(250,204,21,.3), rgba(245,158,11,.15)); border-color: #fbbf24; }
+.g-cell.sale-cell::before { content: "-50%"; position: absolute; font-size: 9px; color: #fde047; font-weight: 900; opacity: .75; }
+.g-cell.preview-ok { background: rgba(74,222,128,.35) !important; border-color: #4ade80 !important; }
+.g-cell.preview-swap { background: rgba(245,158,11,.35) !important; border-color: #fbbf24 !important; }
+.g-cell.preview-bad { background: rgba(244,63,94,.38) !important; border-color: #fb7185 !important; }
+
+/* 网格上的物品实体块 */
+.grid-item {
+  container: item / inline-size;
+  position: absolute; inset: 0; z-index: 3; border-radius: 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 2px solid var(--it-c, #60a5fa);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--it-c, #60a5fa) 28%, #212b42), color-mix(in srgb, var(--it-c, #60a5fa) 10%, #151d30));
+  box-shadow: inset 0 1px rgba(255,255,255,.22), 0 2px 5px rgba(0,0,0,.45);
+  cursor: grab; transition: border-color .1s, opacity .1s;
+}
+.grid-item:hover { border-color: var(--gold); z-index: 6; }
+.grid-item.readonly { cursor: pointer; }
+.grid-item.held-origin { opacity: .3; }
+.grid-item.craft-ready { box-shadow: 0 0 10px rgba(250,204,21,.75), inset 0 0 6px rgba(250,204,21,.4); }
+.grid-item .it-ico { font-size: 18px; line-height: 1; pointer-events: none; }
+.grid-item .it-sub { font-size: 9.5px; color: #e2e8f0; background: rgba(0,0,0,.6); padding: 0 3px; border-radius: 3px; margin-top: 1px; pointer-events: none; white-space: nowrap; }
+.grid-item .it-badge { position: absolute; top: 1px; left: 2px; font-size: 9px; font-weight: 900; padding: 0 3px; border-radius: 3px; background: rgba(10,14,26,.85); color: var(--gold); }
+.grid-item .it-price { position: absolute; bottom: 1px; right: 2px; font-size: 10px; font-weight: 900; padding: 0 4px; border-radius: 4px; background: rgba(10,14,26,.9); color: #fbbf24; }
+.grid-item .it-price.sale { color: #4ade80; }
+@container item (max-width: 25px) {
+  .grid-item .it-ico { font-size: clamp(11px, 80cqw, 16px); }
+  .grid-item .it-badge { left: -1px; top: -2px; padding-inline: 1px; font-size: 8px; line-height: 1; }
+  .it-badge + .it-ico { margin-top: 5px; }
+}
+.grid-item .it-lock-btn { position: absolute; top: -4px; right: -4px; width: 18px; height: 18px; border-radius: 50%; background: #141c2f; border: 1px solid #64748b; font-size: 10px; display: flex; align-items: center; justify-content: center; z-index: 9; }
+.grid-item.locked-offer { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,.45); }
+
+/* 星标标记四态 (lit / hollow / grey / dashed) */
+.star-mark {
+  position: absolute; z-index: 7; pointer-events: none;
+  font-size: 13px; font-weight: 900; line-height: 1;
+  top: 2px; right: 2px; text-shadow: 0 1px 2px #000;
+}
+.star-lit { color: #fde047; filter: drop-shadow(0 0 4px #f59e0b); }
+.star-hollow { color: rgba(255,255,255,.45); }
+.star-grey { color: #64748b; opacity: .55; }
+.star-dashed { color: #fbbf24; opacity: .6; outline: 1px dashed #fbbf24; border-radius: 3px; }
+
+/* 侧面三槽宝石 */
+.gem-rail { display: flex; flex-direction: column; gap: 6px; width: 92px; flex-shrink: 0; }
+.gem-panel { display: flex; flex-direction: column; gap: 6px; }
+.gem-socket {
+  background: #141c2e; border: 1.5px dashed #4a5a7f; border-radius: 8px; padding: 5px;
+  min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; cursor: pointer; font-size: 11px; transition: border-color .12s, background .12s;
+}
+.gem-socket.filled { border-style: solid; border-color: var(--gem-c, #60a5fa); background: rgba(30,41,59,.9); }
+.gem-socket.drop-ok { border-color: #4ade80; background: rgba(74,222,128,.2); }
+
+/* ==================== 充能槽栈 (Bottom-First 可视化) ==================== */
+.slot-stack { display: flex; flex-direction: column; gap: 5px; }
+.slot-row {
+  position: relative; background: #141c2f; border: 1.5px solid var(--sl-c, #4a597c); border-radius: 8px;
+  padding: 5px 8px; display: flex; flex-direction: column; gap: 3px; cursor: pointer;
+}
+.theme-slot-abyss .slot-row { background: linear-gradient(90deg, #1b1525, #141c2f); border-color: #d97706; }
+.theme-slot-silver .slot-row { border-color: #e2e8f0; box-shadow: inset 0 0 8px rgba(226,232,240,.2); }
+.slot-row.temp-slot { border-style: dashed; border-color: #38bdf8; background: rgba(14,116,144,.16); }
+.slot-row.ready-priority {
+  border-color: #fde047 !important;
+  box-shadow: 0 0 12px rgba(250,204,21,.55);
+}
+.slot-row.linked-hover { outline: 2px solid #fde047; }
+.slot-row > * { pointer-events: none; }
+.q-pill[title] { cursor: pointer; }
+.slot-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; }
+.slot-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 18px; padding: 0 4px; border-radius: 4px; font-size: 11px; font-weight: 900; background: var(--sl-bg, rgba(255,215,126,.15)); color: var(--sl-c, #ffd77e); }
+.slot-bar { height: 6px; background: #0b101d; border-radius: 99px; overflow: hidden; }
+.slot-bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #a78bfa); transition: width .08s; }
+.slot-row.ready-priority .slot-bar-fill { background: linear-gradient(90deg, #facc15, #f97316); }
+.slot-tags { display: flex; flex-wrap: wrap; gap: 4px; font-size: 10px; color: var(--mute); }
+.mini-chip { background: #1e293b; border: 1px solid #3c4c70; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; }
+
+.queue-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.q-pill { background: #1c253b; border: 1px solid var(--tier-c, #64748b); border-radius: 5px; padding: 2px 6px; font-size: 11px; display: inline-flex; align-items: center; gap: 3px; }
+.q-pill.next { border-color: var(--gold); background: rgba(255,215,126,.14); }
+
+/* ==================== 波间整备工作台 (Doc 18 §3) ==================== */
+.prep-workbench { display: flex; flex-direction: column; height: 100%; background: #101726; }
+.prep-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #161f33; border-bottom: 2px solid #3b4968; flex-shrink: 0; flex-wrap: wrap; }
+.iw-status, .iw-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.crate-guide { margin-bottom: 8px; color: var(--mute); font-size: 11.5px; }
+#btn-iw-reroll { margin-left: auto; }
+.prep-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 12px; padding: 10px 14px; overflow: hidden; }
+.prep-col { container-type: inline-size; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
+.merchant-col > .side-card { flex: 1; }
+.merchant-col .grid-frame { --cell-size: 50px; margin-inline: auto; }
+.merchant-col .tab-bar { position: sticky; top: 0; z-index: 10; background: #101726; padding-bottom: 4px; }
+.side-card-head { gap: 4px; flex-wrap: wrap; }
+.side-card-head > * { min-width: 0; }
+#btn-iw-start { flex: none; }
+.prep-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #151d30; border-top: 2px solid #3b4968; flex-shrink: 0; }
+
+.tab-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.combat-tabs { display: none; }
+.tab-btn { padding: 6px 12px; border-radius: 7px; background: #1b2439; border: 1.5px solid #394869; font-size: 12.5px; }
+.tab-btn.active { background: #293654; border-color: var(--gold); color: var(--gold); }
+
+.recycle-zone {
+  margin-top: 8px; padding: 10px; border: 2px dashed #fb7185; border-radius: 10px;
+  background: rgba(244,63,94,.08); text-align: center; color: #fda4af; font-size: 12.5px;
+  transition: background .12s;
+}
+.recycle-zone.hot { background: rgba(244,63,94,.26); color: #fff; }
+
+/* 五阶书架 */
+.book-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #151e33; border: 1.5px solid #354364; border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; }
+
+/* 杀戮尖塔式战利品浮层 */
+.loot-overlay {
+  position: fixed; inset: 0; z-index: 40; background: rgba(8,12,24,.72);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.loot-overlay.retreat { visibility: hidden; }
+.loot-card {
+  width: min(560px, 94vw); max-height: 84dvh; display: flex; flex-direction: column;
+  background: #182136; border: 2px solid var(--gold); border-radius: 14px; padding: 16px;
+  box-shadow: 0 22px 55px rgba(0,0,0,.65);
+}
+.loot-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; margin: 12px 0; }
+.loot-row { background: #202b45; border: 1.5px solid #44557a; border-radius: 10px; padding: 10px 12px; }
+.draft-3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.skill-choice-card {
+  background: #141c2f; border: 2px solid var(--tier-c, #64748b); border-radius: 9px; padding: 8px;
+  text-align: left; display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+}
+.skill-choice-card:hover { transform: translateY(-2px); filter: brightness(1.12); }
+
+/* 模态弹窗与跟随幽灵 (对齐 beibao.html 鎏金深蓝弹窗风格) */
+.modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(7,19,38,.74); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal-box {
+  width: min(760px, 95vw); max-height: 88dvh; display: flex; flex-direction: column;
+  background: linear-gradient(157deg, #2d3750, #1a2337 64%);
+  border: 2.5px solid #dfb269; border-radius: 14px; overflow: hidden;
+  box-shadow: 0 0 0 2px #141323, 0 8px 0 2px rgba(16,18,36,.6), 0 22px 60px rgba(0,0,0,.7);
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(19,27,45,.88); border-bottom: 2px solid #536077; }
+.modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; scrollbar-width: thin; }
+.modal-foot { display: flex; flex-wrap: wrap; flex: none; justify-content: flex-end; gap: 8px; padding: 10px 16px; background: rgba(19,27,45,.88); border-top: 1.5px solid #3c4a68; }
+.modal-foot:empty { display: none; }
+.modal-backdrop, .loot-overlay { inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
+.modal-head { flex: none; gap: 8px; }
+.modal-body, .subpage-body, .loot-list, .combat-side, .prep-col { overscroll-behavior: contain; scrollbar-width: thin; }
+
+.cursor-ghost {
+  position: fixed; z-index: 90; pointer-events: none;
+  background: rgba(24,33,54,.92); border: 2px solid var(--gold); border-radius: 8px;
+  padding: 6px 10px; font-size: 12px; color: var(--ivory); box-shadow: 0 8px 24px rgba(0,0,0,.6);
+}
+.tooltip {
+  position: fixed; z-index: 95; pointer-events: none; max-width: min(320px, 78vw);
+  background: rgba(20, 28, 47, 0.97); border: 1.5px solid #b09361; border-radius: 9px;
+  padding: 10px 12px; font-size: 12.5px; color: #dbe3f3; line-height: 1.6;
+  box-shadow: 0 0 0 2px #101420, 0 8px 24px rgba(12, 18, 45, 0.65);
+}
+.tooltip .tip-title { display: block; font-weight: 800; font-size: 13.5px; color: #ffda85; margin-bottom: 5px; }
+.tooltip .tip-line { padding: 2px 0 2px 8px; border-left: 2px solid #566785; margin: 3px 0; font-size: 12px; color: #d3dceb; }
+.tooltip .tip-line.accent { border-left-color: #ffd77e; color: #fde68a; }
+.tooltip .tip-line.info { border-left-color: #38bdf8; color: #bae6fd; }
+.tooltip .tip-line.muted { border-left-color: #475569; color: var(--mute); font-size: 11.5px; }
+.toast-rack { position: fixed; top: calc(var(--safe-top) + 8px); right: calc(var(--safe-right) + 8px); max-width: calc(100% - var(--safe-left) - var(--safe-right) - 16px); z-index: 100; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.toast-item { background: rgba(20,28,47,.96); border: 1.5px solid var(--gold); border-radius: 8px; padding: 7px 12px; font-size: 12.5px; color: var(--ivory); box-shadow: 0 8px 20px rgba(0,0,0,.5); }
+.toast-item.ach { border-color: #4ade80; background: rgba(20,45,35,.96); }
+
+/* 持物操作占用原页脚，不遮住可落位的格子或确认弹窗。 */
+.held-action-bar {
+  display: flex; justify-content: center; align-items: center; flex: none; gap: 10px;
+  background: #161f33; border-top: 2px solid var(--gold); padding: 6px 12px;
+}
+.held-action-bar:not([hidden]) + .prep-foot { display: none; }
+.held-action-bar button { min-height: 44px; flex: none; }
+.pack-guide { font-size: 11.5px; color: var(--mute); margin-bottom: 6px; }
+.inventory-gear { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.prep-col > * { flex-shrink: 0; }
+.recycle-zone { cursor: pointer; min-height: 44px; }
+#touch-stick {
+  position: absolute; transform: translate(-50%, -50%); width: 80px; height: 80px;
+  pointer-events: none; border: 2px solid #93c5fd99; border-radius: 50%; background: #1b233755;
+}
+#touch-stick i {
+  position: absolute; inset: 0; margin: auto; width: 30px; height: 30px;
+  border-radius: 50%; background: #ffe3a0cc; box-shadow: 0 0 8px #101726;
+}
+
+/* HUD 以战场实际宽度为准，横屏侧栏和分屏窗口也可复用。 */
+.combat-side { --cell-size: 34px; }
+.combat-side .grid-item .it-sub { display: none; }
+.combat-pack { container-type: inline-size; }
+@container (max-width: 340px) {
+  .combat-pack .gem-rail { width: 64px; gap: 4px; }
+  .combat-pack .gem-socket { padding: 3px; min-height: 46px; }
+  .combat-pack .bp-with-gems { gap: 4px; }
+}
+@container (max-width: 260px) {
+  .combat-pack .bp-with-gems { flex-direction: column; }
+  .combat-pack .gem-rail { width: 100%; flex-direction: row; }
+  .combat-pack .gem-socket { flex: 1; }
+  .combat-pack .it-sub { display: none; }
+}
+@container arena (max-width: 820px) {
+  .combat-topbar { padding: 5px 8px; gap: 6px; }
+  .hero-badge-btn { padding: 3px 6px; gap: 4px; }
+  .hp-bar-wrap { width: 96px; min-width: 28px; }
+  .right-pills { gap: 4px; }
+  .hud-pill { padding: 4px 6px; white-space: nowrap; }
+  .combat-footbar { padding: 4px 8px; }
+  .combat-guide { display: none; }
+}
+@container arena (max-width: 660px) {
+  .combat-topbar {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 6px; padding: 4px 6px;
+  }
+  .hero-badge-btn { min-width: 0; }
+  .hp-bar-wrap { width: auto; flex: 1; }
+  .wave-center-hud {
+    grid-area: 2 / 1 / 3 / -1; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-around; gap: 0 6px;
+  }
+  .wave-center-hud .w-title { font-size: 12px; }
+  .combat-footbar, .combat-footbar .grp { gap: 4px; }
+  .combat-footbar .btn { padding: 4px 7px; white-space: nowrap; }
+}
+@container arena (max-width: 420px) {
+  .combat-footbar { padding-inline: 4px; }
+  .combat-footbar .btn { padding: 4px; }
+  .hud-pill { padding: 5px 3px; font-size: 11px; }
+  .hero-badge-btn { padding-inline: 4px; }
+  #c-hero-ico, #btn-combat-stats span { display: none; }
+  .hero-name-row { gap: 1px 3px; }
+  .hero-name-row .mini-chip { padding: 0 2px; }
+  .wave-center-hud { flex-direction: column; }
+  .boss-bar { width: 90%; top: 4px; padding: 3px 8px; pointer-events: none; }
+  .boss-bar-track { height: 7px; }
+}
+@container arena (max-width: 330px) {
+  #btn-combat-pause span, #c-wave-factor { display: none; }
+  .right-pills { gap: 2px; }
+  .combat-footbar .btn { padding-inline: 2px; }
+}
+
+/* 竖屏利用战场下方剩余空间，横屏保留独立可滚动侧栏。 */
+@media (orientation: portrait), (max-width: 540px) {
+  .combat-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) clamp(26%, 100% - 63vw - 148px, 50%);
+  }
+  .combat-side {
+    display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    align-items: start; box-shadow: inset 0 3px #f3cb83; padding: 10px 8px 8px;
+    --cell-size: 40px;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait), (max-width: 540px) {
+  .combat-side { display: block; padding: 0 6px 6px; }
+  .combat-tabs { display: flex; position: sticky; top: 0; z-index: 10; padding: 7px 0 4px; background: #192134; margin: 0; }
+  .combat-tabs .tab-btn { flex: 1; }
+  .combat-side[data-panel="pack"] .combat-skills,
+  .combat-side[data-panel="skills"] .combat-pack { display: none; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 541px) {
+  .combat-shell { --side-w: clamp(212px, 35vw, 314px); }
+  .combat-side { padding: 5px 5px 5px 12px; }
+  .combat-side .side-card { padding: 5px; }
+  .combat-side .side-card-head { font-size: 12px; margin-bottom: 4px; }
+}
+
+/* 工作台中等宽度时让背包独占一行，暂存与晶石并排。 */
+@container (max-width: 490px) {
+  .inventory-gear {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 5px;
+    align-items: start; padding: 5px; border: 1px solid #394666;
+    border-radius: 10px; background: #101726;
+  }
+  .pack-card, .pack-card .bp-with-gems { display: contents; }
+  .pack-controls, .pack-guide, .pack-card .grid-frame { grid-column: 1 / -1; margin: 0; justify-self: center; }
+  .pack-controls { width: 100%; }
+  .pack-controls .wide-copy, .stash-card .side-card-head > :last-child { display: none; }
+  .stash-card { grid-column: 1; grid-row: 4; padding: 0; border: none; }
+  .stash-card .side-card-head { margin: 0 0 4px; font-size: 11.5px; }
+  .gem-panel { grid-column: 2; grid-row: 4; gap: 4px; }
+  .gem-panel .gem-rail { flex-direction: row; gap: 3px; width: 100%; }
+  .gem-panel .gem-socket { min-width: 0; flex: 1; padding: 2px; }
+  #iw-gem-bonds-mini { text-align: center; max-width: none !important; }
+  .merchant-col .tab-bar { gap: 4px; }
+  .merchant-col .tab-btn { flex: 1 1 auto; padding: 4px; }
+  .merchant-col .wide-copy { display: none; }
+  .merchant-col .side-card { padding: 6px; }
+  #btn-iw-reroll { padding-inline: 5px; }
+  .draft-3-grid { grid-template-columns: 1fr; }
+}
+@container (max-width: 340px) {
+  .merchant-col .tab-bar { gap: 2px; }
+  .merchant-col .tab-btn, #btn-iw-reroll { padding-inline: 2px; font-size: 11.5px; }
+}
+
+/* 通用触屏与紧凑视口 */
+@media (any-pointer: coarse), (max-width: 720px) {
+  .btn, .tab-btn, .hero-badge-btn, .slot-row { min-height: 44px; min-width: 44px; }
+  .stat-kv label, label.meta-pill { display: inline-flex; align-items: center; min-height: 44px; }
+  input[type=checkbox] { width: 18px; height: 18px; margin: 0 5px 0 0; }
+  .node-refund { flex: none; padding: 4px; }
+  .btn:active { filter: brightness(1.18); }
+  .skill-choice-card:hover { transform: none; }
+}
+@media (any-pointer: coarse) {
+  @container arena (min-width: 375px) {
+    .combat-guide { display: block; }
+  }
+  /* 触屏用亮度提示传送门，按下和松手时保持命中区不动。 */
+  .portal-btn { animation: pulseExpand 1.2s infinite; }
+  .portal-btn:not(:disabled):active { transform: translateX(-50%); }
+  .touch-hint { display: inline; }
+  .node-refund.touch-hint { display: inline-flex; }
+  .mouse-hint, .grid-item:not(.locked-offer) .it-lock-btn { display: none; }
+  .grid-item.locked-offer .it-lock-btn { top: 0; right: 0; pointer-events: none; }
+  .item-grid { -webkit-touch-callout: none; }
+}
+@media (max-width: 1000px), (max-height: 590px) {
+  .scene-center { padding: 8px; }
+  .subpage-shell { max-height: 100%; }
+  .wide-copy { display: none; }
+  .subpage-head, .modal-head, .modal-foot { padding: 6px 10px; gap: 6px; }
+  .subpage-body, .modal-body { padding: 10px; }
+  .subpage-head h2 { font-size: 16px; }
+  .meta-pill { padding: 5px 8px; font-size: 12px; }
+  .prep-topbar, .prep-foot { padding: 5px 8px; gap: 5px; }
+  .prep-main { padding: 6px; gap: 6px; }
+  .iw-status, .iw-nav { gap: 4px; }
+  .iw-status .hud-pill { font-size: 11.5px; padding: 3px 5px; }
+  .iw-nav button, .tab-btn { padding: 5px 7px; }
+  .btn-lg { padding: 8px 14px; }
+  .modal-backdrop, .loot-overlay { padding: 8px; }
+  .modal-box, .modal-box.compact, .loot-card { max-width: 100%; max-height: 100%; }
+  .loot-card { padding: 10px; }
+  .loot-row { padding: 8px; }
+  .prep-grid { grid-template-columns: 1.22fr 1fr; gap: 10px; }
+  .hero-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .hero-card, .soul-box, .track-card { padding: 8px; }
+  .menu-shell { padding: 18px; }
+  .menu-meta-bar { gap: 6px; margin-bottom: 12px; }
+  .disk-grid { gap: 8px; }
+  .node-row { padding: 7px; gap: 6px; }
+  .node-row > div:first-child > div:first-child { flex-wrap: wrap; }
+}
+@media (max-width: 760px) {
+  .prep-grid, .disk-grid { grid-template-columns: 1fr; }
+  .menu-sub-nav { grid-template-columns: repeat(2, 1fr); }
+  .menu-sub-nav .btn { padding: 6px; }
+  .menu-shell { padding: 16px 12px; }
+  .menu-emblem { font-size: 36px; }
+  .game-logo { font-size: clamp(21px, 6.6vw, 30px); letter-spacing: 2px; }
+  .menu-sub { font-size: 12px; margin-bottom: 12px; }
+  .menu-meta-bar { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .menu-meta-bar .meta-pill { padding-inline: 4px; border-radius: 8px; }
+  .menu-primary-actions { margin-bottom: 12px; }
+  .menu-primary-actions .btn { padding-inline: 6px; }
+  .subpage-head h2 { font-size: 15px; }
+  .subpage-head > div { flex-wrap: wrap; }
+  #btn-prep-launch { width: 100%; }
+  #scene-codex .tab-bar { display: grid; grid-template-columns: repeat(5, 1fr); width: 100%; gap: 3px; }
+  #scene-codex .tab-btn { padding: 4px 2px; font-size: 12px; }
+  #scene-result .modal-foot > button { flex: 1 1 auto; padding: 6px; }
+  #iw-craft-hint { line-height: 1.35; max-height: 3.9em; overflow-y: auto; }
+  .iw-nav { flex: 1 1 auto; }
+  .iw-nav .btn { flex: 1 1 auto; padding: 4px; }
+}
+@media (max-width: 720px) and (orientation: portrait), (max-width: 540px) {
+  .prep-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) clamp(33%, 242px, 46%); }
+  .pack-guide, .crate-guide { display: none; }
+  .merchant-col .tab-bar { margin-bottom: 0; }
+  .merchant-col .grid-frame { --cell-size: 42px; }
+  .inventory-gear { row-gap: 2px; }
+  .stash-card .grid-frame { --cell-size: 38px; }
+  .prep-topbar { padding-block: 3px; gap: 3px; }
+  .iw-status { width: 100%; justify-content: space-between; }
+  .held-action-bar { gap: 5px; padding-inline: 6px; font-size: 12px; }
+  .held-action-bar button { padding-inline: 5px; }
+}
+@media (max-width: 720px) and (orientation: portrait), (max-width: 540px), (max-height: 540px) {
+  .prep-workbench[data-held] :is(.pack-controls, .iw-nav, .pack-guide, .merchant-col .side-card > :not(.recycle-zone)) { display: none; }
+  .prep-workbench[data-held] .iw-status { width: 100%; justify-content: space-around; }
+  .prep-workbench[data-held] .prep-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .prep-workbench:is([data-held="shop"], [data-held="loot"]) .merchant-col { display: none; }
+  .merchant-col .tab-bar { margin-bottom: 0; }
+  .recycle-zone.hot { margin: 0; }
+}
+/* 矮横屏持物时左右并列三种落点，避免必须拖着物品上下翻页。 */
+@media (orientation: landscape) and (min-width: 541px) and (max-height: 540px) {
+  .prep-workbench[data-held] .prep-topbar,
+  .prep-workbench[data-held] .inventory-col > .side-card { display: none; }
+  .prep-workbench[data-held] .merchant-col .side-card { padding: 0; border: none; }
+  .prep-workbench[data-held] .inventory-col { container-type: size; }
+  .prep-workbench[data-held] .inventory-gear {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 5px;
+    min-height: 100%; align-content: center; padding: 0; border: none;
+    --cell-size: clamp(28px, (100cqh - 18px) / 6, 44px);
+  }
+  .prep-workbench[data-held] :is(.pack-card, .bp-with-gems) { display: contents; }
+  .prep-workbench[data-held] .pack-card .grid-frame { grid-area: 1 / 1 / 3 / 2; place-self: center; }
+  .prep-workbench[data-held] .stash-card { grid-area: 1 / 2; padding: 0; border: 0; width: 100%; display: grid; justify-items: center; align-content: center; }
+  .prep-workbench[data-held] .gem-panel { grid-area: 2 / 2; }
+  .prep-workbench[data-held] .gem-rail { width: 100%; flex-direction: row; }
+  .prep-workbench[data-held] .gem-socket { flex: 1; padding: 2px; }
+  .prep-workbench[data-held] :is(.stash-card .side-card-head > :last-child, .gem-panel > :first-child, #iw-gem-bonds-mini) { display: none; }
+}
+@media (max-width: 540px) {
+  .scene-center:not(#scene-menu) { padding: 0; }
+  .subpage-shell { border: none; border-radius: 0; }
+  .subpage-head { padding: 5px 8px; }
+  .subpage-body { padding: 8px; }
+  .menu-shell { padding: 14px 10px; }
+  .menu-sub-nav { gap: 7px; margin-bottom: 12px; }
+  .menu-primary-actions .btn-lg { font-size: 14px; }
+  .menu-foot-note { font-size: 11px; }
+  .modal-foot > button { flex: 1 1 auto; padding: 6px; }
+  .modal-body, .loot-list, .subpage-body { overflow-wrap: anywhere; }
+  .book-row { padding: 7px; gap: 6px; }
+  .book-row button { padding-inline: 6px; }
+  .attr-row { padding: 6px; gap: 6px; }
+  .attr-row .attr-label { flex-wrap: wrap; gap: 2px 4px; }
+  .attr-row .attr-sub { white-space: normal; }
+  .meter-row { gap: 6px; }
+  .meter-row .m-name { min-width: 0; width: 33%; }
+  .meter-row .m-val { min-width: 0; }
+  .figures-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .draft-3-grid { grid-template-columns: 1fr; }
+  .loot-row > div:first-child { flex-wrap: wrap; gap: 6px; }
+  .loot-row > div:first-child > div { flex-wrap: wrap; }
+  #loot-title { font-size: 14px; }
+  #btn-loot-hide { flex: none; padding-inline: 5px; }
+}
+@media (max-width: 360px) {
+  .menu-meta-bar .meta-pill { font-size: 11px; }
+  .menu-sub-nav .btn { font-size: 12px; }
+  .soul-row { grid-template-columns: 1fr; }
+  .subpage-head .meta-pill { padding-inline: 5px; }
+  .hero-card { padding: 6px; }
+  .iw-status .hud-pill { padding-inline: 3px; }
+}
+@media (max-height: 500px) {
+  .scene-center { padding: 4px; }
+  .subpage-head, .modal-head, .modal-foot { padding-block: 4px; }
+  .prep-topbar, .prep-foot { padding: 3px 6px; }
+  .prep-main { padding-block: 4px; }
+  .prep-foot .btn-lg { font-size: 13px; padding: 5px 9px; }
+  .pack-guide, .crate-guide { display: none; }
+  .merchant-col .grid-frame { --cell-size: clamp(38px, 12vh, 48px); }
+  .menu-emblem { display: none; }
+  .menu-primary-actions { max-width: none; flex-flow: row wrap; }
+  .menu-primary-actions > button { flex: 1 1 155px; font-size: 13px; }
+  .menu-sub-nav { grid-template-columns: repeat(4, 1fr); }
+  .menu-shell { padding: 8px 12px; }
+  .game-logo { font-size: 22px; margin: 0; }
+  .modal-foot { max-height: 36dvh; overflow-y: auto; }
+}

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>代号：星界秘匣 · H5 完整规范 Demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== 1. 主菜单 ==================== -->
+    <section id="scene-menu" class="scene scene-center active">
+      <div class="menu-shell">
+        <div class="menu-emblem">✦</div>
+        <h1 class="game-logo">代号：星界秘匣</h1>
+        <p class="menu-sub">时间递增幸存者 × 《背包乱斗》星标拼装 × 独立同步充能循环队列 × 局外秘仪星盘</p>
+
+        <div id="menu-boot-notice" class="banner-warn" hidden></div>
+
+        <div class="menu-meta-bar" id="menu-meta-bar"></div>
+
+        <div class="menu-primary-actions">
+          <button id="btn-menu-continue" class="btn btn-gold btn-lg" disabled>▶ 继续游戏（第 1 关后自动保存）</button>
+          <button id="btn-menu-new" class="btn btn-purple btn-lg">✦ 新游戏 · 进入出战大厅</button>
+          <button id="btn-menu-sandbox" class="btn">⚡ 沙盒体验（第 5 关试玩 · 不结算星尘）</button>
+        </div>
+
+        <div class="menu-sub-nav">
+          <button id="btn-open-disk" class="btn">🌌 秘仪星盘</button>
+          <button id="btn-open-vault" class="btn">🏆 成就与秘藏馆</button>
+          <button id="btn-open-codex" class="btn">📖 图鉴与历史战报</button>
+          <button id="btn-open-settings" class="btn">⚙️ 设置与存档</button>
+        </div>
+
+        <div class="menu-foot-note">
+          严格对齐 04–18 策划规范：双魂印 · 57张星盾/灵契技能 · 4类无敌构装体 · 3槽宝石23羁绊 · 杀戮尖塔式战利品列表 · 土豆兄弟式按关单存档
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 秘仪星盘 (Doc 16 §3) ==================== -->
+    <section id="scene-disk" class="scene scene-center">
+      <div class="subpage-shell">
+        <div class="subpage-head">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button id="btn-disk-back" class="btn btn-sm">← 返回</button>
+            <h2>🌌 秘仪星盘<span class="wide-copy">（四象 20 节点）</span></h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span id="disk-dust-badge" class="meta-pill">✨ 秘仪星尘：0</span>
+            <label class="meta-pill" style="cursor:pointer;">
+              <input type="checkbox" id="chk-disk-whiteboard" /> <span class="wide-copy">本局停用星盘加成 · </span>纯白板挑战
+            </label>
+            <button id="btn-disk-reset" class="btn btn-sm btn-danger">↺ 免费洗点<span class="wide-copy"> (100%退尘)</span></button>
+          </div>
+        </div>
+        <div class="subpage-body">
+          <div id="disk-checkpoint-banner" class="banner-warn" hidden>
+            当前挂有未完残局：星盘修改仅对下一场新开对局生效，继续当前残局仍沿用该局开战时的星盘快照。
+          </div>
+          <div style="font-size:12px;color:var(--mute);margin-bottom:10px;">
+            点击节点升级，<span class="mouse-hint">右键</span><span class="touch-hint">点「退级」</span>可退一级并全额返还星尘。2 环需同轨 1 环达到 1 级，3 环、4 环分别需同轨累计 4 级、8 级。
+          </div>
+          <div id="disk-tracks" class="disk-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 成就与秘藏馆 (Doc 16 §5) ==================== -->
+    <section id="scene-vault" class="scene scene-center">
+      <div class="subpage-shell">
+        <div class="subpage-head">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button id="btn-vault-back" class="btn btn-sm">← 返回</button>
+            <h2>🏆 成就与星界秘藏馆</h2>
+          </div>
+          <div id="vault-currency-bar" style="display:flex;gap:8px;"></div>
+        </div>
+        <div class="subpage-body">
+          <div class="tab-bar">
+            <button class="tab-btn active" data-vault-tab="ach">🏅 里程碑成就</button>
+            <button class="tab-btn" data-vault-tab="cos">🎨 纯外观秘藏馆<span class="wide-copy">（零数值）</span></button>
+          </div>
+          <div id="vault-content"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 星界图鉴与历史战报 (Doc 16 §6 & 18) ==================== -->
+    <section id="scene-codex" class="scene scene-center">
+      <div class="subpage-shell">
+        <div class="subpage-head">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button id="btn-codex-back" class="btn btn-sm">← 返回</button>
+            <h2>📖 星界图鉴与历史战报</h2>
+          </div>
+          <div class="tab-bar" style="margin:0;">
+            <button class="tab-btn active" data-codex-tab="skills">流派秘典</button>
+            <button class="tab-btn" data-codex-tab="gems">晶石配方<span class="wide-copy">谱(23)</span></button>
+            <button class="tab-btn" data-codex-tab="items">百宝货箱</button>
+            <button class="tab-btn" data-codex-tab="affixes">异界词条</button>
+            <button class="tab-btn" data-codex-tab="history">历史战报<span class="wide-copy">(50)</span></button>
+          </div>
+        </div>
+        <div id="codex-content" class="subpage-body"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 出战准备大厅 (Doc 09 & 14 §2) ==================== -->
+    <section id="scene-prep" class="scene scene-center">
+      <div class="subpage-shell">
+        <div class="subpage-head">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button id="btn-prep-back" class="btn btn-sm">← 返回<span class="wide-copy">主菜单</span></button>
+            <h2>⚔️ 出战准备大厅<span class="wide-copy">（主代行者 + 0～2 双魂印）</span></h2>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="prep-dust-badge" class="meta-pill">✨ 星尘：0</span>
+            <label class="meta-pill" style="cursor:pointer;">
+              <input type="checkbox" id="chk-prep-whiteboard" /> 纯白板挑战
+            </label>
+          </div>
+        </div>
+        <div class="subpage-body">
+          <div id="prep-conflict-banner" class="banner-err" hidden></div>
+          <div class="prep-grid">
+            <div>
+              <div style="font-size:13px;color:var(--gold);margin-bottom:8px;">① 选择主代行者（决定初始背包形状与装备）</div>
+              <div id="prep-hero-list" class="hero-list"></div>
+
+              <div style="font-size:13px;color:var(--gold);margin-top:14px;margin-bottom:6px;">② 链接 0～2 个魂印（仅带入核心天赋，不带背包与额外卡组）</div>
+              <div id="prep-soul-row" class="soul-row"></div>
+
+              <div style="font-size:13px;color:var(--gold);margin-top:14px;margin-bottom:6px;">③ 模式与开局难度档位</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-sm" id="btn-mode-10">M2 10 关模式</button>
+                <button class="btn btn-sm" id="btn-mode-15">标准 15 关模式</button>
+                <div id="prep-diff-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              </div>
+              <div id="prep-diff-summary"></div>
+            </div>
+
+            <div class="preview-box" id="prep-preview-box"></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button id="btn-prep-launch" class="btn btn-gold btn-lg">⚔️ 确认出战 · 踏入第 1 关</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 战斗场景 (Doc 18 §2, 100%只读侧栏) ==================== -->
+    <section id="scene-combat" class="scene">
+      <div class="combat-shell">
+        <div class="arena-col">
+          <div class="combat-topbar">
+            <button id="btn-combat-hero" class="hero-badge-btn" title="点击暂停并查看完整 7 域角色属性">
+              <span id="c-hero-ico" style="font-size:22px;">✦</span>
+              <div class="hero-info">
+                <div class="hero-name-row">
+                  <strong id="c-hero-name">艾拉</strong>
+                  <span id="c-souls-badges"></span>
+                  <span id="c-revive-badge" class="mini-chip" style="color:#fde047;" hidden>🔥苏生×1</span>
+                </div>
+                <div class="hero-hp-row">
+                  <div class="hp-bar-wrap"><div id="c-hp-fill" class="hp-fill" style="width:100%;"></div></div>
+                  <span id="c-hp-text" style="font-size:11.5px;">105/105</span>
+                  <span id="c-shield-text" style="font-size:11.5px;color:#60a5fa;">🛡 +0</span>
+                </div>
+              </div>
+            </button>
+
+            <div class="wave-center-hud">
+              <div class="w-title"><span id="c-wave-title"></span><span id="c-wave-factor"></span></div>
+              <div class="w-sub" id="c-goal-sub">本关击杀 0 / 30（达标开启中央传送门）</div>
+            </div>
+
+            <div class="right-pills">
+              <div class="hud-pill" style="color:#fbbf24;">💰 <span id="c-gold">30</span></div>
+              <div class="hud-pill" style="color:#c084fc;" title="本波拾取的宝箱，进门后于战利品列表开启">📦 ×<span id="c-chests">0</span></div>
+              <div class="hud-pill" style="color:#34d399;">❖ <span id="c-summons">0</span></div>
+            </div>
+          </div>
+
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="arena-canvas" width="920" height="580"></canvas>
+            <div id="touch-stick" aria-hidden="true" hidden><i></i></div>
+
+            <div id="boss-bar" class="boss-bar" hidden>
+              <div style="display:flex;justify-content:space-between;font-size:12px;">
+                <strong id="boss-bar-name" style="color:#fda4af;">首领</strong>
+                <span id="boss-bar-hp">0 / 0</span>
+              </div>
+              <div class="boss-bar-track">
+                <div id="boss-bar-fill" class="boss-bar-fill" style="width:100%;"></div>
+                <div class="boss-tick" style="left:60%;" title="60% 解锁二阶段招式"></div>
+                <div class="boss-tick" style="left:30%;" title="30% 解锁三阶段招式"></div>
+              </div>
+            </div>
+
+            <button id="btn-portal-interact" class="btn btn-gold portal-btn" hidden>[F] 进入传送门</button>
+          </div>
+
+          <div class="combat-footbar">
+            <div class="grp">
+              <button id="btn-autopilot" class="btn btn-sm btn-active">🤖 自动走位: 开</button>
+              <button id="btn-speed" class="btn btn-sm">⏩ 1×</button>
+              <span class="combat-guide"><span class="mouse-hint">WASD / 方向键移动 · F 互动传送门</span><span class="touch-hint">拖动走位</span></span>
+            </div>
+            <div class="grp">
+              <button id="btn-combat-stats" class="btn btn-sm" aria-label="战斗统计">📊<span>战斗统计</span></button>
+              <button id="btn-combat-mute" class="btn btn-sm" aria-label="切换静音">🔊</button>
+              <button id="btn-combat-pause" class="btn btn-sm" aria-label="暂停">⏸<span>暂停</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 战斗右侧 100% 只读检视栏 -->
+        <aside class="combat-side" id="combat-side" data-panel="pack">
+          <div class="combat-tabs tab-bar" aria-label="战斗信息">
+            <button class="tab-btn active" data-panel="pack" aria-pressed="true">🎒 背包</button>
+            <button class="tab-btn" data-panel="skills" aria-pressed="false">⚡ 技能循环</button>
+          </div>
+          <div class="side-card combat-pack">
+            <div class="side-card-head">
+              <span>🎒 背包 · 只读</span>
+              <span id="c-expand-label" style="font-size:11px;color:#86efac;">可扩充 0 (0/10)</span>
+            </div>
+            <div class="bp-with-gems">
+              <div class="grid-frame">
+                <div id="c-bp-grid" class="item-grid"></div>
+              </div>
+              <div id="c-gem-rail" class="gem-rail"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--mute);">
+              <span id="c-stash-summary">暂存 0 件</span>
+              <button id="btn-c-inspect-gems" class="btn btn-sm" style="padding:2px 7px;font-size:11px;">晶石羁绊 ›</button>
+            </div>
+          </div>
+
+          <div class="side-card combat-skills">
+            <div class="side-card-head">
+              <span id="c-slots-head">⚡ 充能槽 常驻2 临时0</span>
+              <span id="c-school-bonds" style="display:flex;gap:4px;"></span>
+            </div>
+            <div id="c-slot-stack" class="slot-stack"></div>
+            <div style="margin-top:7px;font-size:11px;color:var(--mute);">等待队列（不可手动改序 · 队首优先补位）</div>
+            <div id="c-wait-queue" class="queue-strip"></div>
+            <div id="c-recharge-wrap" hidden>
+              <div style="margin-top:6px;font-size:11px;color:#67e8f9;">回队冷却区</div>
+              <div id="c-recharge-queue" class="queue-strip"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 7. 波间整备工作台 (Doc 18 §3) ==================== -->
+    <section id="scene-interwave" class="scene">
+      <div class="prep-workbench">
+        <div class="prep-topbar">
+          <div class="iw-status">
+            <strong id="iw-title" style="font-size:15px;color:var(--gold);">第 1 关已过 · 波间整备</strong>
+            <span id="iw-hp-pill" class="hud-pill" style="color:#fda4af;">♥ 105/105</span>
+            <span id="iw-shield-pill" class="hud-pill" style="color:#60a5fa;">🛡 下关起始 +0</span>
+            <span id="iw-gold-pill" class="hud-pill" style="color:#fbbf24;">💰 60</span>
+          </div>
+          <div class="iw-nav">
+            <button id="btn-iw-loot" class="btn btn-gold btn-sm">🎁 待领战利品 (0)</button>
+            <button id="btn-iw-codex" class="btn btn-sm">📖 <span class="wide-copy">配方/</span>图鉴</button>
+            <button id="btn-iw-stats" class="btn btn-sm">📊 <span class="wide-copy">属性/</span>统计</button>
+            <button id="btn-iw-menu" class="btn btn-sm">☰ 菜单</button>
+          </div>
+        </div>
+
+        <div class="prep-main">
+          <!-- 左栏：背包 + 三槽宝石 + 固定格暂存区 -->
+          <div class="prep-col inventory-col">
+            <div class="inventory-gear">
+              <div class="side-card pack-card">
+                <div class="side-card-head pack-controls">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span>🎒 背包<span class="wide-copy"> (8×6 上限)</span></span>
+                    <button id="btn-iw-expand" class="btn btn-sm btn-gold">＋ 扩充背包 (0)</button>
+                  </div>
+                  <div style="display:flex;gap:5px;">
+                    <button id="btn-iw-undo" class="btn btn-sm" aria-label="撤销摆放" title="撤销纯摆放 Ctrl+Z">↶</button>
+                    <button id="btn-iw-redo" class="btn btn-sm" aria-label="重做摆放" title="重做纯摆放 Ctrl+Y">↷</button>
+                  </div>
+                </div>
+                <div class="pack-guide">
+                  <span class="mouse-hint">左键拿起/落位/交换 · 持物按 <b>R/右键/滚轮</b> 旋转 · <b>Ctrl+左键</b> 快存暂存区 · <b>Alt+右键</b> 切换合成锁</span>
+                  <span class="touch-hint">点物品查看详情，拿起后点目标格放置或交换。宝石可放入宝石槽。</span>
+                </div>
+                <div class="bp-with-gems">
+                  <div class="grid-frame">
+                    <div id="iw-bp-grid" class="item-grid"></div>
+                  </div>
+                  <div class="gem-panel">
+                    <div style="font-size:11px;color:var(--gold);text-align:center;">侧面 3 槽宝石</div>
+                    <div id="iw-gem-rail" class="gem-rail"></div>
+                    <div id="iw-gem-bonds-mini" style="font-size:10.5px;color:#93c5fd;max-width:94px;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="side-card stash-card">
+                <div class="side-card-head">
+                  <span id="iw-stash-head">📦 固定格暂存区 (4×2)</span>
+                  <span style="font-size:11px;color:var(--mute);">遗物两区生效 · 装备未部署 · 删牌道具点击使用</span>
+                </div>
+                <div class="grid-frame">
+                  <div id="iw-stash-grid" class="item-grid"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="side-card">
+              <div class="side-card-head">
+                <span>⚡ 常驻充能槽与技能队列预览</span>
+                <span id="iw-school-bonds" style="display:flex;gap:4px;"></span>
+              </div>
+              <div id="iw-slot-preview" class="slot-stack"></div>
+              <div id="iw-queue-preview" class="queue-strip" style="margin-top:6px;"></div>
+            </div>
+          </div>
+
+          <!-- 右栏：商人货箱 / 五阶书架 / 星界秘境 / 回收 -->
+          <div class="prep-col merchant-col">
+            <div class="side-card">
+              <div class="tab-bar">
+                <button class="tab-btn active" data-iw-tab="crate">🏪 <span class="wide-copy">商人</span>货箱</button>
+                <button class="tab-btn" data-iw-tab="books">📚 <span class="wide-copy">五阶</span>书架</button>
+                <button class="tab-btn" data-iw-tab="event" id="tab-iw-event" hidden>秘境</button>
+                <button class="tab-btn" data-iw-tab="recycle">♻ 回收</button>
+                <button id="btn-iw-reroll" class="btn btn-sm btn-gold">刷新</button>
+              </div>
+
+              <!-- 商人货箱页 -->
+              <div id="iw-pane-crate">
+                <div class="crate-guide"><span class="mouse-hint">拿起后放入背包或暂存区购买 · 点锁扣保留原位</span><span class="touch-hint">点商品查看详情、购买或锁定</span> · 金格半价</div>
+                <div class="grid-frame">
+                  <div id="iw-shop-grid" class="item-grid"></div>
+                </div>
+              </div>
+
+              <div id="iw-recycle-zone" class="recycle-zone" hidden>
+                ♻️ 商人回收区：拿起自有物品后点击此处，按实付价 60% 折现回收
+              </div>
+
+              <!-- 五阶书架页 -->
+              <div id="iw-pane-books" hidden>
+                <div style="font-size:12px;color:var(--mute);margin-bottom:8px;">
+                  独立限购盲盒：按品阶直接抽 1 张技能入等待队尾。击杀技能书怪可追加上限！
+                </div>
+                <div id="iw-books-list"></div>
+              </div>
+
+              <!-- 星界秘境页 -->
+              <div id="iw-pane-event" hidden>
+                <div id="iw-event-body"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="held-action-bar" class="held-action-bar" hidden>
+          <span id="held-bar-name" style="color:var(--gold);align-self:center;"></span>
+          <button id="btn-held-rot" class="btn btn-sm btn-gold">↻ 旋转 90°<span class="mouse-hint">[R]</span></button>
+          <button id="btn-held-cancel" class="btn btn-sm">✕ 放回原位<span class="mouse-hint">[Esc]</span></button>
+        </div>
+        <div class="prep-foot">
+          <div id="iw-craft-hint" style="font-size:12px;color:#fde68a;">提示：星辉穿云弓 + 磨晶片共边可战后合成【裂光星弓】</div>
+          <button id="btn-iw-start" class="btn btn-gold btn-lg">▶ 开始第 2 关</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. 终局结算场景 (Doc 14 §7 & 16 §2) ==================== -->
+    <section id="scene-result" class="scene scene-center">
+      <div class="subpage-shell" style="max-width:780px;height:auto;max-height:90dvh;">
+        <div class="subpage-head">
+          <h2 id="res-title">✦ 星界试炼结算</h2>
+          <span id="res-seed" class="meta-pill">SEED</span>
+        </div>
+        <div id="res-body" class="subpage-body"></div>
+        <div class="modal-foot">
+          <button id="btn-res-retry" class="btn btn-gold">↻ 再来一局</button>
+          <button id="btn-res-prep" class="btn btn-purple">👤 调整出战</button>
+          <button id="btn-res-menu" class="btn">🏠 返回主菜单</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 杀戮尖塔式过关战利品浮层 (Doc 14 §4.2) ==================== -->
+    <div id="loot-overlay" class="loot-overlay" hidden>
+      <div class="loot-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 id="loot-title" style="margin:0;color:var(--gold);">🎁 过关战利品列表</h3>
+          <button id="btn-loot-hide" class="btn btn-sm">隐藏列表 · 整理背包<span class="mouse-hint">[Tab]</span></button>
+        </div>
+        <div style="font-size:12px;color:var(--mute);margin-top:4px;">
+          自由顺序领取，随时可隐藏去扩格、挪装备、卖旧货凑开箱金或换幸运装备！
+        </div>
+        <div id="loot-list" class="loot-list"></div>
+        <div id="loot-final-footer" style="display:flex;justify-content:flex-end;" hidden>
+          <button id="btn-loot-to-victory" class="btn btn-gold btn-lg">前进 → 通关胜利结算</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 通用模态弹窗 ==================== -->
+    <div id="modal-backdrop" class="modal-backdrop" hidden>
+      <div class="modal-box">
+        <div class="modal-head">
+          <strong id="modal-title" style="font-size:16px;color:var(--gold);">标题</strong>
+          <button id="btn-modal-close" class="btn btn-sm">✕ 关闭</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+        <div id="modal-foot" class="modal-foot"></div>
+      </div>
+    </div>
+
+    <!-- 跟随鼠标幽灵 + 全局 Tooltip + 非阻塞右上 Toast -->
+    <div id="cursor-ghost" class="cursor-ghost" hidden></div>
+    <div id="tooltip" class="tooltip" hidden></div>
+    <div id="toast-rack" class="toast-rack"></div>
+  </div>
+
+  <!-- 零构建标准脚本顺序加载（支持 file:// 直接双击打开与 HTTP 服务） -->
+  <script src="js/rng_save.js"></script>
+  <script src="js/data_core.js"></script>
+  <script src="js/data_skills.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/stats_grid.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

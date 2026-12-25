@@ -1996,7 +1996,7 @@ html, body {
 /* Toast Stack */
 .toast-layer {
   position: fixed;
-  top: 14px;
+  top: 58px;
   right: 14px;
   z-index: var(--z-toast);
   display: flex;

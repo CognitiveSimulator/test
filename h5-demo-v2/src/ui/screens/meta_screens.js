@@ -1,9 +1,9 @@
 /**
- * Meta Sub-Screens:
+ * Meta Sub-Screens (Aligned 100% to live game_controller.js & DATA_REGISTRY schemas):
  * 1. Astrolabe (4-quadrant interactive SVG geometric star-track, 20 nodes across 4 rings)
  * 2. Gallery (Achievements + Pure-Visual Cosmetics)
  * 3. Codex (5 Books + Recent 50-run History with filter & Copy Build Summary)
- * 4. Settings (Audio, Display, Keybind Remapper, Export/Import, Main-menu-only Career Reset)
+ * 4. Settings (Audio, Display, Gameplay defaults, Keybind Remapper, Export/Import, Main-menu-only Career Reset)
  */
 
 import { DEFAULT_KEYBINDINGS, GAME_SCREENS } from '../../core/contracts.js';
@@ -17,7 +17,7 @@ import {
   tierName,
   schoolName,
   lookupHeroDef,
-  maskedSynergyHint,
+  formatSynergyRequirements,
   confirmDialog,
   openModalDialog,
   buildRunReportElement,
@@ -31,8 +31,12 @@ const BRANCH_META = {
   E: { name: '行商', color: '#B45309', bg: '#FEF3C7', angleDeg: 45 },
 };
 
+function getNodeId(node) {
+  return node.nodeId || node.id;
+}
+
 function getBranchKey(node) {
-  const b = (node.branch || node.id?.[0] || 'S').toUpperCase();
+  const b = (node.branch || getNodeId(node)?.[0] || 'S').toUpperCase();
   if (b.startsWith('SURV') || b === 'S' || b === 'LIFE') return 'S';
   if (b.startsWith('COM') || b.startsWith('OFF') || b === 'C') return 'C';
   if (b.startsWith('ARC') || b.startsWith('CIR') || b === 'A') return 'A';
@@ -40,13 +44,13 @@ function getBranchKey(node) {
 }
 
 function getNodeLevel(meta, nodeId) {
-  return meta?.astrolabe?.levels?.[nodeId] ?? meta?.astrolabeLevels?.[nodeId] ?? 0;
+  return meta?.astrolabe?.activeLevels?.[nodeId] ?? 0;
 }
 
 function getBranchTotal(nodes, meta, bKey) {
   return nodes
     .filter((n) => getBranchKey(n) === bKey)
-    .reduce((sum, n) => sum + getNodeLevel(meta, n.id), 0);
+    .reduce((sum, n) => sum + getNodeLevel(meta, getNodeId(n)), 0);
 }
 
 function checkRingUnlocked(nodes, meta, node) {
@@ -55,7 +59,7 @@ function checkRingUnlocked(nodes, meta, node) {
   const bKey = getBranchKey(node);
   const bNodes = nodes.filter((n) => getBranchKey(n) === bKey);
   if (ring === 2) {
-    const r1 = bNodes.filter((n) => (n.ring || 1) === 1).some((n) => getNodeLevel(meta, n.id) >= 1);
+    const r1 = bNodes.filter((n) => (n.ring || 1) === 1).some((n) => getNodeLevel(meta, getNodeId(n)) >= 1);
     return { ok: r1, reason: r1 ? '' : '需同轨 1 环 ≥ 1 级' };
   }
   const total = getBranchTotal(nodes, meta, bKey);
@@ -69,7 +73,7 @@ function checkRingUnlocked(nodes, meta, node) {
 export function renderAstrolabeScreen(container, ctx) {
   const { controller, data, audio } = ctx;
   const nodes = data?.astrolabeNodes || [];
-  let selectedId = nodes[0]?.id || null;
+  let selectedId = nodes[0] ? getNodeId(nodes[0]) : null;
 
   const screen = el('div', { className: 'screen' });
   const body = el('div', { className: 'meta-body' });
@@ -77,8 +81,8 @@ export function renderAstrolabeScreen(container, ctx) {
   const renderContent = () => {
     const state = controller.getState();
     const meta = state.metaProfile || {};
-    const dust = meta.stardust ?? meta.dust ?? 0;
-    const cp = meta.activeCheckpointSummary || (state.run && !state.run.terminated && state.run.clearedWaves >= 1 ? state.run : null);
+    const dust = meta.currencies?.astralDust ?? 0;
+    const cp = state.hasActiveCheckpoint && state.activeCheckpoint ? state.activeCheckpoint : null;
 
     clear(screen);
     screen.appendChild(el('div', { className: 'topbar' }, [
@@ -95,7 +99,7 @@ export function renderAstrolabeScreen(container, ctx) {
         el('label', { className: 'riso-btn riso-btn-sm', style: { cursor: 'pointer' } }, [
           el('input', {
             type: 'checkbox',
-            checked: Boolean(meta.astrolabeDisabled),
+            checked: Boolean(meta.astrolabe?.disableInNextRun),
             onchange: () => {
               audio?.play('ui_click');
               controller.toggleAstrolabeDisabled();
@@ -126,41 +130,49 @@ export function renderAstrolabeScreen(container, ctx) {
     clear(body);
     if (cp) {
       body.appendChild(el('div', { className: 'notice-banner is-amber' }, [
-        el('span', { text: `当前修改仅对下一场新开对局生效，继续第 ${cp.clearedWaves || 1} 关存档仍沿用该局开战时的星盘快照。` }),
+        el('span', { text: `当前修改仅对下一场新开对局生效，继续第 ${cp.runHeader?.clearedWaves || 1} 关存档仍沿用该局开战时的星盘快照。` }),
       ]));
     }
+
+    const doDowngrade = async (node) => {
+      const nid = getNodeId(node);
+      const res = controller.downgradeAstrolabe(nid, false);
+      if (res?.reason === 'cascade_required' && res?.affectedNodeIds?.length) {
+        const affected = res.affectedNodeIds
+          .map((aid) => {
+            const ad = nodes.find((x) => getNodeId(x) === aid);
+            return `${aid} ${ad?.name || ''}`;
+          })
+          .join('、');
+        const ok = await confirmDialog({
+          title: '降级将触发高环退级',
+          message: `下调「${node.name}」会导致同轨高环节点不满足门槛。是否一并退级并 100% 全额退还 ${res.totalRefundDust ?? 0} 星尘？`,
+          detailHtml: `受影响节点：<b>${affected}</b>`,
+          confirmText: '一并退级并退尘',
+        });
+        if (ok) {
+          controller.downgradeAstrolabe(nid, true);
+          audio?.play('ui_click');
+          renderContent();
+        }
+      } else if (res?.ok === false) {
+        pushLocalToast(res.reasonText || res.reason || '无法退级', 'warn');
+      } else {
+        audio?.play('ui_click');
+        renderContent();
+      }
+    };
 
     const svgWrap = el('div', { className: 'paper-card astrolabe-canvas-card' });
     const svg = buildAstrolabeSvg(nodes, meta, selectedId, {
       onSelect: (id) => { selectedId = id; renderContent(); },
       onUpgrade: (id) => {
         const res = controller.upgradeAstrolabe(id);
-        if (res?.ok === false && res.reason) pushLocalToast(res.reason, 'warn');
+        if (res?.ok === false) pushLocalToast(res.reasonText || res.reason || '升级失败', 'warn');
         else audio?.play('gem_inlay');
         renderContent();
       },
-      onDowngrade: async (node) => {
-        const res = controller.downgradeAstrolabe(node.id, false);
-        if (res?.needsCascadeConfirm || res?.cascadeNodes?.length) {
-          const affected = (res.cascadeNodes || []).map((n) => `${n.id} ${n.name || ''}`).join('、');
-          const ok = await confirmDialog({
-            title: '降级将触发高环退级',
-            message: `下调「${node.name}」会导致同轨高环节点不满足门槛。是否一并退级并 100% 全额退还 ${res.refundDust ?? 0} 星尘？`,
-            detailHtml: `受影响节点：<b>${affected}</b>`,
-            confirmText: '一并退级并退尘',
-          });
-          if (ok) {
-            controller.downgradeAstrolabe(node.id, true);
-            audio?.play('ui_click');
-            renderContent();
-          }
-        } else if (res?.ok === false && res.reason) {
-          pushLocalToast(res.reason, 'warn');
-        } else {
-          audio?.play('ui_click');
-          renderContent();
-        }
-      },
+      onDowngrade: (node) => doDowngrade(node),
     });
     svgWrap.appendChild(svg);
 
@@ -176,22 +188,24 @@ export function renderAstrolabeScreen(container, ctx) {
     );
     side.appendChild(branchLegend);
 
-    const sel = nodes.find((n) => n.id === selectedId);
+    const sel = nodes.find((n) => getNodeId(n) === selectedId);
     if (sel) {
+      const nid = getNodeId(sel);
       const bKey = getBranchKey(sel);
       const bm = BRANCH_META[bKey];
-      const lv = getNodeLevel(meta, sel.id);
-      const maxLv = sel.maxLevel || sel.costs?.length || 1;
-      const nextCost = lv < maxLv ? (sel.costs?.[lv] ?? sel.cost ?? 0) : null;
+      const lv = getNodeLevel(meta, nid);
+      const costs = sel.costsPerLevel || sel.costs || [];
+      const maxLv = sel.maxLevel || costs.length || 1;
+      const nextCost = lv < maxLv ? (costs[lv] ?? 0) : null;
       const gate = checkRingUnlocked(nodes, meta, sel);
 
       side.appendChild(el('div', { className: 'paper-panel', style: { padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' } }, [
         el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }, [
-          el('span', { className: 'serif', style: { fontSize: '16px', fontWeight: '900' }, text: `${sel.id} · ${sel.name}` }),
+          el('span', { className: 'serif', style: { fontSize: '16px', fontWeight: '900' }, text: `${nid} · ${sel.name}` }),
           el('span', { className: 'riso-badge mono', style: { color: bm.color, borderColor: bm.color, background: bm.bg }, text: `${bm.name} ${sel.ring || 1}环` }),
         ]),
         el('div', { className: 'mono', style: { fontWeight: '800' }, text: `当前等级：${lv} / ${maxLv}` }),
-        el('div', { className: 'secondary', style: { fontSize: '12.5px', lineHeight: '1.5' }, text: sel.description || sel.effectDesc || '' }),
+        el('div', { className: 'secondary', style: { fontSize: '12.5px', lineHeight: '1.5' }, text: sel.description || '' }),
         !gate.ok
           ? el('div', { className: 'riso-badge riso-badge-danger', text: gate.reason })
           : null,
@@ -201,8 +215,8 @@ export function renderAstrolabeScreen(container, ctx) {
             disabled: !gate.ok || nextCost === null || dust < nextCost,
             text: nextCost === null ? '已满级' : `升级（${nextCost} 星尘）`,
             onclick: () => {
-              const res = controller.upgradeAstrolabe(sel.id);
-              if (res?.ok === false && res.reason) pushLocalToast(res.reason, 'warn');
+              const res = controller.upgradeAstrolabe(nid);
+              if (res?.ok === false) pushLocalToast(res.reasonText || res.reason || '升级失败', 'warn');
               else audio?.play('gem_inlay');
               renderContent();
             },
@@ -211,29 +225,10 @@ export function renderAstrolabeScreen(container, ctx) {
             className: 'riso-btn',
             disabled: lv <= 0,
             text: '退 1 级 (100% 退尘)',
-            onclick: async () => {
-              const res = controller.downgradeAstrolabe(sel.id, false);
-              if (res?.needsCascadeConfirm || res?.cascadeNodes?.length) {
-                const affected = (res.cascadeNodes || []).map((n) => `${n.id} ${n.name || ''}`).join('、');
-                const ok = await confirmDialog({
-                  title: '降级将触发高环退级',
-                  message: `下调「${sel.name}」会导致高环节点不满足门槛，是否一并退级并全额退还 ${res.refundDust ?? 0} 星尘？`,
-                  detailHtml: `受影响节点：<b>${affected}</b>`,
-                  confirmText: '一并退级并退尘',
-                });
-                if (ok) {
-                  controller.downgradeAstrolabe(sel.id, true);
-                  audio?.play('ui_click');
-                  renderContent();
-                }
-              } else {
-                audio?.play('ui_click');
-                renderContent();
-              }
-            },
+            onclick: () => doDowngrade(sel),
           }),
         ]),
-        el('div', { className: 'muted', style: { fontSize: '11px' }, text: '提示：左键节点直接升级，右键节点退 1 级。' }),
+        el('div', { className: 'muted', style: { fontSize: '11px' }, text: '提示：单击选中节点，再次左键直接升级，右键退 1 级。' }),
       ]));
     }
 
@@ -260,7 +255,6 @@ function buildAstrolabeSvg(nodes, meta, selectedId, handlers) {
   const cy = 300;
   const ringRadii = { 1: 92, 2: 152, 3: 212, 4: 266 };
 
-  // Concentric archival rings
   for (let r = 1; r <= 4; r++) {
     svg.appendChild(mk('circle', {
       cx, cy, r: ringRadii[r],
@@ -271,11 +265,9 @@ function buildAstrolabeSvg(nodes, meta, selectedId, handlers) {
     }));
   }
 
-  // Quadrant axis lines
   svg.appendChild(mk('line', { x1: cx, y1: 18, x2: cx, y2: 582, stroke: '#D8CBB0', 'stroke-width': 1.5 }));
   svg.appendChild(mk('line', { x1: 18, y1: cy, x2: 582, y2: cy, stroke: '#D8CBB0', 'stroke-width': 1.5 }));
 
-  // Compute node positions per branch & ring
   const grouped = {};
   for (const n of nodes) {
     const bKey = getBranchKey(n);
@@ -294,31 +286,29 @@ function buildAstrolabeSvg(nodes, meta, selectedId, handlers) {
     list.forEach((n, idx) => {
       const offset = list.length === 1 ? 0 : -spread / 2 + (spread / (list.length - 1)) * idx;
       const a = ((baseAngle + offset) * Math.PI) / 180;
-      coords[n.id] = { x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad };
+      coords[getNodeId(n)] = { x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad };
     });
   }
 
-  // Tracks from center through nodes
   for (const n of nodes) {
-    const p = coords[n.id];
+    const nid = getNodeId(n);
+    const p = coords[nid];
     const bKey = getBranchKey(n);
     const bm = BRANCH_META[bKey];
-    const ring = n.ring || 1;
-    const prevRing = ring - 1;
+    const prevRing = (n.ring || 1) - 1;
     let from = { x: cx, y: cy };
     if (prevRing >= 1) {
       const cand = nodes.find((x) => getBranchKey(x) === bKey && (x.ring || 1) === prevRing);
-      if (cand && coords[cand.id]) from = coords[cand.id];
+      if (cand && coords[getNodeId(cand)]) from = coords[getNodeId(cand)];
     }
     svg.appendChild(mk('line', {
       x1: from.x, y1: from.y, x2: p.x, y2: p.y,
-      stroke: getNodeLevel(meta, n.id) > 0 ? bm.color : '#C9BDA4',
-      'stroke-width': getNodeLevel(meta, n.id) > 0 ? 3 : 1.6,
+      stroke: getNodeLevel(meta, nid) > 0 ? bm.color : '#C9BDA4',
+      'stroke-width': getNodeLevel(meta, nid) > 0 ? 3 : 1.6,
       'stroke-opacity': 0.72,
     }));
   }
 
-  // Quadrant watermarks
   const labels = [
     { x: 118, y: 84, text: '命源 (S)', color: BRANCH_META.S.color },
     { x: 482, y: 84, text: '锋芒 (C)', color: BRANCH_META.C.color },
@@ -334,34 +324,33 @@ function buildAstrolabeSvg(nodes, meta, selectedId, handlers) {
     svg.appendChild(t);
   }
 
-  // Center Reliquary Hub
   svg.appendChild(mk('circle', { cx, cy, r: 30, fill: '#FAF6EE', stroke: '#1E242B', 'stroke-width': 3 }));
   svg.appendChild(mk('polygon', { points: `${cx},${cy - 18} ${cx + 18},${cy} ${cx},${cy + 18} ${cx - 18},${cy}`, fill: '#4338CA', stroke: '#1E242B', 'stroke-width': 2 }));
 
-  // Nodes
   for (const n of nodes) {
-    const p = coords[n.id];
+    const nid = getNodeId(n);
+    const p = coords[nid];
     const bKey = getBranchKey(n);
     const bm = BRANCH_META[bKey];
-    const lv = getNodeLevel(meta, n.id);
-    const maxLv = n.maxLevel || n.costs?.length || 1;
+    const lv = getNodeLevel(meta, nid);
+    const maxLv = n.maxLevel || (n.costsPerLevel || []).length || 1;
     const gate = checkRingUnlocked(nodes, meta, n);
 
     const g = mk('g', {
-      class: `astro-node ${n.id === selectedId ? 'is-selected' : ''} ${!gate.ok ? 'is-locked' : ''}`,
+      class: `astro-node ${nid === selectedId ? 'is-selected' : ''} ${!gate.ok ? 'is-locked' : ''}`,
     });
     g.appendChild(mk('circle', {
       cx: p.x, cy: p.y, r: 21,
       fill: lv > 0 ? bm.bg : '#FAF6EE',
       stroke: lv >= maxLv ? '#CA8A04' : (lv > 0 ? bm.color : '#1E242B'),
-      'stroke-width': n.id === selectedId ? 3.5 : 2.2,
+      'stroke-width': nid === selectedId ? 3.5 : 2.2,
       class: 'astro-node-ring',
     }));
     const idTxt = mk('text', {
       x: p.x, y: p.y - 2, 'text-anchor': 'middle',
       fill: '#1E242B', 'font-size': 10.5, 'font-weight': 900,
     });
-    idTxt.textContent = n.id;
+    idTxt.textContent = nid;
     const lvTxt = mk('text', {
       x: p.x, y: p.y + 11, 'text-anchor': 'middle',
       fill: bm.color, 'font-size': 9.5, 'font-weight': 800,
@@ -371,12 +360,12 @@ function buildAstrolabeSvg(nodes, meta, selectedId, handlers) {
     g.appendChild(lvTxt);
 
     g.addEventListener('click', () => {
-      if (selectedId === n.id) handlers.onUpgrade(n.id);
-      else handlers.onSelect(n.id);
+      if (selectedId === nid) handlers.onUpgrade(nid);
+      else handlers.onSelect(nid);
     });
     g.addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      handlers.onSelect(n.id);
+      handlers.onSelect(nid);
       handlers.onDowngrade(n);
     });
 
@@ -405,11 +394,11 @@ export function renderGalleryScreen(container, ctx) {
 
   const renderContent = () => {
     const meta = controller.getState().metaProfile || {};
-    const totalPts = meta.totalAchievementPts ?? meta.achievementPtsTotal ?? 0;
-    const spendPts = meta.spendableAchievementPts ?? meta.achievementPtsSpendable ?? 0;
-    const owned = new Set(meta.unlocks?.cosmetics || meta.ownedCosmetics || ['default']);
-    const equipped = meta.unlocks?.equippedCosmetics || meta.equippedCosmetics || {};
-    const doneAch = new Set(meta.achievements?.unlocked || meta.unlockedAchievements || []);
+    const totalPts = meta.currencies?.totalAchievementPts ?? 0;
+    const spendPts = meta.currencies?.spendableAchievementPts ?? 0;
+    const owned = new Set(meta.unlocks?.ownedCosmeticIds || ['default']);
+    const equipped = meta.unlocks?.equippedCosmetics || {};
+    const doneAch = new Set(Object.keys(meta.achievements || {}));
 
     clear(screen);
     screen.appendChild(el('div', { className: 'topbar' }, [
@@ -444,17 +433,18 @@ export function renderGalleryScreen(container, ctx) {
           continue;
         }
         scroll.appendChild(el('div', { className: 'gallery-grid' }, list.map((cos) => {
-          const isDefault = cos.id === 'default' || cos.cost === 0;
-          const isOwned = isDefault || owned.has(cos.id) || owned.has(cos.themeId);
+          const costPts = cos.costPts ?? cos.cost ?? 0;
+          const isOwned = Boolean(cos.unlockedByDefault) || costPts === 0 || owned.has(cos.id) || owned.has(cos.themeId);
           const isEquipped = (equipped[slot] || 'default') === (cos.themeId || cos.id);
-          const swatchColor = cos.previewColor || DESIGN_TOKENS.cosmeticThemes[slot]?.[cos.themeId || cos.id]?.primary || DESIGN_TOKENS.cosmeticThemes[slot]?.[cos.themeId || cos.id]?.boardBg || DESIGN_TOKENS.cosmeticThemes[slot]?.[cos.themeId || cos.id]?.ringA || '#EFE6D5';
+          const themeDef = DESIGN_TOKENS.cosmeticThemes[slot]?.[cos.themeId || cos.id];
+          const swatchColor = themeDef?.primary || themeDef?.boardBg || themeDef?.ringA || '#EFE6D5';
           return el('div', { className: 'paper-card cosmetic-card' }, [
             el('div', { className: 'cosmetic-swatch', style: { background: swatchColor, color: '#1E242B' } }, [
               el('span', { className: 'riso-badge', text: cos.name }),
             ]),
             el('div', { className: 'secondary', style: { fontSize: '12px' }, text: cos.description || '纯视觉外观配色' }),
             el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' } }, [
-              el('span', { className: 'mono muted', style: { fontSize: '11.5px' }, text: isOwned ? '已拥有' : `${cos.cost || 0} 印记` }),
+              el('span', { className: 'mono muted', style: { fontSize: '11.5px' }, text: isOwned ? '已拥有' : `${costPts} 印记` }),
               isOwned
                 ? el('button', {
                     className: `riso-btn riso-btn-sm ${isEquipped ? 'is-active' : 'riso-btn-primary'}`,
@@ -468,11 +458,11 @@ export function renderGalleryScreen(container, ctx) {
                   })
                 : el('button', {
                     className: 'riso-btn riso-btn-sm riso-btn-gold',
-                    disabled: spendPts < (cos.cost || 0),
-                    text: `兑换 (${cos.cost || 0})`,
+                    disabled: spendPts < costPts,
+                    text: `兑换 (${costPts})`,
                     onclick: () => {
                       const res = controller.redeemCosmetic(cos.id);
-                      if (res?.ok === false && res.reason) pushLocalToast(res.reason, 'warn');
+                      if (res?.ok === false) pushLocalToast(res.reasonText || res.reason || '兑换失败', 'warn');
                       else audio?.play('gem_inlay');
                       renderContent();
                     },
@@ -490,7 +480,8 @@ export function renderGalleryScreen(container, ctx) {
             el('b', { text: a.name }),
             el('span', { className: `riso-badge ${done ? 'riso-badge-ok' : 'riso-badge-muted'}`, text: done ? `已达成 +${a.points || 0}` : `${a.points || 0} 印记` }),
           ]),
-          el('div', { className: 'secondary', style: { fontSize: '12px' }, text: a.description || a.conditionText || '' }),
+          el('div', { className: 'secondary', style: { fontSize: '12px' }, text: a.description || '' }),
+          a.rewardDust ? el('div', { className: 'muted mono', style: { fontSize: '10.5px' }, text: `星尘奖励 +${a.rewardDust}` }) : null,
         ]);
       })));
     }
@@ -521,13 +512,13 @@ export function renderCodexScreen(container, ctx) {
   const renderContent = () => {
     const state = controller.getState();
     const meta = state.metaProfile || {};
-    const codex = meta.codex || {};
-    const unlockedHeroes = new Set(meta.unlocks?.heroes || ['hero_astra', 'hero_vick', 'hero_baal']);
-    const unlockedRelics = new Set(meta.unlocks?.relics || []);
-    const pickedItems = new Set(codex.pickedItems || codex.items || []);
-    const seenSyns = new Set(codex.gemSynergies || codex.activatedSynergies || []);
-    const skillCasts = codex.skillCastCounts || {};
-    const history = state.runHistory || [];
+    const codexSeen = meta.codexSeen || {};
+    const unlockedHeroes = new Set(meta.unlocks?.unlockedHeroIds || ['hero_astra', 'hero_vick', 'hero_baal']);
+    const unlockedRelics = new Set(meta.unlocks?.unlockedPoolItemIds || []);
+    const pickedItems = codexSeen.items || {};
+    const seenSyns = new Set(codexSeen.gemSynergiesActivated || []);
+    const skillSeen = codexSeen.skills || {};
+    const history = Array.isArray(state.runHistory?.entries) ? state.runHistory.entries : [];
 
     clear(screen);
     screen.appendChild(el('div', { className: 'topbar' }, [
@@ -558,7 +549,8 @@ export function renderCodexScreen(container, ctx) {
 
     if (book === 'heroes') {
       scroll.appendChild(el('div', { className: 'codex-grid' }, (data?.heroes || []).map((h) => {
-        const isUnlocked = h.starter || unlockedHeroes.has(h.id);
+        const isUnlocked = Boolean(h.isStarter || h.unlockedByDefault) || unlockedHeroes.has(h.id);
+        const condText = typeof h.unlockCondition === 'string' ? h.unlockCondition : (h.unlockCondition?.text || '');
         return el('div', { className: `paper-card-sm codex-card ${isUnlocked ? '' : 'is-locked'}` }, [
           el('div', { className: 'codex-card-head' }, [
             el('div', { className: 'codex-icon-box', html: safeIcon('hero', h.id, { size: 32 }) }),
@@ -567,9 +559,9 @@ export function renderCodexScreen(container, ctx) {
               el('span', { className: `riso-badge ${isUnlocked ? 'riso-badge-ok' : 'riso-badge-muted'}`, text: isUnlocked ? '已解锁' : '未解锁' }),
             ]),
           ]),
-          el('div', { className: 'secondary', style: { fontSize: '12px' }, text: h.talentDesc || h.description || '' }),
-          !isUnlocked && h.unlockCondition?.text
-            ? el('div', { className: 'muted', style: { fontSize: '11px' }, text: `解锁条件：${h.unlockCondition.text}` })
+          el('div', { className: 'secondary', style: { fontSize: '12px' }, text: h.talentSummary || h.description || '' }),
+          !isUnlocked && condText
+            ? el('div', { className: 'muted', style: { fontSize: '11px' }, text: `解锁条件：${condText}` })
             : null,
         ]);
       })));
@@ -592,8 +584,10 @@ export function renderCodexScreen(container, ctx) {
       const list = (data?.skills || []).filter((s) =>
         (skillSchoolFilter === 'all' || s.school === skillSchoolFilter) &&
         (skillTierFilter === 0 || s.tier === skillTierFilter));
-      scroll.appendChild(el('div', { className: 'codex-grid' }, list.map((sk) =>
-        el('div', { className: 'paper-card-sm codex-card' }, [
+      scroll.appendChild(el('div', { className: 'codex-grid' }, list.map((sk) => {
+        const castEntry = skillSeen[sk.id];
+        const castCount = typeof castEntry === 'number' ? castEntry : (castEntry?.castCount || castEntry?.count || 0);
+        return el('div', { className: 'paper-card-sm codex-card' }, [
           el('div', { className: 'codex-card-head' }, [
             el('div', { className: 'codex-icon-box', html: safeIcon('skill', sk.id, { size: 30, tier: sk.tier, school: sk.school }) }),
             el('div', {}, [
@@ -601,17 +595,18 @@ export function renderCodexScreen(container, ctx) {
               el('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } }, [
                 el('span', { className: `riso-badge tier-${sk.tier}`, text: tierName(sk.tier) }),
                 el('span', { className: 'riso-badge', text: schoolName(sk.school) }),
-                el('span', { className: 'muted mono', style: { fontSize: '10.5px' }, text: `点火 ${skillCasts[sk.id] || 0}` }),
+                el('span', { className: 'muted mono', style: { fontSize: '10.5px' }, text: `点火 ${castCount}` }),
               ]),
             ]),
           ]),
           el('div', { className: 'secondary', style: { fontSize: '11.5px' }, text: sk.description || '' }),
           el('div', { className: 'muted mono', style: { fontSize: '10.5px' }, text: `能耗 ${sk.energyCost || 0}${sk.kind === 'charge' ? ` · 回队 ${(sk.rechargeSeconds || 0).toFixed(1)}s` : ''}` }),
-        ]))));
+        ]);
+      })));
     } else if (book === 'items') {
       scroll.appendChild(el('div', { className: 'codex-grid' }, (data?.items || []).map((it) => {
-        const picked = pickedItems.has(it.id);
-        const lockedRelic = it.category === 'relic' && it.unlockRequired && !unlockedRelics.has(it.id);
+        const picked = Boolean(pickedItems[it.id]);
+        const lockedRelic = it.category === 'relic' && (it.unlockRequired || it.requiresMetaUnlock) && !unlockedRelics.has(it.id);
         const stateLabel = picked ? '已拾取点亮' : (lockedRelic ? '未解锁入池' : '已入池未拾取');
         const badgeCls = picked ? 'riso-badge-ok' : (lockedRelic ? 'riso-badge-muted' : 'riso-badge-gold');
         return el('div', { className: `paper-card-sm codex-card ${lockedRelic ? 'is-locked' : ''}` }, [
@@ -628,16 +623,13 @@ export function renderCodexScreen(container, ctx) {
     } else if (book === 'gems') {
       scroll.appendChild(el('div', { className: 'codex-grid' }, (data?.gemSynergies || []).map((syn) => {
         const revealed = seenSyns.has(syn.id);
-        const reqText = revealed
-          ? (syn.requirements || []).map((r) => `${DESIGN_TOKENS.gems[r.type]?.name || r.type} ≥ ${r.minLevel || r.level}`).join(' ＋ ')
-          : maskedSynergyHint(syn);
         return el('div', { className: `paper-card-sm codex-card ${revealed ? '' : 'is-locked'}` }, [
           el('div', { style: { display: 'flex', justifyContent: 'space-between', fontWeight: '800' } }, [
             el('span', { text: `${syn.id} · ${revealed ? syn.name : '???'}` }),
             el('span', { className: `riso-badge ${revealed ? 'riso-badge-ok' : 'riso-badge-muted'}`, text: revealed ? '明文已解锁' : '线索态' }),
           ]),
-          el('div', { className: 'mono muted', style: { fontSize: '11.5px' }, text: reqText }),
-          el('div', { className: 'secondary', style: { fontSize: '12px' }, text: revealed ? (syn.description || syn.effectDesc || '') : '单局内激活该宝石羁绊后永久点亮明文。' }),
+          el('div', { className: 'mono muted', style: { fontSize: '11.5px' }, text: formatSynergyRequirements(syn, revealed) }),
+          el('div', { className: 'secondary', style: { fontSize: '12px' }, text: revealed ? (syn.description || '') : '单局内激活该宝石羁绊后永久点亮明文。' }),
         ]);
       })));
     } else if (book === 'monsters') {
@@ -645,7 +637,7 @@ export function renderCodexScreen(container, ctx) {
       scroll.appendChild(el('div', { className: 'codex-grid' }, (data?.monsterTemplates || []).map((m) =>
         el('div', { className: 'paper-card-sm codex-card' }, [
           el('div', { style: { fontWeight: '800' }, text: m.name || m.id }),
-          el('div', { className: 'muted mono', style: { fontSize: '11px' }, text: `类型：${m.kind || m.type || 'normal'} · 生命基值 ${m.baseHp ?? '—'}` }),
+          el('div', { className: 'muted mono', style: { fontSize: '11px' }, text: `类型：${m.rank || m.combatType || 'normal'} · 生命基值 ${m.maxHp ?? '—'}` }),
           el('div', { className: 'secondary', style: { fontSize: '12px' }, text: m.description || '' }),
         ]))));
       scroll.appendChild(el('h3', { className: 'serif', style: { margin: '14px 0 8px' }, text: '词条手记（16 项）' }));
@@ -674,23 +666,23 @@ export function renderCodexScreen(container, ctx) {
       body.appendChild(filters);
 
       const list = history.filter((r) =>
-        (historyResultFilter === 'all' || r.result === historyResultFilter) &&
-        (historyHeroFilter === 'all' || r.heroId === historyHeroFilter));
+        (historyResultFilter === 'all' || r.outcome === historyResultFilter) &&
+        (historyHeroFilter === 'all' || r.primaryHeroId === historyHeroFilter));
 
       if (!list.length) {
         scroll.appendChild(el('div', { className: 'paper-panel muted', style: { padding: '20px', textAlign: 'center' }, text: '暂无符合条件的历史战报（最近 50 局）' }));
       } else {
         for (const r of list) {
-          const heroName = lookupHeroDef(data, r.heroId)?.name || r.heroId;
-          const isWin = r.result === 'victory';
+          const heroName = lookupHeroDef(data, r.primaryHeroId)?.name || r.primaryHeroId;
+          const isWin = r.outcome === 'victory';
           scroll.appendChild(el('div', { className: 'paper-card-sm history-row' }, [
-            el('span', { className: `riso-badge ${isWin ? 'riso-badge-ok' : 'riso-badge-danger'}`, text: isWin ? '胜利' : (r.result === 'abandoned' ? '放弃' : '战败') }),
+            el('span', { className: `riso-badge ${isWin ? 'riso-badge-ok' : 'riso-badge-danger'}`, text: isWin ? '胜利' : (r.outcome === 'abandoned' ? '放弃' : '战败') }),
             el('div', {}, [
               el('b', { text: `${heroName} · 难${r.difficultyId || 1}` }),
-              el('div', { className: 'muted mono', style: { fontSize: '11px' }, text: `过 ${r.clearedWaves || 0} 关 · ${formatClock(r.elapsedCombatSec)}` }),
+              el('div', { className: 'muted mono', style: { fontSize: '11px' }, text: `过 ${r.clearedWaves || 0} / ${r.finalWave || 10} 关 · ${formatClock(r.elapsedCombatSec)}` }),
             ]),
-            el('div', { className: 'mono', style: { fontSize: '11.5px' }, text: `种子 ${r.masterSeedText || r.seed || '未记录'}` }),
-            el('div', { className: 'mono text-dust', style: { fontWeight: '800' }, text: `+${r.dustBreakdown?.totalDust ?? r.dustEarned ?? 0} 星尘` }),
+            el('div', { className: 'mono', style: { fontSize: '11.5px' }, text: `种子 ${r.masterSeedText || '未记录'}` }),
+            el('div', { className: 'mono text-dust', style: { fontWeight: '800' }, text: `+${r.astralDustEarned ?? r.dustBreakdown?.finalDust ?? 0} 星尘` }),
             el('div', { style: { display: 'flex', gap: '6px' } }, [
               el('button', {
                 className: 'riso-btn riso-btn-sm',
@@ -726,14 +718,12 @@ export function renderCodexScreen(container, ctx) {
 }
 
 function copyBuildSummary(r, data) {
-  const hero = lookupHeroDef(data, r.heroId)?.name || r.heroId;
-  const links = (r.soulLinkIds || []).map((id) => lookupHeroDef(data, id)?.name || id).join(' / ') || '无';
-  const text = [
+  const text = r.shareSummaryText || [
     `【代号：星界秘匣 构筑摘要】`,
-    `结果：${r.result} | 模式：${r.modeId || 'm2_10'} | 难度：${r.difficultyId || 1} | 过关：${r.clearedWaves || 0}`,
-    `种子：${r.masterSeedText || r.seed || '未记录'} | 用时：${formatClock(r.elapsedCombatSec)}`,
-    `阵容：${hero}（魂印：${links}）`,
-    `击杀：${r.validKills || 0} | 星尘：+${r.dustBreakdown?.totalDust ?? r.dustEarned ?? 0}`,
+    `结果：${r.outcome} | 模式：${r.modeId || 'm2_10'} | 难度：${r.difficultyId || 1} | 过关：${r.clearedWaves || 0}`,
+    `种子：${r.masterSeedText || '未记录'} | 用时：${formatClock(r.elapsedCombatSec)}`,
+    `阵容：${lookupHeroDef(data, r.primaryHeroId)?.name || r.primaryHeroId}`,
+    `星尘：+${r.astralDustEarned ?? r.dustBreakdown?.finalDust ?? 0}`,
   ].join('\n');
   navigator.clipboard?.writeText(text).then(
     () => pushLocalToast('已复制构筑摘要到剪贴板', 'ok'),
@@ -798,7 +788,11 @@ export function renderSettingsScreen(container, ctx, opts = {}) {
   };
 
   const renderContent = () => {
-    const s = controller.getState().settings || {};
+    const st = controller.getState();
+    const s = st.settings || {};
+    const aCfg = s.audio || {};
+    const dCfg = s.display || {};
+    const gCfg = s.gameplay || {};
     const binds = { ...DEFAULT_KEYBINDINGS, ...(s.keybindings || {}) };
 
     clear(screen);
@@ -826,16 +820,16 @@ export function renderSettingsScreen(container, ctx, opts = {}) {
     // Audio Card
     grid.appendChild(el('div', { className: 'paper-card settings-card' }, [
       el('h3', { text: '音频设置' }),
-      sliderRow('主音量', s.masterVolume ?? 0.8, (v) => { controller.updateSettings({ masterVolume: v }); audio?.setVolumes({ master: v }); }),
-      sliderRow('战斗音效', s.sfxVolume ?? 0.8, (v) => { controller.updateSettings({ sfxVolume: v }); audio?.setVolumes({ sfx: v }); }),
-      sliderRow('界面音效', s.uiVolume ?? 0.7, (v) => { controller.updateSettings({ uiVolume: v }); audio?.setVolumes({ ui: v }); }),
+      sliderRow('主音量', aCfg.masterVolume ?? 0.8, (v) => { controller.updateSettings({ audio: { masterVolume: v } }); audio?.setVolumes({ master: v }); }),
+      sliderRow('战斗音效', aCfg.sfxVolume ?? 0.85, (v) => { controller.updateSettings({ audio: { sfxVolume: v } }); audio?.setVolumes({ sfx: v }); }),
+      sliderRow('界面音效', aCfg.uiVolume ?? 0.75, (v) => { controller.updateSettings({ audio: { uiVolume: v } }); audio?.setVolumes({ ui: v }); }),
       el('div', { className: 'setting-row' }, [
         el('span', { text: '全局静音' }),
         el('input', {
           type: 'checkbox',
-          checked: Boolean(s.muted),
+          checked: Boolean(aCfg.muted),
           onchange: (e) => {
-            controller.updateSettings({ muted: e.target.checked });
+            controller.updateSettings({ audio: { muted: e.target.checked } });
             audio?.setMuted(e.target.checked);
           },
         }),
@@ -849,37 +843,37 @@ export function renderSettingsScreen(container, ctx, opts = {}) {
         el('span', { text: '伤害跳字密度' }),
         el('select', {
           className: 'riso-btn riso-btn-sm',
-          onchange: (e) => controller.updateSettings({ damageTextDensity: e.target.value }),
+          onchange: (e) => controller.updateSettings({ display: { damageTextDensity: e.target.value } }),
         }, [
           ['full', '完整'],
           ['compact', '精简合批'],
           ['crit_boss', '仅暴击与首领'],
-        ].map(([v, lb]) => el('option', { value: v, text: lb, selected: (s.damageTextDensity || 'compact') === v }))),
+        ].map(([v, lb]) => el('option', { value: v, text: lb, selected: (dCfg.damageTextDensity || 'compact') === v }))),
       ]),
       el('div', { className: 'setting-row' }, [
         el('span', { text: '屏幕震动' }),
         el('input', {
           type: 'checkbox',
-          checked: s.screenShake !== false,
-          onchange: (e) => controller.updateSettings({ screenShake: e.target.checked }),
+          checked: dCfg.screenShake !== false,
+          onchange: (e) => controller.updateSettings({ display: { screenShake: e.target.checked } }),
         }),
       ]),
       el('div', { className: 'setting-row' }, [
         el('span', { text: '新局默认倍速' }),
         el('select', {
           className: 'riso-btn riso-btn-sm',
-          onchange: (e) => controller.updateSettings({ defaultSpeed: Number(e.target.value) }),
+          onchange: (e) => controller.updateSettings({ gameplay: { defaultSpeed: Number(e.target.value) } }),
         }, [
-          el('option', { value: '1', text: '1×', selected: (s.defaultSpeed || 1) === 1 }),
-          el('option', { value: '1.5', text: '1.5×', selected: s.defaultSpeed === 1.5 }),
+          el('option', { value: '1', text: '1×', selected: (gCfg.defaultSpeed || 1) === 1 }),
+          el('option', { value: '1.5', text: '1.5×', selected: gCfg.defaultSpeed === 1.5 }),
         ]),
       ]),
       el('div', { className: 'setting-row' }, [
         el('span', { text: '新局默认开启自动走位' }),
         el('input', {
           type: 'checkbox',
-          checked: s.defaultAutoMove !== false,
-          onchange: (e) => controller.updateSettings({ defaultAutoMove: e.target.checked }),
+          checked: gCfg.defaultAutoMove !== false,
+          onchange: (e) => controller.updateSettings({ gameplay: { defaultAutoMove: e.target.checked } }),
         }),
       ]),
     ]));
@@ -924,7 +918,7 @@ export function renderSettingsScreen(container, ctx, opts = {}) {
         });
         if (ok) {
           const res = await controller.importSaveJson(text);
-          if (res?.ok === false) pushLocalToast(res.error || '导入校验失败', 'error');
+          if (res?.ok === false) pushLocalToast(res.reasonText || res.error || '导入校验失败', 'error');
           else pushLocalToast('存档导入成功', 'ok');
           renderContent();
         }
@@ -956,7 +950,7 @@ export function renderSettingsScreen(container, ctx, opts = {}) {
         el('span', { text: '调试：全解锁预览开关' }),
         el('input', {
           type: 'checkbox',
-          checked: Boolean(s.debugUnlockAll),
+          checked: Boolean(st.debugUnlockAll),
           onchange: (e) => {
             controller.setDebugUnlockAll(e.target.checked);
             pushLocalToast(e.target.checked ? '已开启调试全解锁（本局不结算局外收益）' : '已关闭调试全解锁', 'warn');

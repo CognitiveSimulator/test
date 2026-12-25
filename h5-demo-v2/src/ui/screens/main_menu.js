@@ -1,7 +1,6 @@
 /**
  * Main Menu — Sunlit Risograph Poster Title Screen
- * Supports active checkpoint continuation, sub-screen navigation,
- * and Doc 18 §6.2 startup migration/downgrade/corruption/missing-content alerts.
+ * Aligned to exact game_controller.js getState() & save.js startupAlerts schemas.
  */
 
 import { GAME_CONFIG, GAME_SCREENS } from '../../core/contracts.js';
@@ -17,54 +16,46 @@ export function renderMainMenu(container, ctx) {
   const { controller, data, audio } = ctx;
   const state = controller.getState();
   const meta = state.metaProfile || {};
-  const run = state.run;
-  const hasCheckpoint = Boolean(
-    run &&
-    !run.terminated &&
-    !run.abandoned &&
-    (run.clearedWaves || 0) >= 1 &&
-    run.checkpoint !== null
-  ) || Boolean(state.hasSavedRun || meta.activeCheckpointSummary);
+  const currencies = meta.currencies || {};
+  const career = meta.careerStats || {};
+  const hasCheckpoint = Boolean(state.hasActiveCheckpoint && state.activeCheckpoint);
+  const cp = hasCheckpoint ? state.activeCheckpoint : null;
 
-  const cpSummary = meta.activeCheckpointSummary || (hasCheckpoint && run ? {
-    clearedWaves: run.clearedWaves || 0,
-    heroId: run.heroId,
-    difficultyId: run.difficultyId || run.difficulty || 1,
-    modeId: run.modeId || 'm2_10',
-  } : null);
-
-  const cpHeroName = cpSummary ? (lookupHeroDef(data, cpSummary.heroId)?.name || cpSummary.heroId || '代行者') : '';
+  const cpCleared = cp?.runHeader?.clearedWaves ?? 0;
+  const cpHeroId = cp?.lineup?.primaryHeroId || null;
+  const cpDiff = cp?.runHeader?.difficultyId ?? 1;
+  const cpHeroName = cpHeroId ? (lookupHeroDef(data, cpHeroId)?.name || cpHeroId) : '';
 
   const continueBtn = el('button', {
-    className: `riso-btn riso-btn-lg ${cpSummary ? 'riso-btn-primary' : ''}`,
-    disabled: !cpSummary,
+    className: `riso-btn riso-btn-lg ${cp ? 'riso-btn-primary' : ''}`,
+    disabled: !cp,
     onclick: () => {
       audio?.play('ui_click');
       const res = controller.continueSavedRun();
-      if (res && res.missingMod) {
+      if (res && (res.missingMod || res.reason === 'missing_mod_packs')) {
         showMissingModModal(res, ctx);
-      } else if (res && res.error) {
-        pushLocalToast(res.error, 'error');
+      } else if (res && res.ok === false) {
+        pushLocalToast(res.reasonText || res.error || res.reason || '无法继续存档', 'error');
       }
     },
   }, [
-    cpSummary
-      ? `继续游戏 · 第 ${cpSummary.clearedWaves} 关已过`
+    cp
+      ? `继续游戏 · 第 ${cpCleared} 关已过`
       : '继续游戏（暂无可续存档）',
   ]);
 
   const newGameBtn = el('button', {
-    className: `riso-btn riso-btn-lg ${cpSummary ? '' : 'riso-btn-primary'}`,
+    className: `riso-btn riso-btn-lg ${cp ? '' : 'riso-btn-primary'}`,
     onclick: () => {
       audio?.play('ui_click');
       controller.goToScreen(GAME_SCREENS.LOBBY);
     },
   }, ['新游戏 · 出战大厅']);
 
-  const dust = meta.stardust ?? meta.dust ?? 0;
-  const totalPts = meta.totalAchievementPts ?? meta.achievementPtsTotal ?? 0;
-  const spendPts = meta.spendableAchievementPts ?? meta.achievementPtsSpendable ?? 0;
-  const maxDiff = meta.highestDifficultyCleared ?? 0;
+  const dust = currencies.astralDust ?? 0;
+  const totalPts = currencies.totalAchievementPts ?? 0;
+  const spendPts = currencies.spendableAchievementPts ?? 0;
+  const maxDiff = career.highestDifficultyCleared ?? 0;
 
   const posterSvg = `
     <svg class="menu-emblem-svg" viewBox="0 0 240 240" aria-hidden="true">
@@ -73,10 +64,8 @@ export function renderMainMenu(container, ctx) {
           <line x1="0" y1="0" x2="0" y2="8" stroke="#E63946" stroke-width="1.6" stroke-opacity="0.35"/>
         </pattern>
       </defs>
-      <!-- Risograph Offset Shadows -->
       <circle cx="126" cy="126" r="90" fill="rgba(29,78,216,0.14)"/>
       <rect x="66" y="66" width="120" height="120" rx="14" transform="rotate(14 126 126)" fill="rgba(230,57,70,0.12)"/>
-      <!-- Main Geometric Archival Compass -->
       <circle cx="120" cy="120" r="88" fill="#FAF6EE" stroke="#1E242B" stroke-width="3"/>
       <circle cx="120" cy="120" r="76" fill="none" stroke="#1E242B" stroke-width="1.5" stroke-dasharray="5 5"/>
       <polygon points="120,24 148,92 216,120 148,148 120,216 92,148 24,120 92,92" fill="#FEF3C7" stroke="#1E242B" stroke-width="2.5"/>
@@ -84,7 +73,6 @@ export function renderMainMenu(container, ctx) {
       <circle cx="120" cy="120" r="34" fill="#1D4ED8" stroke="#1E242B" stroke-width="3"/>
       <polygon points="120,94 142,120 120,146 98,120" fill="#FAF6EE" stroke="#1E242B" stroke-width="2"/>
       <circle cx="120" cy="120" r="7" fill="#E63946"/>
-      <!-- Corner Register Ticks -->
       <line x1="120" y1="8" x2="120" y2="28" stroke="#1E242B" stroke-width="2"/>
       <line x1="120" y1="212" x2="120" y2="232" stroke="#1E242B" stroke-width="2"/>
       <line x1="8" y1="120" x2="28" y2="120" stroke="#1E242B" stroke-width="2"/>
@@ -117,8 +105,8 @@ export function renderMainMenu(container, ctx) {
         continueBtn,
         el('div', {
           className: 'menu-continue-hint',
-          text: cpSummary
-            ? `直达第 ${cpSummary.clearedWaves} 关整备起点（${cpHeroName} / 难度 ${cpSummary.difficultyId}）`
+          text: cp
+            ? `直达第 ${cpCleared} 关整备起点（${cpHeroName} / 难度 ${cpDiff}）`
             : '通过第 1 关后自动保存可续局',
         }),
         newGameBtn,
@@ -142,7 +130,7 @@ export function renderMainMenu(container, ctx) {
           }, [el('span', { html: safeIcon('ui', 'lock', { size: 16 }) }), '设置']),
         ]),
 
-        meta.astrolabeDisabled
+        meta.astrolabe?.disableInNextRun
           ? el('div', { className: 'notice-banner is-amber', style: { marginTop: '6px' } }, [
               el('span', { text: '已开启「纯白板挑战」（新局停用星盘加成）' }),
             ])
@@ -158,13 +146,11 @@ export function renderMainMenu(container, ctx) {
 
   container.appendChild(screen);
 
-  // Focus primary action per Doc 18 §1.1
   setTimeout(() => {
-    if (cpSummary) continueBtn.focus();
+    if (cp) continueBtn.focus();
     else newGameBtn.focus();
   }, 20);
 
-  // Display any pending startup alerts (Doc 18 §6.2)
   const alerts = state.startupAlerts || [];
   if (alerts.length > 0) {
     showNextStartupAlert(alerts[0], ctx);
@@ -174,11 +160,23 @@ export function renderMainMenu(container, ctx) {
 function showNextStartupAlert(alert, ctx) {
   const { controller } = ctx;
   const type = alert.type || alert.kind || 'info';
-  let title = alert.title || '存档提示';
+  const titleMap = {
+    downgrade_guard: '检测到更高版本存档（已保护）',
+    astrolabe_reconciled: '秘仪星盘已随版本调谐（100% 退尘）',
+    backup_rollback: '已从健康备份无感恢复存档',
+    meta_tier4_rebuilt: '局外主档已从历史战报重建预览',
+    pending_receipt_recovered: '已补发上次未完成的结算奖励',
+    epoch_force_settled: '跨纪元残局已温和结算入账',
+    missing_mod_packs: '检测到缺失玩法 Mod 包',
+    missing_primary_hero_settled: '残局主战角色缺失，已自动结算',
+    run_corrupt_isolated: '单局残局异常，已隔离保护',
+    semantic_sanitized: '存档已自动完成局部清洗',
+  };
+  const title = alert.title || titleMap[type] || '存档提示';
   const buttons = [];
+  let modalHandle = null;
 
-  if (type === 'version_downgrade' || type === 'downgrade') {
-    title = '检测到更高版本存档（已保护）';
+  if (type === 'downgrade_guard' || type === 'version_downgrade') {
     buttons.push(el('button', {
       className: 'riso-btn',
       text: '导出当前存档备份',
@@ -187,23 +185,17 @@ function showNextStartupAlert(alert, ctx) {
         if (json) downloadText(json, 'backup.astral.json');
       },
     }));
-  } else if (type === 'astrolabe_refund' || type === 'migration_refund') {
-    title = '秘仪星盘已随版本调谐（100% 退尘）';
+  } else if (type === 'astrolabe_reconciled' || type === 'astrolabe_refund') {
     buttons.push(el('button', {
-      className: 'riso-btn riso-btn-primary',
+      className: 'riso-btn riso-btn-accent',
       text: '前往秘仪星盘',
       onclick: () => {
         controller.dismissStartupAlert?.(alert.id);
-        closeAndGo();
+        modalHandle?.close();
+        controller.goToScreen(GAME_SCREENS.ASTROLABE);
       },
     }));
   }
-
-  let modalHandle = null;
-  const closeAndGo = () => {
-    modalHandle?.close();
-    controller.goToScreen(GAME_SCREENS.ASTROLABE);
-  };
 
   buttons.push(el('button', {
     className: 'riso-btn riso-btn-primary',
@@ -217,7 +209,7 @@ function showNextStartupAlert(alert, ctx) {
   modalHandle = openModalDialog({
     title,
     body: [
-      el('p', { style: { margin: 0, lineHeight: '1.6' }, text: alert.message || '检测到存档状态变化，已执行安全处理。' }),
+      el('p', { style: { margin: 0, lineHeight: '1.6' }, text: alert.message || alert.reasonText || '检测到存档状态变化，已执行安全处理。' }),
       alert.detail ? el('div', { className: 'paper-panel mono', style: { padding: '8px 10px', fontSize: '12px' }, text: alert.detail }) : null,
     ],
     footer: buttons,
@@ -227,7 +219,7 @@ function showNextStartupAlert(alert, ctx) {
 
 function showMissingModModal(res, ctx) {
   const { controller } = ctx;
-  const missingNames = (res.missingMods || res.missingIds || []).join('、') || '未知内容包';
+  const missingNames = (res.missingMods || res.missingModIds || res.missingIds || []).join('、') || '未知内容包';
   let handle = null;
   handle = openModalDialog({
     title: '缺少玩法 Mod 包（非破坏拦截）',

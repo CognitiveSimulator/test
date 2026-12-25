@@ -68,7 +68,7 @@ const ctx = {
 };
 
 function applyCosmeticBodyClasses(metaProfile) {
-  const eq = metaProfile?.unlocks?.equippedCosmetics || metaProfile?.equippedCosmetics || {};
+  const eq = metaProfile?.unlocks?.equippedCosmetics || {};
   const gridTheme = eq.gridTheme || 'default';
   const slotFrame = eq.slotFrame || 'default';
   document.body.className = `riso-body theme-grid-${gridTheme} theme-slot-${slotFrame}`;
@@ -183,7 +183,6 @@ function startCombatLoop() {
     if (st.screen !== GAME_SCREENS.COMBAT) return;
 
     const combat = st.combat || {};
-    const speed = combat.speed || 1;
 
     if (!combat.paused) {
       const binds = { ...DEFAULT_KEYBINDINGS, ...(st.settings?.keybindings || {}) };
@@ -198,23 +197,20 @@ function startCombatLoop() {
       const len = Math.hypot(mx, my);
       if (len > 1) { mx /= len; my /= len; }
 
-      accumDt += rawDt * speed;
+      // Engine's stepCombatFrame already scales dt by combat.speed — do NOT multiply by speed here!
+      accumDt += rawDt;
       const fixed = GAME_CONFIG.FIXED_DT;
       while (accumDt >= fixed) {
         const interact = pendingInteractPress;
         pendingInteractPress = false;
         controller.stepFrame(fixed, { moveX: mx, moveY: my, interactPressed: interact });
         accumDt -= fixed;
-        // Stop stepping immediately if screen transitioned!
         if (controller.getState().screen !== GAME_SCREENS.COMBAT) break;
       }
 
       // Play emitted audio events
-      const sndEvents = controller.getState().combat?.soundEvents;
-      if (Array.isArray(sndEvents) && sndEvents.length) {
-        for (const ev of sndEvents) audio.play(ev.name || ev.type || ev, ev.payload || ev);
-        sndEvents.length = 0;
-      }
+      const sndEvents = controller.consumeSoundEvents?.() || [];
+      for (const ev of sndEvents) audio.play(ev.name || ev.type || ev, ev.payload || ev);
     } else {
       pendingInteractPress = false;
     }
@@ -245,7 +241,6 @@ function onGlobalKeyDown(e) {
     return;
   }
 
-  // Track held keys for combat movement
   heldKeys.add(e.code);
 
   if (e.code === 'Escape') {
@@ -283,7 +278,6 @@ function onGlobalKeyDown(e) {
       if (st.combat?.paused) controller.togglePause(false);
       else combatView?.openPauseMenu();
     } else if (e.code === binds.interactPortal && !e.repeat) {
-      // Fresh press only! Holding F outside portal never triggers on entry.
       if (!st.combat?.paused && !hasOpenModal()) {
         pendingInteractPress = true;
       }
@@ -332,12 +326,13 @@ async function boot() {
   }
 
   const initState = controller.getState();
+  const aCfg = initState.settings?.audio || {};
   audio.setVolumes?.({
-    master: initState.settings?.masterVolume ?? 0.8,
-    sfx: initState.settings?.sfxVolume ?? 0.8,
-    ui: initState.settings?.uiVolume ?? 0.7,
+    master: aCfg.masterVolume ?? 0.8,
+    sfx: aCfg.sfxVolume ?? 0.85,
+    ui: aCfg.uiVolume ?? 0.75,
   });
-  audio.setMuted?.(Boolean(initState.settings?.muted));
+  audio.setMuted?.(Boolean(aCfg.muted));
 
   renderToastLayer(initState.toastQueue || [], (id) => controller.dismissToast?.(id));
   mountScreen(initState.screen || GAME_SCREENS.MAIN_MENU);

@@ -2,6 +2,7 @@
  * Shared UI DOM helpers, Tooltip manager, Toast stack, Modal host,
  * Risograph SVG icon wrapper, formatters, and shared overlays
  * (Stats Modal, Battle Stats Modal, Read-Only Codex Overlay, Run Report Card).
+ * Strictly aligned to frozen contracts & live engine getState() / DATA_REGISTRY schemas.
  */
 
 import {
@@ -40,7 +41,11 @@ export function el(tag, attrs = {}, children = []) {
           if (dv !== undefined && dv !== null) node.dataset[dk] = String(dv);
         }
       } else if (k === 'style' && typeof v === 'object') {
-        Object.assign(node.style, v);
+        for (const [sk, sv] of Object.entries(v)) {
+          if (sv === undefined || sv === null) continue;
+          if (sk.startsWith('--')) node.style.setProperty(sk, String(sv));
+          else node.style[sk] = sv;
+        }
       } else if (k.startsWith('on') && typeof v === 'function') {
         node.addEventListener(k.slice(2).toLowerCase(), v);
       } else if (v === true) {
@@ -76,9 +81,9 @@ export function safeIcon(kind, id, opts = {}) {
   }
 }
 
-export function safeMiniGridSvg(cells, opts = {}) {
+export function safeMiniGridSvg(cellsOrSpec, opts = {}) {
   try {
-    return renderMiniGridSvg(cells, opts);
+    return renderMiniGridSvg(cellsOrSpec, opts);
   } catch {
     return '';
   }
@@ -123,15 +128,24 @@ export function keyCodeLabel(code) {
   return code;
 }
 
-export function rotatePointLocal(x, y, rot, unrotatedW, unrotatedH) {
-  const r = ((rot % 4) + 4) % 4;
-  if (r === 0) return { x, y };
-  if (r === 1) return { x: unrotatedH - 1 - y, y: x };
-  if (r === 2) return { x: unrotatedW - 1 - x, y: unrotatedH - 1 - y };
-  return { x: y, y: unrotatedW - 1 - x };
+/**
+ * Normalize rotation to degrees: 0 | 90 | 180 | 270
+ */
+export function normalizeDeg(rot = 0) {
+  const n = Number(rot) || 0;
+  if (n === 1 || n === 2 || n === 3) return n * 90;
+  return (((Math.round(n / 90) * 90) % 360) + 360) % 360;
 }
 
-export function getShapeDims(itemDef, rot = 0) {
+export function rotatePointDeg(x, y, rotDeg, unrotatedW, unrotatedH) {
+  const r = normalizeDeg(rotDeg);
+  if (r === 90) return { x: unrotatedH - 1 - y, y: x };
+  if (r === 180) return { x: unrotatedW - 1 - x, y: unrotatedH - 1 - y };
+  if (r === 270) return { x: y, y: unrotatedW - 1 - x };
+  return { x, y };
+}
+
+export function getShapeDims(itemDef, rotDeg = 0) {
   const shape = itemDef?.shape || [[0, 0]];
   let maxX = 0;
   let maxY = 0;
@@ -141,43 +155,18 @@ export function getShapeDims(itemDef, rot = 0) {
   }
   const uw = maxX + 1;
   const uh = maxY + 1;
-  const r = ((rot % 4) + 4) % 4;
-  return r % 2 === 1 ? { w: uh, h: uw, uw, uh } : { w: uw, h: uh, uw, uh };
+  const r = normalizeDeg(rotDeg);
+  return (r === 90 || r === 270) ? { w: uh, h: uw, uw, uh } : { w: uw, h: uh, uw, uh };
 }
 
-export function getPieceCells(itemDef, rot = 0) {
+export function getPieceCells(itemDef, rotDeg = 0) {
   const shape = itemDef?.shape || [[0, 0]];
   const { uw, uh } = getShapeDims(itemDef, 0);
+  const r = normalizeDeg(rotDeg);
   return shape.map(([cx, cy]) => {
-    const p = rotatePointLocal(cx, cy, rot, uw, uh);
+    const p = rotatePointDeg(cx, cy, r, uw, uh);
     return [p.x, p.y];
   });
-}
-
-export function getPieceStars(itemDef, rot = 0) {
-  const stars = itemDef?.starOffsets || itemDef?.stars || [];
-  const { uw, uh } = getShapeDims(itemDef, 0);
-  return stars.map((s) => {
-    const ox = s.dx ?? s.x ?? 0;
-    const oy = s.dy ?? s.y ?? 0;
-    const r = ((rot % 4) + 4) % 4;
-    let dx = ox;
-    let dy = oy;
-    if (r === 1) { dx = -oy + (uh - 1); dy = ox; }
-    else if (r === 2) { dx = -ox + (uw - 1); dy = -oy + (uh - 1); }
-    else if (r === 3) { dx = oy; dy = -ox + (uw - 1); }
-    return { ...s, rx: dx, ry: dy };
-  });
-}
-
-export function starSymbol(group) {
-  if (group === 1 || group === 'diamond' || group === '◆') return '◆';
-  if (group === 2 || group === 'triangle' || group === '▲') return '▲';
-  return '★';
-}
-
-export function isTouchDevice() {
-  return window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 }
 
 export function lookupItemDef(data, defId) {
@@ -197,7 +186,41 @@ export function lookupHeroDef(data, heroId) {
 
 export function lookupGemDef(data, gemType) {
   if (!data || !gemType) return null;
-  return data.gemMap?.[gemType] || data.gems?.find((g) => g.id === gemType || g.type === gemType) || null;
+  return data.gemMap?.[gemType] || data.gems?.find((g) => g.id === gemType || g.itemDefId === gemType) || null;
+}
+
+export function gemTypeFromDefId(defId) {
+  if (!defId) return '';
+  return String(defId).replace(/^astral:item\.gem_/, '').replace(/^gem_/, '');
+}
+
+/**
+ * Partition unified inventoryState.items into backpack, stash, and 3 gemSockets.
+ */
+export function partitionInventoryItems(inv) {
+  const all = Array.isArray(inv?.items) ? inv.items : [];
+  const backpack = [];
+  const stash = [];
+  const gemSockets = [null, null, null];
+  for (const it of all) {
+    if (it.location === 'backpack') backpack.push(it);
+    else if (it.location === 'stash') stash.push(it);
+    else if (it.location === 'socket' && it.socketIndex >= 0 && it.socketIndex < 3) {
+      gemSockets[it.socketIndex] = it;
+    }
+  }
+  return { backpack, stash, gemSockets };
+}
+
+/**
+ * Map ownedSkills array to lookup by uid.
+ */
+export function skillUidMap(skillQueueState) {
+  const map = new Map();
+  for (const sk of skillQueueState?.ownedSkills || []) {
+    map.set(sk.uid, sk);
+  }
+  return map;
 }
 
 /**
@@ -221,6 +244,41 @@ export function formatCooldownFormula(baseSec, flatReduce = 0, hastePct = 0, ext
     line += ` → 实际 0.15s · 溢出转化 +${Math.round(overflow * 100)}% 额外触发`;
   }
   return { tFinal, tRaw, overflow, formula: line };
+}
+
+export function formatWeaponDamageSpec(dmg) {
+  if (dmg == null) return '—';
+  if (typeof dmg === 'number' || typeof dmg === 'string') return String(dmg);
+  if (typeof dmg === 'object') {
+    const track = dmg.damageTrack === 'magic' ? '法术' : dmg.damageTrack === 'true' ? '真实' : '物理';
+    if (Array.isArray(dmg.scalings) && dmg.scalings.length) {
+      const parts = dmg.scalings.map((sc) => `${sc.coeff}×${statLabel(sc.stat)}`);
+      return `${parts.join(' + ')} (${track})`;
+    }
+    if (dmg.base != null) return `${dmg.base} (${track})`;
+    return track;
+  }
+  return String(dmg);
+}
+
+export function formatSynergyRequirements(syn, revealed = true) {
+  if (!revealed && syn.maskedClue) return syn.maskedClue;
+  const reqs = syn.requirements;
+  if (!reqs) return '未知宝石组合';
+  let entries = [];
+  if (Array.isArray(reqs)) {
+    entries = reqs.map((r) => [r.type, r.minLevel || r.level || 1]);
+  } else if (typeof reqs === 'object') {
+    entries = Object.entries(reqs);
+  }
+  if (!entries.length) return '未知宝石组合';
+  if (revealed) {
+    return entries.map(([t, lv]) => `${DESIGN_TOKENS.gems[t]?.name || t} ≥ ${lv}`).join(' ＋ ');
+  }
+  const [firstT, firstLv] = entries[0];
+  const gName = DESIGN_TOKENS.gems[firstT]?.name || firstT;
+  if (entries.length === 1) return `${gName} ≥ ${firstLv}`;
+  return `${gName} ≥ ${firstLv} ＋ [某种宝石] ≥ ${entries[1][1]}`;
 }
 
 /**
@@ -297,8 +355,17 @@ export function buildItemTooltipHtml(itemDef, opts = {}) {
   if (itemDef.description) lines.push(`<div class="tt-line secondary">${escHtml(itemDef.description)}</div>`);
   if (itemDef.category === 'weapon' && itemDef.weapon) {
     const w = itemDef.weapon;
-    lines.push(`<div class="tt-line">伤害 <b class="mono">${w.baseDamage ?? w.damage ?? 10}</b> · 间隔 <b class="mono">${(w.interval ?? w.baseInterval ?? 1).toFixed(2)}s</b> · 射程 <b class="mono">${w.range ?? 240}</b></div>`);
-    if (w.chargePerHit != null) lines.push(`<div class="tt-line">单次命中充能：<b class="mono">+${w.chargePerHit}</b></div>`);
+    const dmgText = formatWeaponDamageSpec(w.damage ?? w.baseDamage);
+    const intervalVal = Number(w.intervalSec ?? w.interval ?? w.baseInterval ?? 1);
+    const rangeVal = w.rangePx ?? w.range ?? 240;
+    lines.push(`<div class="tt-line">伤害 <b class="mono">${escHtml(dmgText)}</b> · 间隔 <b class="mono">${intervalVal.toFixed(2)}s</b> · 射程 <b class="mono">${rangeVal}px</b></div>`);
+    if (w.projectileCount > 1 || w.pierce > 0 || w.bounce > 0) {
+      const extras = [];
+      if (w.projectileCount > 1) extras.push(`弹道 ${w.projectileCount}`);
+      if (w.pierce > 0) extras.push(`穿透 ${w.pierce}`);
+      if (w.bounce > 0) extras.push(`弹射 ${w.bounce}`);
+      lines.push(`<div class="tt-line mono secondary">${extras.join(' · ')}</div>`);
+    }
   }
   const mods = itemDef.modifiers || [];
   if (mods.length) {
@@ -605,7 +672,7 @@ export function openStatsModal({ stats, breakdown, currentHp, maxHp, currentShie
         el('span', { className: 'secondary', text: statLabel(k) }),
         el('span', { className: 'mono', style: { fontWeight: '700' }, text: formatStat(k, val) }),
       ]);
-      if (srcList && Array.isArray(srcList) && srcList.length) {
+      if (Array.isArray(srcList) && srcList.length) {
         bindTooltip(row, `<div class="tt-title">${escHtml(statLabel(k))} 分源明细</div>` +
           srcList.map((entry) => `<div class="tt-line mono">• ${escHtml(entry.source || entry.label)}：${entry.value >= 0 ? '+' : ''}${formatStat(k, entry.value)}</div>`).join(''));
       }
@@ -644,103 +711,78 @@ function statPair(label, val) {
  * Shared Battle Stats Modal (Wave vs Cumulative Breakdown)
  */
 export function openBattleStatsModal({ run, combat, data, pausedBadge = false, onClose }) {
-  let scope = 'cumulative';
   const wrap = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } });
+  const breakdown = run?.runTelemetry?.combatBreakdown || {};
+  const weapons = breakdown.weapons || {};
+  const skills = breakdown.skills || {};
+  const elapsed = combat?.elapsedCombatSec ?? ((run?.runHeader?.elapsedCombatTicks || 0) / 60);
 
-  const renderInner = () => {
-    clear(wrap);
-    const statsBag = scope === 'wave'
-      ? (combat?.waveStats || run?.waveStats || {})
-      : (run?.stats || run?.battleStats || {});
-    const dmgBySource = statsBag.damageBySource || statsBag.damageSources || {};
-    const weaponCharge = statsBag.weaponCharge || statsBag.weapons || {};
-    const skillCounts = statsBag.skillCasts || statsBag.skills || {};
-    const elapsed = scope === 'wave'
-      ? (combat?.waveElapsedSec || 0)
-      : (run?.elapsedCombatSec || combat?.elapsedCombatSec || 0);
+  const wEntries = Object.entries(weapons);
+  const sEntries = Object.entries(skills);
+  const totalDmg =
+    wEntries.reduce((a, [, w]) => a + (w?.totalDamage || 0), 0) +
+    sEntries.reduce((a, [, s]) => a + (s?.totalDamage || 0), 0);
+  const dps = elapsed > 0 ? (totalDmg / elapsed).toFixed(1) : '—';
 
-    const tabs = el('div', { className: 'tab-bar' }, [
-      el('button', {
-        className: `tab-btn ${scope === 'wave' ? 'is-active' : ''}`,
-        text: '本关统计',
-        onclick: () => { scope = 'wave'; renderInner(); },
-      }),
-      el('button', {
-        className: `tab-btn ${scope === 'cumulative' ? 'is-active' : ''}`,
-        text: '本局累计',
-        onclick: () => { scope = 'cumulative'; renderInner(); },
-      }),
-      el('span', { className: 'riso-badge mono', style: { marginLeft: 'auto' }, text: `逻辑用时 ${formatClock(elapsed)}` }),
-    ]);
+  wrap.appendChild(el('div', { className: 'stat-mini-grid paper-panel', style: { padding: '8px 12px' } }, [
+    statPair('逻辑用时', formatClock(elapsed)),
+    statPair('总有效伤害', formatNum(totalDmg)),
+    statPair('平均 DPS', dps),
+    statPair('有效击杀', `${run?.runTelemetry?.totalValidKills ?? combat?.waveKills ?? 0}`),
+  ]));
 
-    const entries = Object.entries(dmgBySource)
-      .map(([k, v]) => ({ key: k, dmg: typeof v === 'number' ? v : (v?.damage || v?.total || 0), label: (typeof v === 'object' && v?.name) || resolveSourceLabel(k, data) }))
-      .sort((a, b) => b.dmg - a.dmg);
-    const totalDmg = entries.reduce((acc, e) => acc + e.dmg, 0);
-    const dps = elapsed > 0 ? (totalDmg / elapsed).toFixed(1) : '—';
+  const dmgEntries = [
+    ...wEntries.map(([id, w]) => ({ label: `武器 · ${lookupItemDef(data, id)?.name || id}`, dmg: w?.totalDamage || 0 })),
+    ...sEntries.map(([id, s]) => ({ label: `技能 · ${lookupSkillDef(data, id)?.name || id}`, dmg: s?.totalDamage || 0 })),
+  ].sort((a, b) => b.dmg - a.dmg);
 
-    const kpiRow = el('div', { className: 'stat-mini-grid paper-panel', style: { padding: '8px 12px' } }, [
-      statPair('总有效伤害', formatNum(totalDmg)),
-      statPair('平均 DPS', dps),
-      statPair('后台自动充能', formatNum(statsBag.autoChargeTotal || 0, 1)),
-      statPair('连锁回充总量', formatNum(statsBag.chainChargeTotal || 0, 1)),
-    ]);
+  wrap.appendChild(el('div', { className: 'paper-card-sm', style: { padding: '10px' } }, [
+    el('div', { style: { fontWeight: '800', marginBottom: '6px' }, text: '有效伤害来源占比（单段严格归属一次）' }),
+    dmgEntries.length
+      ? el('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
+        dmgEntries.map((e) => {
+          const pct = totalDmg > 0 ? (e.dmg / totalDmg) * 100 : 0;
+          return el('div', {}, [
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px' } }, [
+              el('span', { text: e.label }),
+              el('span', { className: 'mono', text: `${formatNum(e.dmg)} (${pct.toFixed(1)}%)` }),
+            ]),
+            el('div', { className: 'bar-track', style: { height: '7px' } }, [
+              el('div', { className: 'bar-fill', style: { width: `${Math.max(2, pct)}%` } }),
+            ]),
+          ]);
+        }))
+      : el('div', { className: 'muted', text: '暂无有效伤害记录' }),
+  ]));
 
-    const dmgList = el('div', { className: 'paper-card-sm', style: { padding: '10px' } }, [
-      el('div', { style: { fontWeight: '800', marginBottom: '6px' }, text: '有效伤害来源占比（单段严格归属一次）' }),
-      entries.length
-        ? el('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
-          entries.map((e) => {
-            const pct = totalDmg > 0 ? (e.dmg / totalDmg) * 100 : 0;
-            return el('div', {}, [
-              el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px' } }, [
-                el('span', { text: e.label }),
-                el('span', { className: 'mono', text: `${formatNum(e.dmg)} (${pct.toFixed(1)}%)` }),
-              ]),
-              el('div', { className: 'bar-track', style: { height: '7px' } }, [
-                el('div', { className: 'bar-fill', style: { width: `${Math.max(2, pct)}%` } }),
-              ]),
-            ]);
-          }))
-        : el('div', { className: 'muted', text: '暂无有效伤害记录' }),
-    ]);
+  wrap.appendChild(el('div', { className: 'paper-card-sm', style: { padding: '10px' } }, [
+    el('div', { style: { fontWeight: '800', marginBottom: '6px' }, text: '武器产电与点火诊断' }),
+    wEntries.length
+      ? el('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
+        wEntries.map(([id, w]) => {
+          const name = lookupItemDef(data, id)?.name || id;
+          return el('div', { className: 'stat-row-item mono' }, [
+            el('span', { text: name }),
+            el('span', { text: `攻击 ${w.attacks || 0} · 充能 ${formatNum(w.energyGenerated || 0, 1)} · 点火 ${w.triggersFired || 0}` }),
+          ]);
+        }))
+      : el('div', { className: 'muted', text: '暂无武器产电记录' }),
+  ]));
 
-    const wEntries = Object.entries(weaponCharge);
-    const wBox = el('div', { className: 'paper-card-sm', style: { padding: '10px' } }, [
-      el('div', { style: { fontWeight: '800', marginBottom: '6px' }, text: '武器产电与点火诊断' }),
-      wEntries.length
-        ? el('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
-          wEntries.map(([id, w]) => {
-            const name = w.name || lookupItemDef(data, w.defId || id)?.name || id;
-            return el('div', { className: 'stat-row-item mono' }, [
-              el('span', { text: name }),
-              el('span', { text: `攻击 ${w.attacks || 0} · 充能 ${formatNum(w.charge || 0, 1)} · 点火 ${w.triggersFired || 0}` }),
-            ]);
-          }))
-        : el('div', { className: 'muted', text: '暂无武器产电记录' }),
-    ]);
+  wrap.appendChild(el('div', { className: 'paper-card-sm', style: { padding: '10px' } }, [
+    el('div', { style: { fontWeight: '800', marginBottom: '6px' }, text: '技能循环效率（原卡点火 vs 多重回响）' }),
+    sEntries.length
+      ? el('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
+        sEntries.map(([id, sc]) => {
+          const name = lookupSkillDef(data, id)?.name || id;
+          return el('div', { className: 'stat-row-item mono' }, [
+            el('span', { text: name }),
+            el('span', { text: `点火 ${sc.casts || 0} 次 · 回响 ${sc.echoCasts || 0} 次` }),
+          ]);
+        }))
+      : el('div', { className: 'muted', text: '暂无技能施放记录' }),
+  ]));
 
-    const sEntries = Object.entries(skillCounts);
-    const sBox = el('div', { className: 'paper-card-sm', style: { padding: '10px' } }, [
-      el('div', { style: { fontWeight: '800', marginBottom: '6px' }, text: '技能循环效率（原卡点火 vs 多重回响）' }),
-      sEntries.length
-        ? el('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
-          sEntries.map(([id, sc]) => {
-            const name = sc.name || lookupSkillDef(data, sc.skillId || id)?.name || id;
-            const casts = typeof sc === 'number' ? sc : (sc.casts || 0);
-            const echoes = typeof sc === 'object' ? (sc.echoCasts || 0) : 0;
-            return el('div', { className: 'stat-row-item mono' }, [
-              el('span', { text: name }),
-              el('span', { text: `点火 ${casts} 次 · 回响 ${echoes} 次` }),
-            ]);
-          }))
-        : el('div', { className: 'muted', text: '暂无技能施放记录' }),
-    ]);
-
-    wrap.append(tabs, kpiRow, dmgList, wBox, sBox);
-  };
-
-  renderInner();
   return openModalDialog({
     title: '📊 战斗统计',
     body: wrap,
@@ -750,21 +792,13 @@ export function openBattleStatsModal({ run, combat, data, pausedBadge = false, o
   });
 }
 
-function resolveSourceLabel(key, data) {
-  const sDef = lookupSkillDef(data, key);
-  if (sDef) return `技能 · ${sDef.name}`;
-  const iDef = lookupItemDef(data, key);
-  if (iDef) return `武器 · ${iDef.name}`;
-  return key;
-}
-
 /**
  * Shared Read-Only Codex Overlay (for Interwave quick reference)
  */
 export function openCodexOverlay({ data, metaProfile }) {
   let tab = 'gems';
   const wrap = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } });
-  const activatedSyns = new Set(metaProfile?.codex?.gemSynergies || metaProfile?.codex?.activatedSynergies || []);
+  const activatedSyns = new Set(metaProfile?.codexSeen?.gemSynergiesActivated || []);
 
   const renderInner = () => {
     clear(wrap);
@@ -778,16 +812,13 @@ export function openCodexOverlay({ data, metaProfile }) {
       const syns = data?.gemSynergies || [];
       wrap.appendChild(el('div', { className: 'codex-grid' }, syns.map((syn) => {
         const revealed = activatedSyns.has(syn.id);
-        const reqText = revealed
-          ? (syn.requirements || []).map((r) => `${DESIGN_TOKENS.gems[r.type]?.name || r.type}≥${r.minLevel || r.level}`).join(' + ')
-          : maskedSynergyHint(syn);
         return el('div', { className: `paper-card-sm codex-card ${revealed ? '' : 'is-locked'}` }, [
           el('div', { style: { display: 'flex', justifyContent: 'space-between', fontWeight: '800' } }, [
             el('span', { text: `${syn.id} · ${revealed ? syn.name : '???'}` }),
             el('span', { className: `riso-badge ${revealed ? 'riso-badge-ok' : 'riso-badge-muted'}`, text: revealed ? '已点亮' : '未激活' }),
           ]),
-          el('div', { className: 'muted', style: { fontSize: '11.5px' }, text: reqText }),
-          el('div', { style: { fontSize: '12px' }, text: revealed ? (syn.description || syn.effectDesc || '') : '在单局中凑齐对应宝石等级以永久解锁明文' }),
+          el('div', { className: 'muted', style: { fontSize: '11.5px' }, text: formatSynergyRequirements(syn, revealed) }),
+          el('div', { style: { fontSize: '12px' }, text: revealed ? (syn.description || '') : '在单局中凑齐对应宝石等级以永久解锁明文' }),
         ]);
       })));
     } else if (tab === 'skills') {
@@ -809,12 +840,12 @@ export function openCodexOverlay({ data, metaProfile }) {
     } else {
       const recipes = data?.craftRecipes || [];
       wrap.appendChild(el('div', { className: 'codex-grid' }, recipes.map((rc) => {
-        const base = lookupItemDef(data, rc.baseId || rc.baseItemId);
-        const mat = lookupItemDef(data, rc.materialId || rc.catalystId);
-        const prod = lookupItemDef(data, rc.resultId || rc.productId);
+        const base = lookupItemDef(data, rc.baseId);
+        const prod = lookupItemDef(data, rc.resultId);
+        const matsText = (rc.materials || []).map((m) => `${lookupItemDef(data, m.defId)?.name || m.defId}${m.isCatalyst ? '(催化保留)' : ''}`).join(' + ');
         return el('div', { className: 'paper-card-sm codex-card' }, [
-          el('div', { style: { fontWeight: '800' }, text: `${base?.name || rc.baseId} + ${mat?.name || rc.materialId} → ${prod?.name || rc.resultId}` }),
-          el('div', { className: 'muted', style: { fontSize: '11.5px' }, text: rc.retainCatalyst ? '催化剂保留不消耗 · 过关后合成' : '上下左右共边凑齐 · 过关后自动合成' }),
+          el('div', { style: { fontWeight: '800' }, text: `${base?.name || rc.baseId} + ${matsText} → ${prod?.name || rc.resultId}` }),
+          el('div', { className: 'muted', style: { fontSize: '11.5px' }, text: rc.description || '上下左右共边凑齐 · 过关后自动合成' }),
           prod?.description ? el('div', { style: { fontSize: '12px' }, text: prod.description }) : null,
         ]);
       })));
@@ -829,88 +860,99 @@ export function openCodexOverlay({ data, metaProfile }) {
   });
 }
 
-export function maskedSynergyHint(syn) {
-  const reqs = syn.requirements || [];
-  if (!reqs.length) return '未知宝石组合';
-  const first = reqs[0];
-  const gName = DESIGN_TOKENS.gems[first.type]?.name || first.type;
-  const lv = first.minLevel || first.level || 2;
-  if (reqs.length === 1) return `${gName} ≥ ${lv}`;
-  return `${gName} ≥ ${lv} ＋ [某种宝石] ≥ ${reqs[1].minLevel || reqs[1].level || 2}`;
-}
-
 /**
  * Shared Run Snapshot + Report Card Builder (Settlement & History)
+ * Reads both settlement object and runHistory entry cleanly.
  */
 export function buildRunReportElement({ report, data }) {
   if (!report) return el('div', { className: 'muted', text: '无战报数据' });
-  const isWin = report.result === 'victory' || report.outcome === 'victory';
-  const heroDef = lookupHeroDef(data, report.heroId);
-  const links = (report.soulLinkIds || report.soulLinks || []).filter(Boolean);
-  const dust = report.dustBreakdown || report.stardust || null;
+  const outcome = report.outcome || report.result || 'defeat';
+  const isWin = outcome === 'victory';
+  const snap = report.finalSnapshot || report;
+  const heroId = report.primaryHeroId || snap.primaryHeroId || report.heroId;
+  const heroDef = lookupHeroDef(data, heroId);
+  const links = (report.soulLinkHeroIds || snap.soulLinkHeroIds || []).filter(Boolean);
+  const dust = report.dustBreakdown || null;
+  const tel = snap.telemetry || report.telemetry || {};
 
   const root = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px' } });
 
   root.appendChild(el('div', { className: `settlement-hero-banner ${isWin ? 'is-victory' : 'is-defeat'}` }, [
     el('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } }, [
-      el('div', { className: 'hud-avatar', style: { width: '54px', height: '54px' }, html: safeIcon('hero', report.heroId, { size: 46 }) }),
+      el('div', { className: 'hud-avatar', style: { width: '54px', height: '54px' }, html: safeIcon('hero', heroId, { size: 46 }) }),
       el('div', {}, [
-        el('div', { className: 'serif', style: { fontSize: '22px', fontWeight: '900' }, text: isWin ? '通关胜利！' : (report.result === 'abandoned' ? '主动放弃结算' : '探索陨落') }),
-        el('div', { style: { fontSize: '12.5px', fontWeight: '700' }, text: `${heroDef?.name || report.heroId || '未知'} · 难度 ${report.difficultyId || report.difficulty || 1} · ${report.modeId === 'standard_15' ? '标准 15 关' : 'M2 10 关'}` }),
+        el('div', { className: 'serif', style: { fontSize: '22px', fontWeight: '900' }, text: isWin ? '通关胜利！' : (outcome === 'abandoned' ? '主动放弃结算' : '探索陨落') }),
+        el('div', { style: { fontSize: '12.5px', fontWeight: '700' }, text: `${heroDef?.name || heroId || '未知'} · 难度 ${report.difficultyId || snap.difficultyId || 1} · ${(report.modeId || snap.modeId) === 'standard_15' ? '标准 15 关' : 'M2 10 关'}` }),
         links.length
           ? el('div', { className: 'muted', style: { fontSize: '11.5px' }, text: `魂印：${links.map((id) => lookupHeroDef(data, id)?.name || id).join(' / ')}` })
           : null,
       ]),
     ]),
     el('div', { style: { textAlign: 'right' } }, [
-      el('div', { className: 'mono', style: { fontSize: '13px', fontWeight: '800' }, text: `通过 ${report.clearedWaves ?? 0} 关 · 逻辑用时 ${formatClock(report.elapsedCombatSec)}` }),
-      el('div', { className: 'muted mono', style: { fontSize: '11.5px' }, text: `击杀 ${report.validKills ?? 0} · 精英 ${report.eliteKills ?? 0} · 首领 ${report.bossKills ?? 0}` }),
+      el('div', { className: 'mono', style: { fontSize: '13px', fontWeight: '800' }, text: `通过 ${report.clearedWaves ?? snap.clearedWaves ?? 0} / ${report.finalWave ?? snap.finalWave ?? 10} 关 · 逻辑用时 ${formatClock(report.elapsedCombatSec ?? snap.elapsedCombatSec)}` }),
+      el('div', { className: 'muted mono', style: { fontSize: '11.5px' }, text: `击杀 ${tel.totalValidKills ?? 0} · 精英 ${tel.eliteKills ?? 0} · 首领 ${tel.bossKills ?? 0}` }),
       report.lethalSource
         ? el('div', { className: 'riso-badge riso-badge-danger', style: { marginTop: '4px' }, text: `致死来源：${report.lethalSource}` })
-        : (report.result === 'abandoned'
-          ? el('div', { className: 'riso-badge riso-badge-muted', style: { marginTop: '4px' }, text: '主动放弃结算' })
-          : null),
+        : null,
     ]),
   ]));
 
   // 5-part Stardust Arithmetic Formula
   if (dust) {
-    const blockedText = dust.blockedReason || (dust.isSandbox ? '沙盒/调试局不结算局外收益' : (dust.antiFarmZero ? '未达最低结算门槛（第 1 关未过且击杀 < 15）· 0 星尘' : null));
+    const blockedText = dust.isSandbox
+      ? '沙盒/调试局不结算局外收益'
+      : dust.antiFarmLocked
+        ? '未达最低结算门槛（第 1 关未过且击杀 < 15）· 0 星尘'
+        : null;
     root.appendChild(el('div', { className: 'dust-formula-box' }, [
       el('div', { style: { fontWeight: '900', color: '#312E81' }, text: '秘仪星尘五项核算明细' }),
       blockedText
         ? el('div', { className: 'text-danger', style: { fontWeight: '800' }, text: blockedText })
         : el('div', { className: 'dust-terms-row' }, [
-            el('span', { className: 'dust-term', text: `① 推进 +${dust.wavePts ?? 0}` }),
+            el('span', { className: 'dust-term', text: `① 推进 +${dust.waveScore ?? 0}` }),
             el('span', { text: '+' }),
-            el('span', { className: 'dust-term', text: `② 讨伐 +${dust.killPts ?? 0}` }),
+            el('span', { className: 'dust-term', text: `② 讨伐 +${dust.combatScore ?? 0}` }),
             el('span', { text: '+' }),
-            el('span', { className: 'dust-term', text: `③ 通关 +${dust.victoryBonus ?? 0}` }),
+            el('span', { className: 'dust-term', text: `③ 通关 +${dust.clearBonus ?? 0}` }),
             el('span', { text: '×' }),
             el('span', { className: 'dust-term', text: `④ 难度 ×${(dust.diffMult ?? 1).toFixed(1)}` }),
             el('span', { text: '+' }),
             el('span', { className: 'dust-term', text: `⑤ 首通 +${dust.firstClearBonus ?? 0}` }),
             el('span', { text: '=' }),
-            el('span', { className: 'riso-badge riso-badge-dust mono', style: { fontSize: '14px' }, text: `+${dust.totalDust ?? 0} 星尘` }),
+            el('span', { className: 'riso-badge riso-badge-dust mono', style: { fontSize: '14px' }, text: `+${dust.finalDust ?? report.astralDustEarned ?? 0} 星尘` }),
           ]),
     ]));
   }
 
-  // New Unlocks
-  const unlocks = report.newUnlocks || [];
-  if (unlocks.length) {
+  // New Unlocks (engine returns { heroes: [], poolItems: [], achievements: [], soulLinkSlots?, difficulties? })
+  const unlockLabels = normalizeNewUnlocks(report.newUnlocks, data);
+  if (unlockLabels.length) {
     root.appendChild(el('div', { className: 'notice-banner is-teal', style: { flexWrap: 'wrap' } }, [
       el('b', { text: '🎉 本局新解锁：' }),
-      ...unlocks.map((u) => el('span', { className: 'riso-badge riso-badge-ok', text: typeof u === 'string' ? u : (u.label || u.name || u.id) })),
+      ...unlockLabels.map((lb) => el('span', { className: 'riso-badge riso-badge-ok', text: lb })),
     ]));
   }
 
-  // Snapshot (read-only backpack, gems, queue)
-  if (report.snapshot) {
-    root.appendChild(buildSnapshotElement(report.snapshot, data));
-  }
-
+  // Snapshot
+  root.appendChild(buildSnapshotElement(snap, data));
   return root;
+}
+
+function normalizeNewUnlocks(nu, data) {
+  if (!nu) return [];
+  if (Array.isArray(nu)) {
+    return nu.map((u) => (typeof u === 'string' ? u : (u.label || u.name || u.id)));
+  }
+  const out = [];
+  for (const hId of nu.heroes || []) out.push(`代行者 · ${lookupHeroDef(data, hId)?.name || hId}`);
+  for (const iId of nu.poolItems || []) out.push(`遗物入池 · ${lookupItemDef(data, iId)?.name || iId}`);
+  for (const aId of nu.achievements || []) {
+    const aDef = (data?.achievements || []).find((a) => a.id === aId);
+    out.push(`成就 · ${aDef?.name || aId}`);
+  }
+  if (nu.newMaxDifficulty) out.push(`难度 ${nu.newMaxDifficulty}`);
+  if (nu.newSoulLinkSlot) out.push(`魂印槽 ${nu.newSoulLinkSlot}`);
+  return out;
 }
 
 export function buildSnapshotElement(snap, data) {
@@ -918,46 +960,51 @@ export function buildSnapshotElement(snap, data) {
   box.appendChild(el('div', { style: { fontWeight: '800' }, text: '最终构筑快照（只读）' }));
 
   const row = el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-start' } });
-  if (Array.isArray(snap.backpackCells) && snap.backpackCells.length) {
-    row.appendChild(el('div', { html: safeMiniGridSvg(snap.backpackCells, { cols: snap.cols || 8, rows: snap.rows || 6, cellSize: 20 }) }));
+  const bpItems = (snap.items || []).filter((i) => i.location === 'backpack');
+  if (Array.isArray(snap.unlockedCells) && snap.unlockedCells.length) {
+    row.appendChild(el('div', {
+      html: safeMiniGridSvg({
+        cols: snap.backpackCols || 8,
+        rows: snap.backpackRows || 6,
+        unlockedCells: snap.unlockedCells,
+        items: bpItems,
+      }, { cellSize: 20 }),
+    }));
   }
 
-  const gemList = snap.gemSockets || snap.gems || [];
+  const gemList = snap.gemSockets || [];
   if (gemList.length) {
     row.appendChild(el('div', {}, [
       el('div', { className: 'muted', style: { fontSize: '11px', marginBottom: '4px' }, text: '三槽宝石' }),
       el('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
         gemList.map((g, i) => {
           if (!g) return el('span', { className: 'riso-badge riso-badge-muted', text: `槽${i + 1} 空` });
-          const gType = g.type || g.gemType || g.defId?.replace(/^gem_/, '');
+          const gType = gemTypeFromDefId(g.defId || g.type);
           const lv = g.level || gemProgressInfo(g.totalExp || 1).level;
           return el('span', { className: 'riso-badge riso-badge-plum', text: `${DESIGN_TOKENS.gems[gType]?.name || gType} Lv.${lv}` });
         })),
     ]));
   }
 
-  const skills = snap.ownedSkills || snap.skills || [];
+  const skills = snap.ownedSkills || [];
   if (skills.length) {
     row.appendChild(el('div', { style: { flex: '1 1 220px' } }, [
       el('div', { className: 'muted', style: { fontSize: '11px', marginBottom: '4px' }, text: `最终技能（${skills.length} 张）` }),
       el('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
         skills.map((s) => {
-          const skId = typeof s === 'string' ? s : (s.skillId || s.defId || s.id);
+          const skId = s.defId || s.skillId || s.id;
           const def = lookupSkillDef(data, skId);
-          return el('span', { className: `riso-badge tier-${def?.tier || 1}`, text: def?.name || skId });
+          return el('span', { className: `riso-badge tier-${def?.tier || s.tier || 1}`, text: def?.name || s.name || skId });
         })),
     ]));
   }
 
-  const relics = snap.relics || [];
+  const relics = (snap.items || []).filter((i) => i.category === 'relic');
   if (relics.length) {
     row.appendChild(el('div', {}, [
       el('div', { className: 'muted', style: { fontSize: '11px', marginBottom: '4px' }, text: `核心遗物（${relics.length}）` }),
       el('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
-        relics.map((r) => {
-          const rid = typeof r === 'string' ? r : (r.defId || r.id);
-          return el('span', { className: 'riso-badge riso-badge-gold', text: lookupItemDef(data, rid)?.name || rid });
-        })),
+        relics.map((r) => el('span', { className: 'riso-badge riso-badge-gold', text: lookupItemDef(data, r.defId)?.name || r.defId }))),
     ]));
   }
 

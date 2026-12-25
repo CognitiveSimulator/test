@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《代号：星界秘匣》传统像素风资产检视台</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+    .bg-checker {
+      background-color: #1f2430;
+      background-image:
+        linear-gradient(45deg, #2a3040 25%, transparent 25%),
+        linear-gradient(-45deg, #2a3040 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2a3040 75%),
+        linear-gradient(-45deg, transparent 75%, #2a3040 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+    .pixel-border {
+      box-shadow:
+        0 -2px 0 0 #14101d,
+        0 2px 0 0 #14101d,
+        -2px 0 0 0 #14101d,
+        2px 0 0 0 #14101d;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-4 md:p-6">
+  <div class="max-w-7xl mx-auto space-y-5">
+
+    <!-- 顶栏与检视控制 -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight">传统像素风试样检视台 · 角色（24×24）与技能图标（16×16）</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          100% 索引调色板逐像素绘制（零 AI 生图、零抗锯齿），28 色受限色盘 + 左上主光源 + 色相偏移。支持整数倍率检验与无损 1× PNG 导出。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+          <span class="px-2 text-[var(--muted-foreground)]">缩放:</span>
+          <button data-scale="1" class="btn-scale px-2 py-1 rounded font-mono font-bold">1×</button>
+          <button data-scale="2" class="btn-scale px-2 py-1 rounded font-mono font-bold">2×</button>
+          <button data-scale="3" class="btn-scale px-2 py-1 rounded font-mono font-bold">3×</button>
+          <button data-scale="4" class="btn-scale px-2 py-1 rounded font-mono font-bold">4×</button>
+          <button data-scale="6" class="btn-scale px-2 py-1 rounded font-mono font-bold">6×</button>
+        </div>
+
+        <button id="btn-grid" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold hover:border-[var(--primary)] transition">
+          像素网格: 关
+        </button>
+
+        <button id="btn-anim" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold hover:border-[var(--primary)] transition">
+          ⏸ 暂停动画
+        </button>
+
+        <button id="btn-export" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 transition">
+          ⬇ 导出 1× 无损 Sprite Sheet
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. 三位代行者角色（24×24 · 4帧动画） -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold">一、三位起始代行者（24×24 逐像素 · 4 帧待机/跑动循环）</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">统一 24×24 像素网格、深靛蓝 Sel-out 轮廓、脚底投影与武器特征，点击单帧可逐帧检查。</p>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <span class="text-[var(--muted-foreground)]">底色:</span>
+          <button data-bg="dungeon" class="btn-bg px-2.5 py-1 rounded border border-[var(--border)]">暗石地牢</button>
+          <button data-bg="checker" class="btn-bg px-2.5 py-1 rounded border border-[var(--border)]">透明棋盘</button>
+          <button data-bg="parchment" class="btn-bg px-2.5 py-1 rounded border border-[var(--border)]">浅色纸底</button>
+        </div>
+      </div>
+
+      <div id="heroes-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 2. 八枚技能图标（16×16 逐像素） -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div>
+        <h2 class="text-sm font-bold">二、首批技能图标（16×16 逐像素 · 通用 / 星盾 / 灵契）</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">严格 16×16 格子内完成轮廓、色块聚类与高光，放大到 4× / 6× 依然锐利无糊边。</p>
+      </div>
+
+      <div id="icons-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- 3. 实机整数缩放效果小窗（A 型全屏地砖 + 底部像素手牌预览） -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold">三、实机拼合预览（16×16 像素地砖 + 24×24 角色跑动 + 底部像素手牌与牌堆）</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">演示上述角色与技能图标放入游戏实机后的统一像素颗粒感（全画布严格 3× 整数缩放，手牌无「点火」字样）。</p>
+        </div>
+        <span class="text-xs font-mono text-[var(--muted-foreground)]">逻辑画布 320×148 → 3× 整数渲染 960×444</span>
+      </div>
+      <div class="w-full overflow-x-auto flex justify-center bg-[#0d1017] rounded-lg p-3 border border-[var(--border)]">
+        <canvas id="scene-preview" width="960" height="444" class="max-w-full h-auto rounded border border-slate-700"></canvas>
+      </div>
+    </section>
+
+    <!-- 4. 28 色受限调色板 -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+      <h2 class="text-sm font-bold">四、统一 28 色受限调色板（Hue-Shifted Master Palette）</h2>
+      <div id="palette-bar" class="grid grid-cols-7 sm:grid-cols-14 gap-1.5"></div>
+    </section>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 28 色受限调色板（索引字符 -> 十六进制色值）
+       暗部向靛紫偏移，高光向暖白/鹅黄偏移
+    ========================================================================= */
+    const PALETTE = {
+      '.': null,        // 透明
+      // 轮廓与阴影
+      'k': '#14101d',   // 深靛黑主描边
+      'K': '#262038',   // 暗紫蓝次描边 / Sel-out
+      'S': '#1b1829',   // 地面投影
+      // 皮肤色阶
+      'p': '#8c5259',   // 皮肤冷暗部
+      'P': '#d9927c',   // 皮肤中调
+      'f': '#f7cfb2',   // 皮肤暖高光
+      // 星蓝 / 冰青色阶
+      'b': '#1b3358',   // 深星蓝
+      'B': '#2b5ca8',   // 钴蓝
+      'c': '#4ca3e8',   // 亮星蓝
+      'C': '#8fe2ff',   // 冰青高光
+      'w': '#f0f7ff',   // 纯星白
+      // 鎏金 / 暖黄 / 木棕色阶
+      'o': '#5e3418',   // 深棕/暗金
+      'O': '#a86424',   // 古铜/橡木
+      'g': '#e5a632',   // 鎏金
+      'G': '#ffd966',   // 明金高光
+      'y': '#fff6c4',   // 炽白金
+      // 灵契翡翠 / 蚀毒绿色阶
+      'e': '#143d33',   // 深翠暗部
+      'E': '#1e7356',   // 翡翠绿
+      'm': '#38b87c',   // 灵焰青绿
+      'M': '#8cf0a8',   // 荧光嫩绿
+      // 绯红 / 炽焰色阶
+      'r': '#4a1426',   // 深酒红
+      'R': '#992138',   // 绯红
+      'q': '#e03c52',   // 亮朱红
+      'Q': '#ff8c7a',   // 火焰橘粉
+      // 秘紫 / 幽影色阶
+      'v': '#2f1847',   // 深秘紫
+      'V': '#63318f',   // 紫罗兰
+      'u': '#a05cd6',   // 亮星紫
+      'U': '#dc9eff',   // 淡紫高光
+      // 铁灰 / 铠甲色阶
+      'd': '#2d3345',   // 暗铁灰
+      'D': '#556078',   // 钢铁中调
+      's': '#8d9cb5',   // 亮银灰
+      'W': '#cbd6e6',   // 金属高光
+    };
+
+    const PALETTE_GROUPS = [
+      { key: 'k', name: '靛黑' }, { key: 'K', name: '暗紫边' }, { key: 'p', name: '肤暗' }, { key: 'P', name: '肤中' }, { key: 'f', name: '肤亮' },
+      { key: 'b', name: '深星蓝' }, { key: 'B', name: '钴蓝' }, { key: 'c', name: '亮星蓝' }, { key: 'C', name: '冰青' }, { key: 'w', name: '星白' },
+      { key: 'o', name: '暗棕' }, { key: 'O', name: '古铜' }, { key: 'g', name: '鎏金' }, { key: 'G', name: '明金' }, { key: 'y', name: '炽金' },
+      { key: 'e', name: '深翠' }, { key: 'E', name: '翡翠' }, { key: 'm', name: '灵青' }, { key: 'M', name: '嫩绿' },
+      { key: 'r', name: '深绯' }, { key: 'R', name: '绯红' }, { key: 'q', name: '朱红' }, { key: 'Q', name: '焰橙' },
+      { key: 'v', name: '深紫' }, { key: 'V', name: '紫罗兰' }, { key: 'u', name: '亮紫' }, { key: 'U', name: '紫光' },
+      { key: 'd', name: '暗铁' }, { key: 'D', name: '钢灰' }, { key: 's', name: '银灰' }, { key: 'W', name: '银高光' },
+    ];
+
+    /* =========================================================================
+       2. 8 枚 16×16 逐像素技能图标
+    ========================================================================= */
+    const SKILL_ICONS = [
+      {
+        id: 'c01', name: '普通攻击', tier: '白 · 通用', tierColor: '#94a3b8',
+        desc: '寒铁短剑斜斩与银白刀光弧',
+        pixels: [
+          '..........kkkk..',
+          '.........kWWwk..',
+          '........kWWswk..',
+          '.......kWWsDk...',
+          '......kWWsDk.k..',
+          '.....kWWsDk.kwk.',
+          '....kWWsDk..kwk.',
+          '...kWWsDk..kCwk.',
+          '..kggkDk..kCck..',
+          '.kGggkk..kCck...',
+          '..kOk...kcck....',
+          '.kOok..kBck.....',
+          'kOOk..kBBk......',
+          '.kk...kkk.......',
+          '................',
+          '................',
+        ],
+      },
+      {
+        id: 'c02', name: '普通防御', tier: '白 · 通用', tierColor: '#94a3b8',
+        desc: '包边铁盾与左上金属斜切高光',
+        pixels: [
+          '....kkkkkkkk....',
+          '..kkWWssssDDkk..',
+          '.kWWkOOOOookDDk.',
+          '.kWskOggOOokDdk.',
+          '.ksDkOggOOokDdk.',
+          '.ksDkOOgOOokDdk.',
+          '.ksDkOOOOOokDdk.',
+          '.ksDkOOsSOokDdk.',
+          '.kDDkOOsSOokddk.',
+          '..kDkOOsSOokdk..',
+          '..kDkkOOOkkddk..',
+          '...kDdkkkdddk...',
+          '....kDDdddkk....',
+          '.....kkddkk.....',
+          '.......kk.......',
+          '................',
+        ],
+      },
+      {
+        id: 'a01', name: '圣光壁垒', tier: '蓝 · 星盾', tierColor: '#38bdf8',
+        desc: '鎏金星盾六角徽与中心星芒',
+        pixels: [
+          '......kkkk......',
+          '....kkGGggkk....',
+          '..kkGGccBBggkk..',
+          '.kGGcCCwCBBggok.',
+          '.kGgcCwwwcBgook.',
+          '.kGgcwwywwcBook.',
+          '.kggCwywywCBbok.',
+          '.kggcwwywwcBbok.',
+          '.kggcCwwwcBBbok.',
+          '.kgoBccwccBBook.',
+          '..kgoBBBBBBook..',
+          '...kgoBBBBbok...',
+          '....kgooBook....',
+          '.....kgoook.....',
+          '......kkkk......',
+          '................',
+        ],
+      },
+      {
+        id: 'a12', name: '日冕反震', tier: '紫 · 星盾', tierColor: '#c084fc',
+        desc: '烈日金轮环与绯红向外震荡波',
+        pixels: [
+          '.......kk.......',
+          '......kGyk......',
+          '..kk..kGgk..kk..',
+          '.kQgk.kqqk.kgQk.',
+          '..kggkGyyGkggk..',
+          '...kGgywwygGk...',
+          'kkkqgwywwywgqkkk',
+          'kGygqwwyywwqgyGk',
+          'kkkqgwywwywgqkkk',
+          '...kGgywwygGk...',
+          '..kggkGyyGkggk..',
+          '.kQgk.kqqk.kgQk.',
+          '..kk..kggk..kk..',
+          '......kgok......',
+          '.......kk.......',
+          '................',
+        ],
+      },
+      {
+        id: 'a25', name: '星陨斩击', tier: '橙 · 星盾', tierColor: '#fb923c',
+        desc: '炽金星刃劈落与冰蓝星焰拖尾',
+        pixels: [
+          '...........kkk..',
+          '..........kyGgk.',
+          '....kk...kyGgk..',
+          '...kCck.kyGgk...',
+          '..kCcckkyGgk..k.',
+          '.kCcckkyGgk..kCk',
+          '..kckkyGgk..kCck',
+          '....kyGgk..kcck.',
+          '...kyGgk..kBck..',
+          '..kqGgk..kBBk...',
+          '.kRqqk...kkk....',
+          '..kGgk..........',
+          '.kOgOk..........',
+          'kOokkk..........',
+          '.kk.............',
+          '................',
+        ],
+      },
+      {
+        id: 'b03', name: '幽影灵狼', tier: '绿 · 灵契', tierColor: '#4ade80',
+        desc: '青翠灵能狼首与发光瞳孔',
+        pixels: [
+          '..kk........kk..',
+          '.kMmk......kmMk.',
+          '.kMmEk....kEmMk.',
+          '.kEmEEkkkkEEmEk.',
+          '..kEmmMMMMmmEk..',
+          '..kEmMMmmMMEEk..',
+          '.kEmmkGykMkGyk..',
+          '.kEmMkkkMkkkEk..',
+          '.kEEmmMMMMmEEk..',
+          '..kEemMMMMmeEk..',
+          '...kEemwwmeEk...',
+          '...keEekkeEek...',
+          '....keEmmEek....',
+          '.....kkeEkk.....',
+          '.......kk.......',
+          '................',
+        ],
+      },
+      {
+        id: 'b14', name: '浮游星灯', tier: '蓝 · 灵契', tierColor: '#38bdf8',
+        desc: '悬浮黄铜星灯与青蓝灵火核',
+        pixels: [
+          '......kkkk......',
+          '.....kGggok.....',
+          '......kggk......',
+          '...kkkGggGkkk...',
+          '..kGGgkkkkggOk..',
+          '..kGkcCCwCckOk..',
+          '..kgkCwwwwckOk..',
+          '..kgkCwywwckok..',
+          '..kgkcCwwCckok..',
+          '..kOkcCCccckok..',
+          '..kOokkkkkkOok..',
+          '...kkkOggOkkk...',
+          '.....kOggok.....',
+          '......kOok......',
+          '.......kk.......',
+          '................',
+        ],
+      },
+      {
+        id: 'b26', name: '秘仪合围', tier: '橙 · 灵契', tierColor: '#fb923c',
+        desc: '双翡翠灵剑交叉于星紫法阵',
+        pixels: [
+          '.kk..........kk.',
+          'kMmk........kmMk',
+          'kMmEk..kk..kEmMk',
+          '.kEmEkuUUukEmEk.',
+          '..kEmkUVVukmEk..',
+          '...kEuVwwVuEk...',
+          '....kEVwwVEk....',
+          '....kuVwwVuk....',
+          '...kEmkVVkmEk...',
+          '..kGgkUuuUkGgk..',
+          '.kGggk.kk.kggGk.',
+          '.kOOk......kOOk.',
+          'kOok........kOok',
+          '.kk..........kk.',
+          '................',
+          '................',
+        ],
+      },
+    ];
+
+    /* =========================================================================
+       3. 三位 24×24 代行者角色（每人 4 帧待机/跑动像素矩阵）
+       使用“躯干/头部基础模板 + 4帧脚部/呼吸/武器偏移”，严格保持 24×24
+    ========================================================================= */
+    function makeHeroFrames(baseRows, legFrames, bobOffsets, weaponShiftFn) {
+      return [0, 1, 2, 3].map(idx => {
+        const bob = bobOffsets[idx];
+        const canvas = Array.from({ length: 24 }, () => Array(24).fill('.'));
+        // 先画脚底阴影（固定第 21-22 行）
+        const shadowRow21 = '......SSSSSSSSSSSS......';
+        const shadowRow22 = '........SSSSSSSS........';
+        for (let x = 0; x < 24; x++) {
+          if (shadowRow21[x] !== '.') canvas[21][x] = shadowRow21[x];
+          if (shadowRow22[x] !== '.') canvas[22][x] = shadowRow22[x];
+        }
+        // 画上半身（0..16行，带 bob 垂直微动）
+        for (let y = 0; y < baseRows.length; y++) {
+          const ty = y + bob;
+          if (ty < 0 || ty >= 24) continue;
+          const row = baseRows[y];
+          for (let x = 0; x < 24; x++) {
+            const ch = row[x];
+            if (ch && ch !== '.') canvas[ty][x] = ch;
+          }
+        }
+        // 画腿部（第 17..21 行）
+        const legs = legFrames[idx];
+        for (let y = 0; y < legs.length; y++) {
+          const ty = 17 + y;
+          const row = legs[y];
+          for (let x = 0; x < 24; x++) {
+            const ch = row[x];
+            if (ch && ch !== '.') canvas[ty][x] = ch;
+          }
+        }
+        // 帧特效/武器动态微调
+        if (weaponShiftFn) weaponShiftFn(canvas, idx);
+        return canvas.map(r => r.join(''));
+      });
+    }
+
+    const HEROES = [
+      {
+        id: 'hero_astra',
+        name: '星轨编织者 · 艾拉',
+        role: '冷却加速 +15% · 自动充能 +0.6/s',
+        weapon: '星辉穿云弓',
+        accent: '#4ca3e8',
+        frames: makeHeroFrames(
+          [
+            '........................',
+            '........kkkkkkkk........',
+            '......kkBBccccBBkk......',
+            '.....kBBccGGGGccBBk.....',
+            '....kBBcCGywwyGCcBBk....',
+            '....kBbcCccGGccCcbBk....',
+            '....kBbkffffffffkbBk..k.',
+            '....kBbkfPkwfkwfkbBk.kGk',
+            '....kBbkffPffPffkbBk.kGk',
+            '.....kBkkpPPPPpkbBk..kgk',
+            '....kkBBbkkkkkkbBBkk.kck',
+            '...kBBccBGGGGGGbBccBkck.',
+            '...kBbcBBgGyyGgbBBcbBck.',
+            '..kBBbcBBgGGGGgbBBcbBck.',
+            '..kBb.kBBbcCCcbBBk.kBck.',
+            '..kk..kBBbcCCcbBBk..kgk.',
+            '......kbbBccccBbbk..kGk.',
+          ],
+          [
+            [
+              '......kbbBbbbbBbbk......',
+              '.......kbbk..kbbk.......',
+              '.......kddk..kddk.......',
+              '......kdddk..kdddk......',
+              '......kkkk....kkkk......',
+            ],
+            [
+              '......kbbBbbbbBbbk......',
+              '......kbbk....kbbk......',
+              '.....kddk......kddk.....',
+              '.....kkkk......kdddk....',
+              '................kkkk....',
+            ],
+            [
+              '......kbbBbbbbBbbk......',
+              '.......kbbk..kbbk.......',
+              '.......kddk..kddk.......',
+              '......kdddk..kdddk......',
+              '......kkkk....kkkk......',
+            ],
+            [
+              '......kbbBbbbbBbbk......',
+              '......kbbk....kbbk......',
+              '.....kddk......kddk.....',
+              '....kdddk......kkkk.....',
+              '....kkkk................',
+            ],
+          ],
+          [0, -1, 0, -1],
+          (cv, idx) => {
+            // 弓弦星光闪烁
+            if (idx % 2 === 1) {
+              cv[11][22] = 'w';
+              cv[10][22] = 'C';
+            }
+          }
+        ),
+      },
+      {
+        id: 'hero_vick',
+        name: '蚀毒炼金师 · 维克',
+        role: '攻击充能 +1 · 技能伤害 +18%',
+        weapon: '棱镜弹射杖',
+        accent: '#a05cd6',
+        frames: makeHeroFrames(
+          [
+            '.........kkkk...........',
+            '........kVVvvkk.........',
+            '.......kVVuuVVvk........',
+            '......kVVuUUuVVvk.......',
+            '....kkVVuuuuuuVVvkk.....',
+            '...kVVvvGGGGGGvvVVvk.kk.',
+            '....kkkkddddddkkkkk.kMmk',
+            '.....kdkkCwkCwkdkk..kmmk',
+            '.....kdkkddmmddkk...kEek',
+            '.....kVkkdMMMMdkk...kOk.',
+            '....kVVvvkkkkkkvvkk.kOk.',
+            '...kVVuuVVmMMmVVuuVkOk..',
+            '...kVvuuVVemmeVVuuVkOk..',
+            '..kVVvuVVVemmeVVVuvkOk..',
+            '..kVv.kVVvGGGGvVVk.kOk..',
+            '..kk..kVVvvvvvvVVk.kOk..',
+            '......kvvvVvvVvvvk..kk..',
+          ],
+          [
+            [
+              '......kvvvVvvVvvvk......',
+              '.......kvvk..kvvk.......',
+              '.......kddk..kddk.......',
+              '......kdddk..kdddk......',
+              '......kkkk....kkkk......',
+            ],
+            [
+              '......kvvvVvvVvvvk......',
+              '......kvvk....kvvk......',
+              '.....kddk......kddk.....',
+              '.....kkkk......kdddk....',
+              '................kkkk....',
+            ],
+            [
+              '......kvvvVvvVvvvk......',
+              '.......kvvk..kvvk.......',
+              '.......kddk..kddk.......',
+              '......kdddk..kdddk......',
+              '......kkkk....kkkk......',
+            ],
+            [
+              '......kvvvVvvVvvvk......',
+              '......kvvk....kvvk......',
+              '.....kddk......kddk.....',
+              '....kdddk......kkkk.....',
+              '....kkkk................',
+            ],
+          ],
+          [0, -1, 0, -1],
+          (cv, idx) => {
+            // 法杖顶端毒焰呼吸跳动
+            if (idx === 1 || idx === 3) {
+              cv[4][21] = 'M';
+              cv[5][21] = 'w';
+            }
+          }
+        ),
+      },
+      {
+        id: 'hero_baal',
+        name: '构装战匠 · 巴尔',
+        role: '最大生命 +35 · 召唤伤害 +25%',
+        weapon: '裂空巨剑',
+        accent: '#e5a632',
+        frames: makeHeroFrames(
+          [
+            '........................',
+            '.......kkkkkkkkkk...kk..',
+            '.....kkWWssssssDDk.kWWk.',
+            '....kWWssGGGGssDDk.kWsk.',
+            '....kWsDdkkkkkdDDk.kWsk.',
+            '....kWsdkykkykdDDk.kWsk.',
+            '....kWsdkkkkkkdDDk.kWsk.',
+            '....kDDddssssddDDk.kWsk.',
+            '...kkGGggkkkkggGGkkksDk.',
+            '..kGGgWWssssssWWgGGkggk.',
+            '..kGgDWWssGGssWWDgGkGgk.',
+            '..kGgDWssGyyGssWDgGkOOk.',
+            '..kRgkDDssGGssDDkgRkOOk.',
+            '..kRkkDDdssssdDDkkRkkk..',
+            '..kRk.kDDddddDDk.kRk....',
+            '..kk..kDDGggGDDk..kk....',
+            '......kddDDDDddk........',
+          ],
+          [
+            [
+              '......kddDddDddk........',
+              '......kddk..kddk........',
+              '......kDdk..kDdk........',
+              '.....kDDdk..kDDdk.......',
+              '.....kkkk....kkkk.......',
+            ],
+            [
+              '......kddDddDddk........',
+              '.....kddk....kddk.......',
+              '.....kDdk....kDdk.......',
+              '.....kkkk....kDDdk......',
+              '.............kkkk.......',
+            ],
+            [
+              '......kddDddDddk........',
+              '......kddk..kddk........',
+              '......kDdk..kDdk........',
+              '.....kDDdk..kDDdk.......',
+              '.....kkkk....kkkk.......',
+            ],
+            [
+              '......kddDddDddk........',
+              '.....kddk....kddk.......',
+              '.....kDdk....kDdk.......',
+              '....kDDdk....kkkk.......',
+              '....kkkk................',
+            ],
+          ],
+          [0, 0, -1, 0],
+          (cv, idx) => {
+            // 巨剑刃口流光
+            if (idx === 2) {
+              cv[2][21] = 'w';
+              cv[3][20] = 'w';
+            }
+          }
+        ),
+      },
+    ];
+
+    /* =========================================================================
+       4. 16×16 逐像素地砖（供实机场景小窗使用）
+    ========================================================================= */
+    const TILE_FLOOR = [
+      'ddDdDDDDDDDDdDdd',
+      'dDDDDDDDDDDDDDDd',
+      'DDDDDDDDDDsDDDDD',
+      'DDDDDDDDDDDDDDDD',
+      'DDDDDDdDDDDDDDDD',
+      'dDDDDDDDDDDDDDDd',
+      'ddDdDDDDDDDDdDdd',
+      'kkkkkkkkkkkkkkkk',
+      'DDDDdDddddDdDDDD',
+      'DDDDDDDDDDDDDDDD',
+      'DsDDDDDDDDDDDDDD',
+      'DDDDDDDDDDDdDDDD',
+      'DDDDDDDDDDDDDDDD',
+      'DDDDDDDDDDDDsDDD',
+      'DDDDdDddddDdDDDD',
+      'kkkkkkkkkkkkkkkk',
+    ];
+
+    /* =========================================================================
+       5. 渲染引擎（严格整数像素绘制）
+    ========================================================================= */
+    const state = {
+      scale: 4,
+      showGrid: false,
+      playing: true,
+      bg: 'dungeon', // 'dungeon' | 'checker' | 'parchment'
+      frame: 0,
+    };
+
+    function drawPixelMatrix(ctx, matrix, ox, oy, scale, showGrid = false) {
+      const h = matrix.length;
+      const w = matrix[0].length;
+      for (let y = 0; y < h; y++) {
+        const row = matrix[y];
+        for (let x = 0; x < w; x++) {
+          const hex = PALETTE[row[x]];
+          if (!hex) continue;
+          ctx.fillStyle = hex;
+          ctx.fillRect(ox + x * scale, oy + y * scale, scale, scale);
+        }
+      }
+      if (showGrid && scale >= 3) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x++) {
+          ctx.moveTo(ox + x * scale + 0.5, oy);
+          ctx.lineTo(ox + x * scale + 0.5, oy + h * scale);
+        }
+        for (let y = 0; y <= h; y++) {
+          ctx.moveTo(ox, oy + y * scale + 0.5);
+          ctx.lineTo(ox + w * scale, oy + y * scale + 0.5);
+        }
+        ctx.stroke();
+      }
+    }
+
+    function bgClass() {
+      if (state.bg === 'checker') return 'bg-checker';
+      if (state.bg === 'parchment') return 'bg-[#ebe1cd]';
+      return 'bg-[#191d29]';
+    }
+
+    function buildUI() {
+      // 调色板
+      const pBar = document.getElementById('palette-bar');
+      pBar.innerHTML = PALETTE_GROUPS.map(g => `
+        <div class="flex flex-col items-center gap-1 p-1 rounded bg-[var(--background)] border border-[var(--border)]">
+          <div class="w-full h-5 rounded-sm border border-black/30" style="background:${PALETTE[g.key]}"></div>
+          <span class="text-[10px] font-mono text-[var(--muted-foreground)]">${g.name}</span>
+        </div>
+      `).join('');
+
+      // 角色卡片
+      const hGrid = document.getElementById('heroes-grid');
+      hGrid.innerHTML = HEROES.map(h => `
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm" style="color:${h.accent}">${h.name}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${h.role}</div>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">24×24</span>
+          </div>
+
+          <div class="hero-stage ${bgClass()} rounded-lg border border-[var(--border)] min-h-[144px] flex items-center justify-center p-3 overflow-auto">
+            <canvas id="hero-cv-${h.id}" data-hero="${h.id}"></canvas>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>武器：${h.weapon}</span>
+            <div class="flex gap-1">
+              ${[0,1,2,3].map(f => `<button data-setframe="${f}" class="btn-step px-1.5 py-0.5 rounded border border-[var(--border)] font-mono hover:border-[var(--primary)]">F${f+1}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // 技能图标卡片
+      const iGrid = document.getElementById('icons-grid');
+      iGrid.innerHTML = SKILL_ICONS.map(ic => `
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-bold text-xs">${ic.name}</span>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border" style="color:${ic.tierColor};border-color:${ic.tierColor}55">${ic.tier}</span>
+          </div>
+          <div class="icon-stage ${bgClass()} rounded-lg border border-[var(--border)] min-h-[96px] flex items-center justify-center p-2 overflow-auto">
+            <canvas id="icon-cv-${ic.id}" data-icon="${ic.id}"></canvas>
+          </div>
+          <div class="text-[11px] text-[var(--muted-foreground)] leading-snug">${ic.desc}</div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.btn-step').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.playing = false;
+          state.frame = Number(btn.dataset.setframe);
+          syncButtons();
+          renderSprites();
+        });
+      });
+    }
+
+    function renderSprites() {
+      const s = state.scale;
+      HEROES.forEach(h => {
+        const cv = document.getElementById(`hero-cv-${h.id}`);
+        cv.width = 24 * s;
+        cv.height = 24 * s;
+        const ctx = cv.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        drawPixelMatrix(ctx, h.frames[state.frame], 0, 0, s, state.showGrid);
+      });
+
+      SKILL_ICONS.forEach(ic => {
+        const cv = document.getElementById(`icon-cv-${ic.id}`);
+        cv.width = 16 * s;
+        cv.height = 16 * s;
+        const ctx = cv.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        drawPixelMatrix(ctx, ic.pixels, 0, 0, s, state.showGrid);
+      });
+    }
+
+    /* ==================== 实机 3× 整数缩放拼合小窗 ==================== */
+    let sceneTick = 0;
+    function renderScenePreview() {
+      const cv = document.getElementById('scene-preview');
+      const ctx = cv.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      // 离屏逻辑画布 320×148（严格 1× 逻辑像素，最后 3× 整数放大）
+      const lw = 320, lh = 148;
+      if (!renderScenePreview.buf) {
+        renderScenePreview.buf = document.createElement('canvas');
+        renderScenePreview.buf.width = lw;
+        renderScenePreview.buf.height = lh;
+      }
+      const bctx = renderScenePreview.buf.getContext('2d');
+      bctx.imageSmoothingEnabled = false;
+
+      // 1. 铺 16×16 像素地砖
+      for (let ty = 0; ty < Math.ceil(lh / 16); ty++) {
+        for (let tx = 0; tx < Math.ceil(lw / 16); tx++) {
+          drawPixelMatrix(bctx, TILE_FLOOR, tx * 16, ty * 16, 1, false);
+        }
+      }
+      // 轻压暗一层地砖让角色更跳脱
+      bctx.fillStyle = 'rgba(15, 18, 28, 0.42)';
+      bctx.fillRect(0, 0, lw, lh);
+
+      // 2. 中央像素传送门光圈
+      const px = 160, py = 54;
+      bctx.strokeStyle = '#38b87c';
+      bctx.lineWidth = 1;
+      bctx.strokeRect(px - 18, py - 14, 36, 28);
+      bctx.fillStyle = 'rgba(56, 184, 124, 0.16)';
+      bctx.fillRect(px - 17, py - 13, 34, 26);
+
+      // 3. 三位 24×24 像素角色站位/奔跑
+      const bobX = Math.round(Math.sin(sceneTick * 0.08) * 6);
+      drawPixelMatrix(bctx, HEROES[0].frames[state.frame], 88 + bobX, 38, 1);
+      drawPixelMatrix(bctx, HEROES[1].frames[(state.frame + 1) % 4], 148, 42, 1);
+      drawPixelMatrix(bctx, HEROES[2].frames[(state.frame + 2) % 4], 208 - bobX, 38, 1);
+
+      // 4. 左上角像素血盾条（A 型 HUD）
+      bctx.fillStyle = '#14101d';
+      bctx.fillRect(6, 6, 86, 18);
+      bctx.fillStyle = '#262038';
+      bctx.fillRect(7, 7, 84, 16);
+      bctx.fillStyle = '#e03c52';
+      bctx.fillRect(10, 10, 52, 5);
+      bctx.fillStyle = '#ff8c7a';
+      bctx.fillRect(10, 10, 52, 1);
+      bctx.fillStyle = '#4ca3e8';
+      bctx.fillRect(63, 10, 18, 5);
+      bctx.fillStyle = '#ffd966';
+      bctx.fillRect(10, 17, 36, 3);
+
+      // 5. 底部《杀戮尖塔》式像素四牌堆 + 横排手牌（严格像素边框，无「点火」字样）
+      // 抽牌堆（左下）
+      bctx.fillStyle = '#14101d';
+      bctx.fillRect(10, 114, 24, 26);
+      bctx.fillStyle = '#2b5ca8';
+      bctx.fillRect(12, 116, 20, 22);
+      bctx.fillStyle = '#8fe2ff';
+      bctx.fillRect(14, 118, 16, 2);
+
+      // 三张手牌（中下，最右张满能抬升 4px 高光）
+      const cards = [
+        { icon: SKILL_ICONS[2].pixels, pct: 0.55, ready: false, x: 96, border: '#4ca3e8' },
+        { icon: SKILL_ICONS[5].pixels, pct: 0.82, ready: false, x: 142, border: '#38b87c' },
+        { icon: SKILL_ICONS[4].pixels, pct: 1.0,  ready: true,  x: 188, border: '#ffd966' },
+      ];
+      cards.forEach(c => {
+        const cy = c.ready ? 98 : 104;
+        bctx.fillStyle = '#14101d';
+        bctx.fillRect(c.x - 1, cy - 1, 36, 40);
+        bctx.fillStyle = c.ready ? '#ffd966' : c.border;
+        bctx.fillRect(c.x, cy, 34, 38);
+        bctx.fillStyle = '#1b1829';
+        bctx.fillRect(c.x + 2, cy + 2, 30, 34);
+        // 居中贴 16×16 技能图标
+        drawPixelMatrix(bctx, c.icon, c.x + 9, cy + 6, 1);
+        // 像素能量条
+        bctx.fillStyle = '#14101d';
+        bctx.fillRect(c.x + 4, cy + 27, 26, 5);
+        bctx.fillStyle = c.ready ? '#ffd966' : c.border;
+        bctx.fillRect(c.x + 5, cy + 28, Math.round(24 * c.pct), 3);
+      });
+
+      // 弃牌堆 + 消耗牌堆（右下）
+      bctx.fillStyle = '#14101d';
+      bctx.fillRect(262, 114, 24, 26);
+      bctx.fillStyle = '#63318f';
+      bctx.fillRect(264, 116, 20, 22);
+      bctx.fillStyle = '#dc9eff';
+      bctx.fillRect(266, 118, 16, 2);
+
+      // 消耗小堆
+      bctx.fillStyle = '#14101d';
+      bctx.fillRect(292, 120, 18, 20);
+      bctx.fillStyle = '#556078';
+      bctx.fillRect(294, 122, 14, 16);
+
+      // 整数 3× 放大贴到主 Canvas
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(renderScenePreview.buf, 0, 0, lw * 3, lh * 3);
+    }
+
+    /* ==================== 导出无损 1× PNG Sprite Sheet ==================== */
+    function exportSpriteSheet() {
+      const sheet = document.createElement('canvas');
+      sheet.width = 128; // 8 icons * 16px = 128px; 4 frames * 24px = 96px
+      sheet.height = 24 * 3 + 16; // 3 rows of 24x24 heroes + 1 row of 16x16 icons
+      const ctx = sheet.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      HEROES.forEach((h, row) => {
+        h.frames.forEach((f, col) => {
+          drawPixelMatrix(ctx, f, col * 24, row * 24, 1, false);
+        });
+      });
+      SKILL_ICONS.forEach((ic, col) => {
+        drawPixelMatrix(ctx, ic.pixels, col * 16, 72, 1, false);
+      });
+
+      const a = document.createElement('a');
+      a.download = 'astral_reliquary_spritesheet_1x.png';
+      a.href = sheet.toDataURL('image/png');
+      a.click();
+    }
+
+    /* ==================== 按钮与主循环 ==================== */
+    function syncButtons() {
+      document.querySelectorAll('.btn-scale').forEach(b => {
+        const active = Number(b.dataset.scale) === state.scale;
+        b.className = `btn-scale px-2 py-1 rounded font-mono font-bold ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+      });
+      document.querySelectorAll('.btn-bg').forEach(b => {
+        const active = b.dataset.bg === state.bg;
+        b.className = `btn-bg px-2.5 py-1 rounded border text-xs font-semibold ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'border-[var(--border)] bg-[var(--background)]'}`;
+      });
+      document.getElementById('btn-grid').textContent = `像素网格: ${state.showGrid ? '开' : '关'}`;
+      document.getElementById('btn-anim').textContent = state.playing ? '⏸ 暂停动画' : '▶ 播放动画';
+
+      document.querySelectorAll('.hero-stage, .icon-stage').forEach(el => {
+        el.className = el.className.replace(/bg-checker|bg-\[#ebe1cd\]|bg-\[#191d29\]/g, '').trim() + ' ' + bgClass();
+      });
+    }
+
+    document.querySelectorAll('.btn-scale').forEach(b => {
+      b.addEventListener('click', () => { state.scale = Number(b.dataset.scale); syncButtons(); renderSprites(); });
+    });
+    document.querySelectorAll('.btn-bg').forEach(b => {
+      b.addEventListener('click', () => { state.bg = b.dataset.bg; syncButtons(); });
+    });
+    document.getElementById('btn-grid').addEventListener('click', () => {
+      state.showGrid = !state.showGrid; syncButtons(); renderSprites();
+    });
+    document.getElementById('btn-anim').addEventListener('click', () => {
+      state.playing = !state.playing; syncButtons();
+    });
+    document.getElementById('btn-export').addEventListener('click', exportSpriteSheet);
+
+    buildUI();
+    syncButtons();
+    renderSprites();
+    renderScenePreview();
+
+    setInterval(() => {
+      if (state.playing) {
+        state.frame = (state.frame + 1) % 4;
+        sceneTick++;
+        renderSprites();
+        renderScenePreview();
+      }
+    }, 220);
+  </script>
+</body>
+</html>

@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《代号：星界秘匣》像素技能特效与 Unity 动效实验室</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-4 md:p-6">
+  <div class="max-w-7xl mx-auto space-y-5">
+
+    <!-- 顶栏 -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight">像素技能特效实验室 · 序列帧 + 像素粒子 + Unity 打击动效</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          所有特效均在 1× 逻辑像素网格上渲染（色温阶梯衰减、整数像素粒子、无半透明糊边），完整对应 Unity 2D Animator + Particle System 工作流。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+          <button data-speed="1" class="btn-speed px-2.5 py-1 rounded font-mono font-bold">1.0× 常速</button>
+          <button data-speed="0.35" class="btn-speed px-2.5 py-1 rounded font-mono font-bold">0.35× 慢放</button>
+        </div>
+        <button id="btn-particles" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold">✨ 粒子层: 开</button>
+        <button id="btn-juice" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold">💥 震屏+白闪: 开</button>
+        <button id="btn-export-vfx" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 transition">
+          ⬇ 导出 1× 特效序列帧 PNG
+        </button>
+      </div>
+    </header>
+
+    <!-- 一、交互式实机释放测试场 -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold">一、实机交互测试场（点击下方技能或直接点击画布释放）</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">包含：逐帧像素主体 + 整数像素粒子系统 + 受击纯白闪帧（Hit Flash）+ 整数像素震屏 + 像素伤害跳字。</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button data-cast="meteor" class="btn-cast px-3 py-1.5 rounded-lg font-semibold border border-orange-500/70 bg-orange-500/20 text-orange-400 hover:bg-orange-500/30">☄️ 陨石下砸</button>
+          <button data-cast="slash" class="btn-cast px-3 py-1.5 rounded-lg font-semibold border border-amber-500/60 bg-amber-500/15 text-amber-500 hover:bg-amber-500/25">⚔️ 星陨斩击</button>
+          <button data-cast="nova" class="btn-cast px-3 py-1.5 rounded-lg font-semibold border border-rose-500/60 bg-rose-500/15 text-rose-500 hover:bg-rose-500/25">☀️ 日冕反震</button>
+          <button data-cast="summon" class="btn-cast px-3 py-1.5 rounded-lg font-semibold border border-emerald-500/60 bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25">🌀 灵契召唤阵</button>
+          <button data-cast="poison" class="btn-cast px-3 py-1.5 rounded-lg font-semibold border border-purple-500/60 bg-purple-500/15 text-purple-500 hover:bg-purple-500/25">🧪 蚀毒爆裂</button>
+          <button id="btn-auto" class="px-3 py-1.5 rounded-lg font-semibold border border-[var(--border)] bg-[var(--background)]">🔁 自动连放: 开</button>
+        </div>
+      </div>
+
+      <div class="w-full overflow-x-auto flex justify-center bg-[#0d1017] rounded-lg p-3 border border-[var(--border)]">
+        <canvas id="arena-cv" width="960" height="450" class="max-w-full h-auto rounded border border-slate-700 cursor-crosshair"></canvas>
+      </div>
+    </section>
+
+    <!-- 二、5 组特效逐帧拆解 + Unity 对应参数 -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div>
+        <h2 class="text-sm font-bold">二、5 组特效 1× 序列帧逐帧拆解与 Unity 复用配置</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">以下每一格都是真正 1× 像素序列帧放大 2× 展示，右上角附对应的 Unity 组件配置建议。</p>
+      </div>
+      <div id="breakdown-grid" class="grid grid-cols-1 xl:grid-cols-2 gap-4"></div>
+    </section>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 受限 28 色调色板（与角色/图标完全同源）
+    ========================================================================= */
+    const C = {
+      outline: '#14101d',
+      darkBg:  '#1b1829',
+      // 星蓝
+      b0: '#1b3358', b1: '#2b5ca8', b2: '#4ca3e8', b3: '#8fe2ff', white: '#f5fbff',
+      // 鎏金
+      g0: '#5e3418', g1: '#a86424', g2: '#e5a632', g3: '#ffd966', y0: '#fff6c4',
+      // 灵契翡翠
+      e0: '#143d33', e1: '#1e7356', e2: '#38b87c', e3: '#8cf0a8',
+      // 绯红
+      r0: '#4a1426', r1: '#992138', r2: '#e03c52', r3: '#ff8c7a',
+      // 秘紫
+      v0: '#2f1847', v1: '#63318f', v2: '#a05cd6', v3: '#dc9eff',
+      // 铁灰
+      d0: '#2d3345', d1: '#556078', d2: '#8d9cb5', d3: '#cbd6e6',
+    };
+
+    /* 辅助：在 1× 离屏画布画整数像素点/圆/弧 */
+    function makeBuf(w, h) {
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      return { cv, ctx, w, h };
+    }
+    function px(ctx, x, y, color, size = 1) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), size, size);
+    }
+
+    /* =========================================================================
+       2. 生成 4 组传统逐帧像素特效（1× 离屏帧数组，可直接打包导出 PNG）
+    ========================================================================= */
+
+    // ① 星陨斩击（48×32，6帧）
+    function buildSlashFrames() {
+      const frames = [];
+      for (let f = 0; f < 6; f++) {
+        const { cv, ctx, w, h } = makeBuf(48, 32);
+        const cx = 16, cy = 18;
+        if (f === 0) {
+          // 蓄力星芒
+          px(ctx, 10, 8, C.g2, 2);
+          px(ctx, 9, 8, C.y0, 1); px(ctx, 12, 8, C.y0, 1);
+          px(ctx, 10, 6, C.y0, 1); px(ctx, 10, 11, C.y0, 1);
+          px(ctx, 10, 8, C.white, 1);
+        } else {
+          // 弧线挥砍（前快后慢 + 色温衰减 + 镂空碎裂）
+          const startAng = -1.35 + (f - 1) * 0.28;
+          const endAng   = Math.min(1.15, -0.1 + f * 0.42);
+          const outerR   = 22 + (f === 2 ? 2 : 0);
+          const thick    = f === 1 ? 8 : f === 2 ? 7 : Math.max(2, 7 - f);
+
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const dx = (x - cx) * 0.85;
+              const dy = (y - cy) * 1.12;
+              const dist = Math.hypot(dx, dy);
+              const ang = Math.atan2(dy, dx);
+              if (ang < startAng || ang > endAng) continue;
+              const t = (ang - startAng) / Math.max(0.01, endAng - startAng);
+              const localThick = thick * (0.25 + 0.75 * Math.pow(t, 0.7));
+              const innerR = outerR - localThick;
+              if (dist >= innerR && dist <= outerR) {
+                // 尾帧镂空碎裂（确定性像素棋盘镂空）
+                if (f >= 4 && ((x * 7 + y * 13 + f) % (f === 4 ? 3 : 2) === 0)) continue;
+                const edgeRatio = (dist - innerR) / Math.max(1, localThick);
+                let col;
+                if (f === 1) {
+                  col = edgeRatio > 0.55 ? C.white : edgeRatio > 0.25 ? C.y0 : C.g3;
+                } else if (f === 2) {
+                  col = edgeRatio > 0.65 ? C.y0 : edgeRatio > 0.35 ? C.g3 : C.b3;
+                } else if (f === 3) {
+                  col = edgeRatio > 0.55 ? C.g2 : edgeRatio > 0.25 ? C.b2 : C.b1;
+                } else {
+                  col = edgeRatio > 0.45 ? C.b2 : C.b0;
+                }
+                px(ctx, x, y, col);
+              }
+            }
+          }
+          // 刃尖星闪
+          if (f === 1 || f === 2) {
+            const tipX = Math.round(cx + Math.cos(endAng) * outerR / 0.85);
+            const tipY = Math.round(cy + Math.sin(endAng) * outerR / 1.12);
+            px(ctx, tipX - 2, tipY, C.white, 5);
+            px(ctx, tipX, tipY - 2, C.white, 1);
+            px(ctx, tipX, tipY + 2, C.white, 1);
+          }
+        }
+        frames.push(cv);
+      }
+      return frames;
+    }
+
+    // ② 日冕反震（48×48，7帧）
+    function buildNovaFrames() {
+      const frames = [];
+      for (let f = 0; f < 7; f++) {
+        const { cv, ctx, w, h } = makeBuf(48, 48);
+        const cx = 24, cy = 24;
+        if (f === 0) {
+          // 聚能收缩核
+          for (let y = 16; y <= 32; y++) {
+            for (let x = 16; x <= 32; x++) {
+              const d = Math.hypot(x - cx, y - cy);
+              if (d <= 5) px(ctx, x, y, d <= 2 ? C.white : d <= 3.5 ? C.y0 : C.g3);
+            }
+          }
+        } else {
+          const rOuter = 6 + f * 3.0;
+          const width  = f <= 2 ? 5.5 : Math.max(1.5, 6 - f * 0.75);
+          const rInner = Math.max(0, rOuter - width);
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const d = Math.hypot(x - cx, y - cy);
+              const ang = Math.atan2(y - cy, x - cx);
+              // 外环日冕尖刺调制
+              const spike = Math.sin(ang * 8 + f * 0.6) * (f <= 3 ? 1.8 : 1.0);
+              const dd = d - spike;
+              if (dd >= rInner && dd <= rOuter) {
+                if (f >= 5 && ((x * 5 + y * 11 + f) % 2 === 0)) continue;
+                const ratio = (dd - rInner) / Math.max(1, rOuter - rInner);
+                let col;
+                if (f === 1) col = ratio > 0.4 ? C.white : C.y0;
+                else if (f === 2) col = ratio > 0.6 ? C.y0 : ratio > 0.28 ? C.g3 : C.r3;
+                else if (f === 3) col = ratio > 0.55 ? C.g2 : ratio > 0.25 ? C.r2 : C.r1;
+                else if (f === 4) col = ratio > 0.5 ? C.r2 : C.r1;
+                else col = ratio > 0.4 ? C.r1 : C.r0;
+                px(ctx, x, y, col);
+              }
+              // 内层余震环
+              if (f >= 2 && f <= 4) {
+                const r2 = rOuter * 0.55;
+                if (Math.abs(d - r2) <= 0.8) px(ctx, x, y, f === 2 ? C.y0 : C.g2);
+              }
+            }
+          }
+        }
+        frames.push(cv);
+      }
+      return frames;
+    }
+
+    // ③ 灵契召唤阵（48×48，8帧）
+    function buildSummonFrames() {
+      const frames = [];
+      for (let f = 0; f < 8; f++) {
+        const { cv, ctx, w, h } = makeBuf(48, 48);
+        const cx = 24, cy = 30; // 地面透视椭圆中心
+        const rx = 18, ry = 9;
+        // 1. 地面透视符文椭圆环
+        for (let a = 0; a < 72; a++) {
+          const ang = (a / 72) * Math.PI * 2 + f * 0.2;
+          const x = Math.round(cx + Math.cos(ang) * rx);
+          const y = Math.round(cy + Math.sin(ang) * ry);
+          const bright = (a + f * 3) % 9 < 3;
+          px(ctx, x, y, bright ? C.e3 : C.e2);
+          // 内圈
+          const x2 = Math.round(cx + Math.cos(-ang) * (rx * 0.62));
+          const y2 = Math.round(cy + Math.sin(-ang) * (ry * 0.62));
+          px(ctx, x2, y2, bright ? C.white : C.e1);
+        }
+        // 2. 旋转四角星阵节点
+        for (let k = 0; k < 4; k++) {
+          const ang = k * Math.PI / 2 + f * 0.25;
+          const nx = Math.round(cx + Math.cos(ang) * (rx * 0.85));
+          const ny = Math.round(cy + Math.sin(ang) * (ry * 0.85));
+          px(ctx, nx, ny, C.white, 2);
+        }
+        // 3. 中央爆发光柱（第 1..5 帧由窄变宽再收细）
+        const colW = [2, 8, 12, 10, 6, 4, 2, 0][f];
+        if (colW > 0) {
+          const half = Math.floor(colW / 2);
+          for (let y = 4; y <= cy + 2; y++) {
+            for (let dx = -half; dx <= half; dx++) {
+              const edge = Math.abs(dx) / Math.max(1, half);
+              if (y < 10 && ((y + dx + f) % 2 === 0)) continue;
+              const col = edge < 0.35 ? C.white : edge < 0.7 ? C.e3 : C.e2;
+              px(ctx, cx + dx, y, col);
+            }
+          }
+        }
+        frames.push(cv);
+      }
+      return frames;
+    }
+
+    // ④ 蚀毒爆裂（32×32，6帧）
+    function buildPoisonFrames() {
+      const frames = [];
+      for (let f = 0; f < 6; f++) {
+        const { cv, ctx, w, h } = makeBuf(32, 32);
+        const cx = 16, cy = 18;
+        if (f === 0) {
+          // 落地压缩毒球
+          for (let y = 12; y <= 24; y++) {
+            for (let x = 10; x <= 22; x++) {
+              const d = Math.hypot((x - cx) * 0.9, (y - cy) * 1.2);
+              if (d <= 5) px(ctx, x, y, d <= 2 ? C.e3 : d <= 3.8 ? C.e2 : C.v2);
+            }
+          }
+        } else {
+          // 地面毒潭椭圆
+          const poolR = Math.min(13, 5 + f * 2.2);
+          for (let y = 12; y <= 28; y++) {
+            for (let x = 2; x <= 30; x++) {
+              const d = Math.hypot((x - cx) / poolR, (y - (cy + 3)) / (poolR * 0.45));
+              if (d <= 1.0) {
+                if (f === 5 && ((x + y) % 2 === 0)) continue;
+                px(ctx, x, y, d < 0.45 ? C.e2 : d < 0.8 ? C.e1 : C.v1);
+              }
+            }
+          }
+          // 向上飞溅水花（第 1..3 帧）
+          if (f <= 3) {
+            const dirs = [[-1.1, -1.6], [-0.4, -2.1], [0.5, -2.0], [1.2, -1.5], [-1.5, -0.7], [1.5, -0.8]];
+            dirs.forEach(([vx, vy], i) => {
+              const sx = Math.round(cx + vx * f * 3.1);
+              const sy = Math.round(cy + vy * f * 2.6 + f * f * 0.8);
+              px(ctx, sx, sy, f === 1 ? C.e3 : i % 2 ? C.v3 : C.e2, f === 1 ? 2 : 1);
+            });
+          }
+          // 毒气泡破裂（第 3..5 帧）
+          if (f >= 3) {
+            const bx = cx - 5 + (f - 3) * 4;
+            const by = cy - 2 - (f - 3) * 2;
+            px(ctx, bx, by, C.e3); px(ctx, bx + 2, by, C.e3);
+            px(ctx, bx + 1, by - 1, C.white); px(ctx, bx + 1, by + 1, C.e2);
+          }
+        }
+        frames.push(cv);
+      }
+      return frames;
+    }
+
+    // ⑤ 陨石下砸核心撞击序列帧（48×48，7帧：预警→压顶→炽白爆裂→冲击波→焦坑冷却）
+    function buildMeteorFrames() {
+      const frames = [];
+      for (let f = 0; f < 7; f++) {
+        const { cv, ctx } = makeBuf(48, 48);
+        const cx = 24, cy = 30;
+        if (f === 0) {
+          // 地面像素预警椭圆
+          for (let a = 0; a < 48; a++) {
+            const ang = (a / 48) * Math.PI * 2;
+            px(ctx, cx + Math.cos(ang) * 14, cy + Math.sin(ang) * 7, a % 3 === 0 ? C.g3 : C.r2);
+          }
+        } else if (f === 1) {
+          // 陨石贴地压顶瞬间
+          for (let a = 0; a < 48; a++) {
+            const ang = (a / 48) * Math.PI * 2;
+            px(ctx, cx + Math.cos(ang) * 13, cy + Math.sin(ang) * 6, C.g3);
+          }
+          for (let y = 10; y <= 26; y++) {
+            for (let x = 14; x <= 30; x++) {
+              const d = Math.hypot(x - 22, y - 18);
+              if (d <= 7) px(ctx, x, y, d <= 2.5 ? C.y0 : d <= 4.5 ? C.r3 : C.d0);
+            }
+          }
+          px(ctx, 13, 10, C.g3, 2); px(ctx, 11, 7, C.r2, 2);
+        } else if (f === 2) {
+          // 撞击炽白爆裂核心
+          for (let y = 10; y <= 40; y++) {
+            for (let x = 6; x <= 42; x++) {
+              const d = Math.hypot((x - cx) * 0.85, (y - cy) * 1.15);
+              if (d <= 14) px(ctx, x, y, d <= 5 ? C.white : d <= 9 ? C.y0 : d <= 12 ? C.g3 : C.r2);
+            }
+          }
+        } else {
+          // 冲击波扩散 + 焦土熔岩坑
+          const r = 10 + (f - 2) * 3.5;
+          const fadeRock = f >= 5;
+          for (let y = 20; y <= 40; y++) {
+            for (let x = 8; x <= 40; x++) {
+              const d = Math.hypot((x - cx) / 11, (y - cy) / 5.5);
+              if (d <= 1.0) {
+                const hot = d < 0.55 && ((x + y) % 2 === 0);
+                px(ctx, x, y, hot ? (f === 3 ? C.y0 : f === 4 ? C.g2 : C.r1) : C.outline);
+              }
+            }
+          }
+          if (f <= 5) {
+            for (let a = 0; a < 56; a++) {
+              const ang = (a / 56) * Math.PI * 2;
+              if (fadeRock && a % 2 === 0) continue;
+              const rx = cx + Math.cos(ang) * r;
+              const ry = cy + Math.sin(ang) * (r * 0.52);
+              px(ctx, rx, ry, f === 3 ? C.y0 : f === 4 ? C.g3 : C.r2);
+            }
+          }
+        }
+        frames.push(cv);
+      }
+      return frames;
+    }
+
+    const VFX_DEFS = {
+      meteor: {
+        name: '陨石下砸', frames: buildMeteorFrames(), w: 48, h: 48, fps: 12,
+        unity: '预警圈 + 坠落尾迹粒子 + 2帧顿帧 + 弹跳碎石粒子 + 熔岩焦坑',
+        colorRamp: [C.white, C.y0, C.g3, C.r2, C.r0],
+        dmg: 320,
+      },
+      slash: {
+        name: '星陨斩击', frames: buildSlashFrames(), w: 48, h: 32, fps: 14,
+        unity: 'Animator (14fps) + Edge Burst 像素星屑粒子 + 2帧顿帧',
+        colorRamp: [C.white, C.y0, C.g3, C.b2, C.b0],
+        dmg: 148,
+      },
+      nova: {
+        name: '日冕反震', frames: buildNovaFrames(), w: 48, h: 48, fps: 13,
+        unity: 'Sprite Sheet + Circle 360° 爆发粒子 + Camera Impulse 震屏',
+        colorRamp: [C.white, C.y0, C.g2, C.r2, C.r0],
+        dmg: 215,
+      },
+      summon: {
+        name: '灵契召唤阵', frames: buildSummonFrames(), w: 48, h: 48, fps: 12,
+        unity: 'Loop Animator + Upward 灵焰上升粒子 + 2D Point Light 脉冲',
+        colorRamp: [C.white, C.e3, C.e2, C.e1, C.e0],
+        dmg: 96,
+      },
+      poison: {
+        name: '蚀毒爆裂', frames: buildPoisonFrames(), w: 32, h: 32, fps: 11,
+        unity: 'Splash Animator + Gravity 毒液粒子 + Sub-Emitter 毒气泡',
+        colorRamp: [C.e3, C.e2, C.v3, C.v2, C.v0],
+        dmg: 84,
+      },
+    };
+
+    /* =========================================================================
+       3. 渲染逐帧拆解卡片
+    ========================================================================= */
+    function renderBreakdown() {
+      const grid = document.getElementById('breakdown-grid');
+      grid.innerHTML = Object.entries(VFX_DEFS).map(([key, def]) => `
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-sm">${def.name} <span class="text-xs font-mono text-[var(--muted-foreground)]">(${def.w}×${def.h} · ${def.frames.length}帧)</span></div>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${def.unity}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 bg-[#121622] p-2 rounded-lg border border-[var(--border)] overflow-x-auto" id="strip-${key}"></div>
+        </div>
+      `).join('');
+
+      Object.entries(VFX_DEFS).forEach(([key, def]) => {
+        const strip = document.getElementById(`strip-${key}`);
+        def.frames.forEach((fcv, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex flex-col items-center gap-1 bg-[#1b2030] p-1 rounded border border-slate-700/70';
+          const c = document.createElement('canvas');
+          c.width = def.w * 2;
+          c.height = def.h * 2;
+          const ctx = c.getContext('2d');
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(fcv, 0, 0, c.width, c.height);
+          const lbl = document.createElement('span');
+          lbl.className = 'text-[10px] font-mono text-slate-400';
+          lbl.textContent = `F${idx + 1}`;
+          wrap.appendChild(c);
+          wrap.appendChild(lbl);
+          strip.appendChild(wrap);
+        });
+      });
+    }
+
+    /* =========================================================================
+       4. 实机交互测试场（320×150 逻辑像素 -> 3× 整数缩放 960×450）
+       含：像素粒子引擎 + 打击白闪 + 整数震屏 + 伤害跳字
+    ========================================================================= */
+    const state = {
+      speed: 1.0,
+      particlesOn: true,
+      juiceOn: true,
+      autoCast: true,
+    };
+
+    const LW = 320, LH = 150;
+    const logicBuf = makeBuf(LW, LH);
+    const arenaCv = document.getElementById('arena-cv');
+    const arenaCtx = arenaCv.getContext('2d');
+    arenaCtx.imageSmoothingEnabled = false;
+
+    const activeVfx = [];
+    const meteors = [];
+    const craters = [];
+    const particles = [];
+    const floatTexts = [];
+    let hitStop = 0;
+    let flashLight = 0;
+    let flashX = 0, flashY = 0;
+    let shakeTimer = 0;
+    let shakeMag = 0;
+    let dummyFlash = 0;
+    let autoTimer = 0;
+    let autoIdx = 0;
+    const autoSeq = ['meteor', 'slash', 'nova', 'summon', 'poison'];
+
+    const DUMMY = { x: 205, y: 78 };
+
+    function spawnParticles(kind, x, y) {
+      if (!state.particlesOn) return;
+      const ramp = VFX_DEFS[kind].colorRamp;
+      if (kind === 'slash') {
+        for (let i = 0; i < 18; i++) {
+          const ang = -1.2 + Math.random() * 2.3;
+          const spd = 24 + Math.random() * 52;
+          particles.push({
+            x: x + Math.cos(ang) * 14, y: y + Math.sin(ang) * 14,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 10,
+            g: 65, drag: 0.94, life: 0.25 + Math.random() * 0.28, maxLife: 0.5,
+            size: Math.random() > 0.7 ? 2 : 1, ramp,
+          });
+        }
+      } else if (kind === 'nova') {
+        for (let i = 0; i < 28; i++) {
+          const ang = (i / 28) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
+          const spd = 30 + Math.random() * 55;
+          particles.push({
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            g: 0, drag: 0.9, life: 0.3 + Math.random() * 0.25, maxLife: 0.55,
+            size: Math.random() > 0.65 ? 2 : 1, ramp,
+          });
+        }
+      } else if (kind === 'summon') {
+        for (let i = 0; i < 22; i++) {
+          particles.push({
+            x: x + (Math.random() - 0.5) * 32, y: y + 8 + (Math.random() - 0.5) * 10,
+            vx: (Math.random() - 0.5) * 10, vy: -(18 + Math.random() * 34),
+            g: -8, drag: 0.97, life: 0.45 + Math.random() * 0.4, maxLife: 0.85,
+            size: Math.random() > 0.75 ? 2 : 1, ramp,
+          });
+        }
+      } else if (kind === 'poison') {
+        for (let i = 0; i < 18; i++) {
+          const isBubble = i >= 11;
+          particles.push({
+            x: x + (Math.random() - 0.5) * 16, y: y + 2,
+            vx: isBubble ? (Math.random() - 0.5) * 6 : (Math.random() - 0.5) * 48,
+            vy: isBubble ? -(10 + Math.random() * 14) : -(25 + Math.random() * 35),
+            g: isBubble ? 0 : 110, drag: 0.96,
+            life: isBubble ? 0.65 : 0.4, maxLife: isBubble ? 0.65 : 0.4,
+            size: isBubble ? 2 : 1, ramp,
+          });
+        }
+      }
+    }
+
+    function castVfx(kind, tx = DUMMY.x, ty = DUMMY.y) {
+      if (kind === 'meteor') {
+        meteors.push({
+          tx: Math.round(tx), ty: Math.round(ty),
+          t: 0, warnDur: 0.14, impactT: 0.48,
+          sx: Math.round(tx - 64), sy: Math.round(ty - 92),
+          x: Math.round(tx - 64), y: Math.round(ty - 92),
+          trailAcc: 0,
+        });
+        return;
+      }
+      const def = VFX_DEFS[kind];
+      activeVfx.push({
+        kind, x: Math.round(tx), y: Math.round(ty),
+        t: 0, dur: def.frames.length / def.fps,
+      });
+      spawnParticles(kind, tx, ty);
+
+      if (state.juiceOn) {
+        shakeTimer = kind === 'nova' ? 0.16 : 0.09;
+        shakeMag   = kind === 'nova' ? 3 : 2;
+        if (Math.hypot(tx - DUMMY.x, ty - DUMMY.y) < 42) {
+          dummyFlash = 0.10;
+          const val = def.dmg + Math.floor(Math.random() * 19 - 9);
+          floatTexts.push({
+            x: DUMMY.x + (Math.random() - 0.5) * 10,
+            y: DUMMY.y - 16,
+            vy: -24,
+            text: String(val),
+            color: def.colorRamp[1],
+            life: 0.65,
+          });
+        }
+      }
+    }
+
+    function triggerMeteorImpact(tx, ty) {
+      const def = VFX_DEFS.meteor;
+      // 播撞击爆裂后的序列帧（跳过预警前两帧，直接从第 3 帧炽白爆裂开始）
+      activeVfx.push({
+        kind: 'meteor', x: tx, y: ty - 6,
+        t: 2 / def.fps, dur: def.frames.length / def.fps,
+      });
+      craters.push({ x: tx, y: ty, t: 0, dur: 2.2, emberAcc: 0 });
+      flashLight = 0.35;
+      flashX = tx; flashY = ty;
+
+      if (state.particlesOn) {
+        // 1) 炽热火星爆发
+        for (let i = 0; i < 24; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 20 + Math.random() * 62;
+          particles.push({
+            x: tx, y: ty - 2,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd * 0.6 - 26,
+            g: 95, drag: 0.94, bounce: 0.2, groundY: ty + 4 + (Math.random() - 0.5) * 10,
+            life: 0.32 + Math.random() * 0.3, maxLife: 0.62,
+            size: Math.random() > 0.65 ? 2 : 1, ramp: def.colorRamp,
+          });
+        }
+        // 2) 物理弹跳焦岩碎石（与体素版同步！）
+        const rockRamp = [C.r3, C.g1, C.d1, C.d0];
+        for (let i = 0; i < 24; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 22 + Math.random() * 54;
+          particles.push({
+            x: tx + (Math.random() - 0.5) * 8, y: ty - 3,
+            vx: Math.cos(ang) * spd, vy: -(32 + Math.random() * 44),
+            g: 165, drag: 0.98, bounce: 0.48, groundY: ty + 3 + (Math.random() - 0.5) * 12,
+            life: 0.85 + Math.random() * 0.55, maxLife: 1.4,
+            size: Math.random() > 0.5 ? 2 : 1, ramp: rockRamp,
+          });
+        }
+      }
+
+      if (state.juiceOn) {
+        hitStop = 0.045; // 2 帧打击顿帧
+        shakeTimer = 0.24;
+        shakeMag = 4;
+        if (Math.hypot(tx - DUMMY.x, ty - DUMMY.y) < 48) {
+          dummyFlash = 0.14;
+          const val = def.dmg + Math.floor(Math.random() * 31 - 15);
+          floatTexts.push({
+            x: DUMMY.x + (Math.random() - 0.5) * 8,
+            y: DUMMY.y - 18,
+            vy: -28,
+            text: `${val}!`,
+            color: C.y0,
+            life: 0.8,
+          });
+        }
+      }
+    }
+
+    function drawPixelMeteor(ctx, x, y, t) {
+      const cx = Math.round(x), cy = Math.round(y);
+      const pulse = Math.floor(t * 20) % 2 === 0;
+      for (let dy = -6; dy <= 6; dy++) {
+        for (let dx = -6; dx <= 6; dx++) {
+          const d = Math.hypot(dx, dy);
+          if (d > 6.2) continue;
+          let col;
+          if (d <= 2.3) col = pulse ? C.white : C.y0;
+          else if (d <= 4.0) col = ((dx + dy) % 2 === 0) ? C.g3 : C.r3;
+          else if (d <= 5.2) col = C.d0;
+          else col = C.outline;
+          px(ctx, cx + dx, cy + dy, col);
+        }
+      }
+    }
+
+    function drawDummy(ctx, x, y, flash) {
+      // 简单 16×20 像素靶子精英怪
+      const ox = Math.round(x - 8), oy = Math.round(y - 12);
+      ctx.fillStyle = 'rgba(10,12,18,0.55)';
+      ctx.fillRect(ox + 2, oy + 18, 12, 3);
+      if (flash > 0) {
+        // Unity 受击白闪 Shader 效果（整块纯白剪影）
+        ctx.fillStyle = C.white;
+        ctx.fillRect(ox + 3, oy + 1, 10, 17);
+        ctx.fillRect(ox + 1, oy + 5, 14, 9);
+        return;
+      }
+      ctx.fillStyle = C.outline;
+      ctx.fillRect(ox + 2, oy, 12, 19);
+      ctx.fillRect(ox, oy + 4, 16, 11);
+      ctx.fillStyle = C.r1;
+      ctx.fillRect(ox + 3, oy + 2, 10, 15);
+      ctx.fillRect(ox + 1, oy + 5, 14, 9);
+      ctx.fillStyle = C.r2;
+      ctx.fillRect(ox + 4, oy + 3, 8, 6);
+      // 精英金冠
+      ctx.fillStyle = C.g3;
+      ctx.fillRect(ox + 4, oy - 2, 2, 2);
+      ctx.fillRect(ox + 7, oy - 3, 2, 3);
+      ctx.fillRect(ox + 10, oy - 2, 2, 2);
+      // 眼睛
+      ctx.fillStyle = C.y0;
+      ctx.fillRect(ox + 4, oy + 7, 2, 2);
+      ctx.fillRect(ox + 10, oy + 7, 2, 2);
+    }
+
+    function drawHeroStub(ctx, x, y, t) {
+      const bob = Math.sin(t * 6) > 0 ? 0 : -1;
+      const ox = Math.round(x - 6), oy = Math.round(y - 10 + bob);
+      ctx.fillStyle = 'rgba(10,12,18,0.55)';
+      ctx.fillRect(ox + 1, Math.round(y + 7), 10, 3);
+      ctx.fillStyle = C.outline;
+      ctx.fillRect(ox + 1, oy, 10, 17);
+      ctx.fillStyle = C.b1;
+      ctx.fillRect(ox + 2, oy + 1, 8, 14);
+      ctx.fillStyle = C.b2;
+      ctx.fillRect(ox + 3, oy + 2, 6, 5);
+      ctx.fillStyle = C.g3;
+      ctx.fillRect(ox + 3, oy + 9, 6, 2);
+      ctx.fillStyle = '#f7cfb2';
+      ctx.fillRect(ox + 4, oy + 4, 4, 3);
+    }
+
+    let lastTs = performance.now();
+    let elapsed = 0;
+
+    function tick(now) {
+      const rawDt = Math.max(0, Math.min(0.05, (now - lastTs) / 1000));
+      lastTs = now;
+      if (hitStop > 0) {
+        hitStop = Math.max(0, hitStop - rawDt);
+        requestAnimationFrame(tick);
+        return;
+      }
+      const dt = rawDt * state.speed;
+      elapsed += dt;
+
+      if (state.autoCast) {
+        autoTimer += dt;
+        if (autoTimer >= 1.45) {
+          autoTimer = 0;
+          castVfx(autoSeq[autoIdx % autoSeq.length], DUMMY.x, DUMMY.y);
+          autoIdx++;
+        }
+      }
+
+      if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - rawDt);
+      if (dummyFlash > 0) dummyFlash = Math.max(0, dummyFlash - rawDt);
+      if (flashLight > 0) flashLight = Math.max(0, flashLight - dt);
+
+      // 更新陨石四阶段坠落
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        m.t += dt;
+        if (m.t >= m.warnDur && m.t < m.impactT) {
+          const p = (m.t - m.warnDur) / (m.impactT - m.warnDur);
+          const ease = p * p;
+          m.x = m.sx + (m.tx - m.sx) * ease;
+          m.y = m.sy + (m.ty - m.sy) * ease;
+          m.trailAcc += dt;
+          while (m.trailAcc >= 0.016) {
+            m.trailAcc -= 0.016;
+            if (state.particlesOn) {
+              particles.push({
+                x: m.x + (Math.random() - 0.5) * 6, y: m.y + (Math.random() - 0.5) * 6,
+                vx: -12 + (Math.random() - 0.5) * 14, vy: -18 + (Math.random() - 0.5) * 14,
+                g: -6, drag: 0.94, life: 0.25 + Math.random() * 0.22, maxLife: 0.47,
+                size: Math.random() > 0.5 ? 2 : 1, ramp: VFX_DEFS.meteor.colorRamp,
+              });
+            }
+          }
+        }
+        if (m.t >= m.impactT) {
+          triggerMeteorImpact(m.tx, m.ty);
+          meteors.splice(i, 1);
+        }
+      }
+
+      // 更新焦土陨石坑余烬
+      for (let i = craters.length - 1; i >= 0; i--) {
+        const c = craters[i];
+        c.t += dt;
+        c.emberAcc += dt;
+        if (state.particlesOn && c.t < c.dur * 0.78 && c.emberAcc >= 0.07) {
+          c.emberAcc = 0;
+          const isSmoke = Math.random() > 0.55;
+          particles.push({
+            x: c.x + (Math.random() - 0.5) * 16, y: c.y + (Math.random() - 0.5) * 6,
+            vx: (Math.random() - 0.5) * 6, vy: -(12 + Math.random() * 16),
+            g: -2, drag: 0.98, life: 0.55 + Math.random() * 0.35, maxLife: 0.9,
+            size: isSmoke ? 2 : 1,
+            ramp: isSmoke ? [C.d1, C.d0] : [C.y0, C.g3, C.r2],
+          });
+        }
+        if (c.t >= c.dur) craters.splice(i, 1);
+      }
+
+      // 更新粒子（支持地面物理弹跳）
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        p.vy += p.g * dt;
+        p.vx *= Math.pow(p.drag, dt * 60);
+        p.vy *= Math.pow(p.drag, dt * 60);
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.groundY !== undefined && p.y > p.groundY) {
+          p.y = p.groundY;
+          if (p.bounce && Math.abs(p.vy) > 12) {
+            p.vy = -p.vy * p.bounce;
+            p.vx *= 0.75;
+          } else {
+            p.vy = 0; p.vx *= 0.8;
+          }
+        }
+      }
+
+      // 更新序列帧
+      for (let i = activeVfx.length - 1; i >= 0; i--) {
+        const v = activeVfx[i];
+        v.t += dt;
+        if (v.t >= v.dur) activeVfx.splice(i, 1);
+      }
+
+      // 更新伤害跳字
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i];
+        ft.life -= dt;
+        if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
+        ft.y += ft.vy * dt;
+        ft.vy *= 0.92;
+      }
+
+      // 渲染 1× 逻辑画布
+      const b = logicBuf.ctx;
+      b.fillStyle = '#181c28';
+      b.fillRect(0, 0, LW, LH);
+      // 棋盘像素地砖（受撞击瞬时暖光照亮）
+      for (let y = 0; y < LH; y += 16) {
+        for (let x = 0; x < LW; x += 16) {
+          let base = ((x / 16 + y / 16) % 2 === 0) ? '#1f2433' : '#1b202e';
+          if (flashLight > 0) {
+            const d = Math.hypot(x + 8 - flashX, y + 8 - flashY);
+            if (d < 46) base = d < 24 ? '#4a2e28' : '#31232c';
+          }
+          b.fillStyle = base;
+          b.fillRect(x, y, 16, 16);
+          b.fillStyle = '#151924';
+          b.fillRect(x, y + 15, 16, 1);
+        }
+      }
+
+      b.save();
+      if (shakeTimer > 0) {
+        const sx = Math.round((Math.random() - 0.5) * 2 * shakeMag);
+        const sy = Math.round((Math.random() - 0.5) * 2 * shakeMag);
+        b.translate(sx, sy);
+      }
+
+      // 渲染地面焦土陨石坑（缓慢冷却暗化）
+      craters.forEach(c => {
+        const heat = Math.max(0, 1 - c.t / 1.35);
+        for (let dy = -6; dy <= 6; dy++) {
+          for (let dx = -12; dx <= 12; dx++) {
+            const d = Math.hypot(dx / 12, dy / 6);
+            if (d > 1.0) continue;
+            if (c.t > c.dur * 0.78 && ((dx + dy) & 1) === 0) continue;
+            const hot = d < 0.55 && ((dx * 3 + dy * 5) % 2 === 0);
+            const col = hot
+              ? (heat > 0.65 ? C.y0 : heat > 0.35 ? C.g2 : heat > 0.12 ? C.r1 : C.outline)
+              : (d > 0.8 ? C.d0 : C.outline);
+            px(b, c.x + dx, c.y + dy, col);
+          }
+        }
+      });
+
+      // 渲染陨石地面预警圈 + 逼近黑影
+      meteors.forEach(m => {
+        const p = Math.min(1, m.t / m.impactT);
+        const r = 14 - p * 2;
+        for (let a = 0; a < 36; a++) {
+          const ang = (a / 36) * Math.PI * 2 + m.t * 3;
+          px(b, m.tx + Math.cos(ang) * r, m.ty + Math.sin(ang) * (r * 0.5), p > 0.75 ? C.g3 : C.r2);
+        }
+        const sr = Math.round(3 + p * 8);
+        b.fillStyle = 'rgba(10, 12, 18, 0.58)';
+        b.fillRect(Math.round(m.tx - sr), Math.round(m.ty - sr * 0.45), sr * 2, Math.max(2, Math.round(sr * 0.9)));
+      });
+
+      drawHeroStub(b, 108, 78, elapsed);
+      drawDummy(b, DUMMY.x, DUMMY.y, dummyFlash);
+
+      // 渲染空中高速坠落的像素陨石本体
+      meteors.forEach(m => {
+        if (m.t >= m.warnDur) drawPixelMeteor(b, m.x, m.y, m.t);
+      });
+
+      // 渲染序列帧主体
+      activeVfx.forEach(v => {
+        const def = VFX_DEFS[v.kind];
+        const idx = Math.max(0, Math.min(def.frames.length - 1, Math.floor(v.t * def.fps)));
+        const fcv = def.frames[idx];
+        if (fcv) b.drawImage(fcv, Math.round(v.x - def.w / 2), Math.round(v.y - def.h / 2));
+      });
+
+      // 渲染整数像素粒子（按剩余寿命映射色温阶梯）
+      particles.forEach(p => {
+        const ratio = 1 - Math.max(0, p.life / p.maxLife);
+        const ci = Math.min(p.ramp.length - 1, Math.floor(ratio * p.ramp.length));
+        px(b, p.x, p.y, p.ramp[ci], p.size);
+      });
+
+      // 渲染像素跳字
+      b.font = 'bold 9px monospace';
+      b.textAlign = 'center';
+      floatTexts.forEach(ft => {
+        b.fillStyle = C.outline;
+        b.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 1);
+        b.fillStyle = ft.color;
+        b.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+      });
+
+      b.restore();
+
+      // 整数 3× 放大贴到显示画布
+      arenaCtx.clearRect(0, 0, arenaCv.width, arenaCv.height);
+      arenaCtx.drawImage(logicBuf.cv, 0, 0, LW * 3, LH * 3);
+
+      requestAnimationFrame(tick);
+    }
+
+    /* ==================== 导出 1× 无损特效序列帧 PNG ==================== */
+    function exportVfxSheet() {
+      // 4 行，每行放一组特效的全部序列帧（每格 48×48 对齐，方便 Unity Grid By Cell Size 直接切）
+      const cell = 48;
+      const keys = Object.keys(VFX_DEFS);
+      const maxCols = Math.max(...keys.map(k => VFX_DEFS[k].frames.length));
+      const sheet = makeBuf(maxCols * cell, keys.length * cell);
+      keys.forEach((k, row) => {
+        const def = VFX_DEFS[k];
+        def.frames.forEach((fcv, col) => {
+          const ox = col * cell + Math.floor((cell - def.w) / 2);
+          const oy = row * cell + Math.floor((cell - def.h) / 2);
+          sheet.ctx.drawImage(fcv, ox, oy);
+        });
+      });
+      const a = document.createElement('a');
+      a.download = 'astral_vfx_48x48_1x.png';
+      a.href = sheet.cv.toDataURL('image/png');
+      a.click();
+    }
+
+    /* ==================== 事件绑定 ==================== */
+    function syncUi() {
+      document.querySelectorAll('.btn-speed').forEach(b => {
+        const active = Number(b.dataset.speed) === state.speed;
+        b.className = `btn-speed px-2.5 py-1 rounded font-mono font-bold ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
+      });
+      document.getElementById('btn-particles').textContent = `✨ 粒子层: ${state.particlesOn ? '开' : '关'}`;
+      document.getElementById('btn-juice').textContent = `💥 震屏+白闪: ${state.juiceOn ? '开' : '关'}`;
+      document.getElementById('btn-auto').textContent = `🔁 自动连放: ${state.autoCast ? '开' : '关'}`;
+    }
+
+    document.querySelectorAll('.btn-speed').forEach(b => b.addEventListener('click', () => { state.speed = Number(b.dataset.speed); syncUi(); }));
+    document.getElementById('btn-particles').addEventListener('click', () => { state.particlesOn = !state.particlesOn; syncUi(); });
+    document.getElementById('btn-juice').addEventListener('click', () => { state.juiceOn = !state.juiceOn; syncUi(); });
+    document.getElementById('btn-auto').addEventListener('click', () => { state.autoCast = !state.autoCast; syncUi(); });
+    document.getElementById('btn-export-vfx').addEventListener('click', exportVfxSheet);
+
+    document.querySelectorAll('.btn-cast').forEach(b => {
+      b.addEventListener('click', () => castVfx(b.dataset.cast, DUMMY.x, DUMMY.y));
+    });
+
+    arenaCv.addEventListener('click', (e) => {
+      const rect = arenaCv.getBoundingClientRect();
+      const lx = ((e.clientX - rect.left) / rect.width) * LW;
+      const ly = ((e.clientY - rect.top) / rect.height) * LH;
+      castVfx(autoSeq[autoIdx++ % autoSeq.length], lx, ly);
+    });
+
+    renderBreakdown();
+    syncUi();
+    castVfx('meteor', DUMMY.x, DUMMY.y);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

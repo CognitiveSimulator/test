@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 体素风角色与全技能特效实验室（Voxel VFX Lab）</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    canvas { display: block; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-4">
+
+    <!-- 顶栏 -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight">🧊 3D 体素风角色与全技能特效实验室（与 2D 像素版 1:1 同步对比）</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          包含 3D 体素主角艾拉、精英靶子怪（受击白闪 + 伤害跳字）以及全部 5 套体素技能特效 + 彩色 3D 实时点光源。点击下方按钮或画布任意位置释放！
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+          <button data-speed="1" class="btn-speed px-2.5 py-1 rounded font-mono font-bold">1.0× 常速</button>
+          <button data-speed="0.3" class="btn-speed px-2.5 py-1 rounded font-mono font-bold">0.3× 慢放</button>
+        </div>
+        <button id="btn-auto" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold">🔁 自动连放: 开</button>
+        <button id="btn-light" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold">💡 3D 实时光照: 开</button>
+      </div>
+    </header>
+
+    <!-- 技能按钮条 + 主 3D 体素画布 -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap gap-1.5">
+          <button data-cast="meteor" class="btn-cast px-3 py-1.5 rounded-lg font-semibold border border-orange-500/70 bg-orange-500/20 text-orange-400 hover:bg-orange-500/30">☄️ 陨石下砸</button>
+          <button data-cast="slash"  class="btn-cast px-3 py-1.5 rounded-lg font-semibold border border-amber-500/60 bg-amber-500/15 text-amber-400 hover:bg-amber-500/25">⚔️ 星陨斩击</button>
+          <button data-cast="nova"   class="btn-cast px-3 py-1.5 rounded-lg font-semibold border border-rose-500/60 bg-rose-500/15 text-rose-400 hover:bg-rose-500/25">☀️ 日冕反震</button>
+          <button data-cast="summon" class="btn-cast px-3 py-1.5 rounded-lg font-semibold border border-emerald-500/60 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25">🌀 灵契召唤阵</button>
+          <button data-cast="poison" class="btn-cast px-3 py-1.5 rounded-lg font-semibold border border-purple-500/60 bg-purple-500/15 text-purple-400 hover:bg-purple-500/25">🧪 蚀毒爆裂</button>
+        </div>
+        <span id="phase-hud" class="font-mono text-[11px] text-amber-400">当前演示：☄️ 陨石下砸</span>
+      </div>
+
+      <div class="w-full overflow-hidden rounded-lg border border-slate-700 bg-[#0d1018] relative">
+        <canvas id="voxel-cv" width="960" height="500" class="w-full h-auto cursor-crosshair"></canvas>
+      </div>
+    </section>
+
+    <!-- 5 套体素特效 Unity 复刻说明 -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+      <h2 class="text-sm font-bold">Unity 复刻体素角色与 5 套技能特效的原生组件清单</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-sky-400">体素角色 & 精英怪</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">MagicaVoxel 分块（头/身/武器）导出，程序上下微弹做待机/跑动，受击切纯白 Hit Flash 材质。</p>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-orange-400">☄️ 陨石下砸</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">自转熔核体素球 + Cube 火焰尾迹 + 2 帧顿帧 + 地面弹跳碎石（Collision Bounce）+ 冷却焦坑。</p>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-amber-400">⚔️ 星陨斩击</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">阶梯月牙体素弧快速横扫 + 切线爆射冰蓝/鎏金 Cube 星屑 + 瞬时蓝白点光源。</p>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-rose-400">☀️ 日冕反震</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">中心金球收缩聚能 → 360° 锯齿方块冲击波浪 + 径向火星爆散 + 强震屏。</p>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-emerald-400">🌀 灵契 / 🧪 蚀毒</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">贴地旋转体素星阵 + 立体方块光柱 + 上升灵焰；毒潭方块 + 弹跳毒液滴 + 破裂毒气泡。</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const cv = document.getElementById('voxel-cv');
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+
+    const state = {
+      speed: 1.0,
+      auto: true,
+      lightOn: true,
+    };
+
+    /* =========================================================================
+       1. 真 3D 等距投影引擎（支持彩色实时点光源照亮三面体素）
+    ========================================================================= */
+    const ISO_X = 15;
+    const ISO_Y = 8.2;
+    const ISO_H = 14;
+    const ORIGIN_X = W * 0.5;
+    const ORIGIN_Y = H * 0.62;
+
+    function project(x, y, z, shakeX = 0, shakeY = 0) {
+      return {
+        sx: ORIGIN_X + (x - z) * ISO_X + shakeX,
+        sy: ORIGIN_Y + (x + z) * ISO_Y - y * ISO_H + shakeY,
+      };
+    }
+
+    function screenToGround(sx, sy) {
+      const dx = (sx - ORIGIN_X) / ISO_X;
+      const dy = (sy - ORIGIN_Y) / ISO_Y;
+      return {
+        x: Math.max(-8.5, Math.min(8.5, (dx + dy) * 0.5)),
+        z: Math.max(-8.5, Math.min(8.5, (dy - dx) * 0.5)),
+      };
+    }
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    const clamp255 = v => Math.max(0, Math.min(255, Math.round(v)));
+    function shadeFace(baseRgb, mul, lightRgb) {
+      return `rgb(${clamp255(baseRgb[0] * mul + lightRgb[0])},${clamp255(baseRgb[1] * mul + lightRgb[1])},${clamp255(baseRgb[2] * mul + lightRgb[2])})`;
+    }
+
+    function drawVoxelCube(x, y, z, size, rgb, opts = {}) {
+      const { shakeX = 0, shakeY = 0, lightRgb = [0, 0, 0], emissive = false, alpha = 1, hScale = 1 } = opts;
+      const hs = size * 0.5;
+      const sy = size * hScale;
+      const pTop   = project(x - hs, y + sy, z - hs, shakeX, shakeY);
+      const pRight = project(x + hs, y + sy, z - hs, shakeX, shakeY);
+      const pFront = project(x + hs, y + sy, z + hs, shakeX, shakeY);
+      const pLeft  = project(x - hs, y + sy, z + hs, shakeX, shakeY);
+
+      const bRight = project(x + hs, y, z - hs, shakeX, shakeY);
+      const bFront = project(x + hs, y, z + hs, shakeX, shakeY);
+      const bLeft  = project(x - hs, y, z + hs, shakeX, shakeY);
+
+      const topMul   = emissive ? 1.15 : 1.08;
+      const leftMul  = emissive ? 0.96 : 0.78;
+      const rightMul = emissive ? 0.84 : 0.56;
+
+      ctx.save();
+      if (alpha < 1) ctx.globalAlpha = alpha;
+
+      ctx.fillStyle = shadeFace(rgb, topMul, lightRgb);
+      ctx.beginPath();
+      ctx.moveTo(pTop.sx, pTop.sy); ctx.lineTo(pRight.sx, pRight.sy);
+      ctx.lineTo(pFront.sx, pFront.sy); ctx.lineTo(pLeft.sx, pLeft.sy);
+      ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = shadeFace(rgb, leftMul, [lightRgb[0] * 0.7, lightRgb[1] * 0.7, lightRgb[2] * 0.7]);
+      ctx.beginPath();
+      ctx.moveTo(pLeft.sx, pLeft.sy); ctx.lineTo(pFront.sx, pFront.sy);
+      ctx.lineTo(bFront.sx, bFront.sy); ctx.lineTo(bLeft.sx, bLeft.sy);
+      ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = shadeFace(rgb, rightMul, [lightRgb[0] * 0.5, lightRgb[1] * 0.5, lightRgb[2] * 0.5]);
+      ctx.beginPath();
+      ctx.moveTo(pFront.sx, pFront.sy); ctx.lineTo(pRight.sx, pRight.sy);
+      ctx.lineTo(bRight.sx, bRight.sy); ctx.lineTo(bFront.sx, bFront.sy);
+      ctx.closePath(); ctx.fill();
+
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       2. 3D 体素角色（星轨编织者·艾拉）、精英靶子怪 & 陨石体素结构
+    ========================================================================= */
+    const RGB = {
+      white: hexToRgb('#f5fbff'),
+      y0: hexToRgb('#fff2a6'),
+      g3: hexToRgb('#ffd966'),
+      g2: hexToRgb('#e5a632'),
+      g1: hexToRgb('#a86424'),
+      b3: hexToRgb('#8fe2ff'),
+      b2: hexToRgb('#4ca3e8'),
+      b1: hexToRgb('#2b5ca8'),
+      b0: hexToRgb('#1b3358'),
+      e3: hexToRgb('#8cf0a8'),
+      e2: hexToRgb('#38b87c'),
+      e1: hexToRgb('#1e7356'),
+      r3: hexToRgb('#ff7b29'),
+      r2: hexToRgb('#e63946'),
+      r1: hexToRgb('#992138'),
+      r0: hexToRgb('#4a1426'),
+      v3: hexToRgb('#dc9eff'),
+      v2: hexToRgb('#a05cd6'),
+      v1: hexToRgb('#63318f'),
+      skin: hexToRgb('#f2c2a2'),
+      rock: hexToRgb('#3b3240'),
+      dark: hexToRgb('#1c1824'),
+      iron: hexToRgb('#556078'),
+    };
+
+    const HERO_POS  = { x: -3.6, z: 1.2 };
+    const DUMMY_POS = { x: 1.4,  z: -0.6 };
+
+    // 主角艾拉（3D 体素块组合：靴子、星蓝长袍、鎏金腰带、脸与星蓝兜帽、星辉长弓）
+    function pushHeroVoxels(list, t) {
+      const bob = Math.sin(t * 5.5) * 0.08;
+      const hx = HERO_POS.x, hz = HERO_POS.z;
+      const parts = [
+        // 双脚
+        { dx: -0.26, dy: 0.0, dz: 0.12, s: 0.36, rgb: RGB.dark },
+        { dx: 0.26,  dy: 0.0, dz: -0.12, s: 0.36, rgb: RGB.dark },
+        // 星蓝披风躯干
+        { dx: 0, dy: 0.36 + bob, dz: 0, s: 0.86, hScale: 1.15, rgb: RGB.b1 },
+        // 鎏金腰带与胸徽
+        { dx: 0.12, dy: 0.72 + bob, dz: 0.12, s: 0.68, hScale: 0.28, rgb: RGB.g3, emissive: true },
+        // 头部（脸 + 星蓝兜帽 + 金饰）
+        { dx: 0.06, dy: 1.32 + bob, dz: 0.06, s: 0.62, rgb: RGB.skin },
+        { dx: -0.06, dy: 1.42 + bob, dz: -0.06, s: 0.82, hScale: 0.92, rgb: RGB.b2 },
+        { dx: 0, dy: 2.16 + bob, dz: 0, s: 0.42, hScale: 0.45, rgb: RGB.g3, emissive: true },
+        // 手持星辉穿云弓（右前方）
+        { dx: 0.68, dy: 0.65 + bob, dz: -0.22, s: 0.22, hScale: 3.4, rgb: RGB.g3, emissive: true },
+        { dx: 0.78, dy: 0.95 + bob, dz: -0.22, s: 0.18, hScale: 1.6, rgb: RGB.b3, emissive: true },
+      ];
+      parts.forEach(p => list.push({
+        x: hx + p.dx, y: p.dy, z: hz + p.dz,
+        size: p.s, hScale: p.hScale || 1, rgb: p.rgb, emissive: !!p.emissive, alpha: 1,
+      }));
+    }
+
+    // 精英靶子怪（绯红重甲 + 发光双目 + 3 尖角鎏金皇冠，支持受击纯白闪帧与受击震晃）
+    let dummyFlash = 0;
+    let dummyRecoil = 0;
+    function pushDummyVoxels(list, t) {
+      const bob = Math.sin(t * 4.2 + 1) * 0.06;
+      const recoilX = dummyRecoil > 0 ? Math.sin(dummyRecoil * 60) * 0.22 : 0;
+      const dx0 = DUMMY_POS.x + recoilX, dz0 = DUMMY_POS.z;
+      const flash = dummyFlash > 0;
+      const cBody = flash ? RGB.white : RGB.r1;
+      const cArmor = flash ? RGB.white : RGB.r2;
+      const cCrown = flash ? RGB.white : RGB.g3;
+      const cEye = flash ? RGB.white : RGB.y0;
+
+      const parts = [
+        // 底座双足
+        { dx: -0.32, dy: 0, dz: 0.2, s: 0.42, rgb: flash ? RGB.white : RGB.dark },
+        { dx: 0.32,  dy: 0, dz: -0.2, s: 0.42, rgb: flash ? RGB.white : RGB.dark },
+        // 厚重躯干
+        { dx: 0, dy: 0.42 + bob, dz: 0, s: 1.12, hScale: 1.2, rgb: cBody, emissive: flash },
+        // 宽大肩甲
+        { dx: -0.58, dy: 1.25 + bob, dz: 0.25, s: 0.48, rgb: cArmor, emissive: flash },
+        { dx: 0.58,  dy: 1.25 + bob, dz: -0.25, s: 0.48, rgb: cArmor, emissive: flash },
+        // 发光双眼（朝向主角左下方）
+        { dx: -0.45, dy: 1.22 + bob, dz: 0.36, s: 0.22, rgb: cEye, emissive: true },
+        { dx: -0.15, dy: 1.22 + bob, dz: 0.50, s: 0.22, rgb: cEye, emissive: true },
+        // 精英鎏金三尖皇冠
+        { dx: -0.32, dy: 1.78 + bob, dz: 0.15, s: 0.24, hScale: 1.2, rgb: cCrown, emissive: true },
+        { dx: 0,     dy: 1.80 + bob, dz: 0,    s: 0.28, hScale: 1.6, rgb: cCrown, emissive: true },
+        { dx: 0.32,  dy: 1.78 + bob, dz: -0.15, s: 0.24, hScale: 1.2, rgb: cCrown, emissive: true },
+      ];
+      parts.forEach(p => list.push({
+        x: dx0 + p.dx, y: p.dy, z: dz0 + p.dz,
+        size: p.s, hScale: p.hScale || 1, rgb: p.rgb, emissive: !!p.emissive, alpha: 1,
+      }));
+    }
+
+    // 陨石体素球
+    const METEOR_VOXELS = [];
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dz = -1; dz <= 1; dz++) {
+          const d = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
+          if (d === 3) continue;
+          const isCore = d <= 1;
+          const isCrack = (dx === 0 && dy === -1) || (dz === 0 && dy === 0);
+          METEOR_VOXELS.push({
+            dx: dx * 0.60, dy: dy * 0.60, dz: dz * 0.60, size: 0.62,
+            rgb: isCore ? RGB.y0 : isCrack ? RGB.r3 : RGB.rock,
+            emissive: isCore || isCrack,
+          });
+        }
+      }
+    }
+
+    /* =========================================================================
+       3. 五套体素特效实体列表与触发器
+    ========================================================================= */
+    const meteors = [];
+    const slashes = [];
+    const novas = [];
+    const summons = [];
+    const poisons = [];
+    const craters = [];
+    const shockwaves = [];
+    const particles = [];
+    const lights = [];
+    const floatTexts = [];
+
+    let hitStop = 0;
+    let shakeTime = 0;
+    let shakePower = 0;
+    let autoTimer = 0;
+    let autoIdx = 0;
+    const autoSeq = ['meteor', 'slash', 'nova', 'summon', 'poison'];
+
+    const RAMP_FIRE   = [RGB.white, RGB.y0, RGB.g3, RGB.r2, RGB.r0, RGB.dark];
+    const RAMP_SLASH  = [RGB.white, RGB.y0, RGB.g3, RGB.b3, RGB.b2, RGB.b0];
+    const RAMP_NOVA   = [RGB.white, RGB.y0, RGB.g2, RGB.r2, RGB.r1];
+    const RAMP_SUMMON = [RGB.white, RGB.e3, RGB.e2, RGB.e1, RGB.dark];
+    const RAMP_POISON = [RGB.e3, RGB.e2, RGB.v3, RGB.v2, RGB.v1];
+    const RAMP_ROCK   = [RGB.r3, RGB.g1, RGB.rock, RGB.dark];
+
+    function hitDummyCheck(tx, tz, radius, dmg, colorHex, isCrit = false) {
+      if (Math.hypot(tx - DUMMY_POS.x, tz - DUMMY_POS.z) <= radius) {
+        dummyFlash = 0.12;
+        dummyRecoil = 0.18;
+        const val = dmg + Math.floor(Math.random() * 25 - 12);
+        floatTexts.push({
+          x: DUMMY_POS.x + (Math.random() - 0.5) * 0.8,
+          y: 2.5,
+          z: DUMMY_POS.z,
+          vy: 3.4,
+          text: isCrit ? `${val}!` : String(val),
+          color: colorHex,
+          life: 0.78,
+        });
+      }
+    }
+
+    function castSkill(kind, tx = DUMMY_POS.x, tz = DUMMY_POS.z) {
+      const names = {
+        meteor: '☄️ 陨石下砸', slash: '⚔️ 星陨斩击', nova: '☀️ 日冕反震',
+        summon: '🌀 灵契召唤阵', poison: '🧪 蚀毒爆裂',
+      };
+      document.getElementById('phase-hud').textContent = `当前演示：${names[kind]}`;
+
+      if (kind === 'meteor') {
+        meteors.push({
+          tx, tz, t: 0, warnDur: 0.14, impactT: 0.48,
+          startX: tx - 9.0, startY: 16.0, startZ: tz - 5.2,
+          x: tx - 9.0, y: 16.0, z: tz - 5.2, trailAcc: 0,
+        });
+      } else if (kind === 'slash') {
+        // ⚔️ 体素星陨斩击：3D 月牙体素弧横扫 + 蓝金星屑粒子 + 冰蓝点光
+        slashes.push({ x: tx, z: tz, t: 0, dur: 0.34 });
+        lights.push({ x: tx, y: 1.4, z: tz, life: 0.32, maxLife: 0.32, rgb: [110, 200, 255], radius: 8.5 });
+        hitStop = 0.03;
+        shakeTime = 0.14; shakePower = 5;
+        hitDummyCheck(tx, tz, 3.6, 156, '#ffd966', false);
+        for (let i = 0; i < 22; i++) {
+          const ang = -1.4 + Math.random() * 2.8;
+          const spd = 4 + Math.random() * 10;
+          particles.push({
+            x: tx + Math.cos(ang) * 1.6, y: 1.1 + (Math.random() - 0.5) * 0.6, z: tz + Math.sin(ang) * 1.6,
+            vx: Math.cos(ang) * spd, vy: 2.5 + Math.random() * 5, vz: Math.sin(ang) * spd,
+            g: 16, bounce: 0.3, drag: 0.94, size: 0.24 + Math.random() * 0.24,
+            life: 0.35 + Math.random() * 0.25, maxLife: 0.6, ramp: RAMP_SLASH, emissive: true,
+          });
+        }
+      } else if (kind === 'nova') {
+        // ☀️ 体素日冕反震：中心聚能球 → 爆裂双层锯齿方块环 + 径向火星
+        novas.push({ x: tx, z: tz, t: 0, dur: 0.55, bursted: false });
+      } else if (kind === 'summon') {
+        // 🌀 体素灵契召唤阵：地面翡翠旋转八角阵 + 立体方柱 + 上升灵焰方块
+        summons.push({ x: tx, z: tz, t: 0, dur: 1.25, emitAcc: 0 });
+        lights.push({ x: tx, y: 1.6, z: tz, life: 0.9, maxLife: 0.9, rgb: [60, 230, 150], radius: 8.5 });
+        shakeTime = 0.10; shakePower = 3;
+        hitDummyCheck(tx, tz, 3.2, 98, '#8cf0a8', false);
+      } else if (kind === 'poison') {
+        // 🧪 体素蚀毒爆裂：毒潭方块 + 抛物线弹跳毒液块 + 上浮毒气泡
+        poisons.push({ x: tx, z: tz, t: 0, dur: 1.85, bubbleAcc: 0 });
+        lights.push({ x: tx, y: 1.0, z: tz, life: 0.55, maxLife: 0.55, rgb: [140, 240, 110], radius: 7.0 });
+        shakeTime = 0.10; shakePower = 3;
+        hitDummyCheck(tx, tz, 3.2, 86, '#dc9eff', false);
+        for (let i = 0; i < 24; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 3 + Math.random() * 7.5;
+          particles.push({
+            x: tx + (Math.random() - 0.5) * 0.8, y: 0.4, z: tz + (Math.random() - 0.5) * 0.8,
+            vx: Math.cos(ang) * spd, vy: 5 + Math.random() * 7, vz: Math.sin(ang) * spd,
+            g: 28, bounce: 0.42, drag: 0.97, size: 0.22 + Math.random() * 0.24,
+            life: 0.65 + Math.random() * 0.4, maxLife: 1.05, ramp: RAMP_POISON, emissive: true,
+          });
+        }
+      }
+    }
+
+    function triggerMeteorImpact(tx, tz) {
+      hitStop = 0.045;
+      shakeTime = 0.26; shakePower = 11;
+      lights.push({ x: tx, y: 1.5, z: tz, life: 0.55, maxLife: 0.55, rgb: [255, 140, 45], radius: 9.5 });
+      shockwaves.push({ x: tx, z: tz, t: 0, dur: 0.42, maxR: 5.8, colorSet: 'fire' });
+      hitDummyCheck(tx, tz, 4.2, 328, '#fff2a6', true);
+
+      const craterBlocks = [];
+      for (let gx = -2; gx <= 2; gx++) {
+        for (let gz = -2; gz <= 2; gz++) {
+          const d = Math.hypot(gx, gz);
+          if (d > 2.3) continue;
+          craterBlocks.push({
+            dx: gx * 0.70, dz: gz * 0.70,
+            isHot: d < 1.35 && ((gx * 3 + gz * 7) % 2 === 0 || d < 0.8),
+          });
+        }
+      }
+      craters.push({ x: tx, z: tz, t: 0, dur: 2.2, emberAcc: 0, blocks: craterBlocks });
+
+      for (let i = 0; i < 24; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 3 + Math.random() * 10;
+        particles.push({
+          x: tx, y: 0.5, z: tz,
+          vx: Math.cos(ang) * spd, vy: 4 + Math.random() * 10, vz: Math.sin(ang) * spd,
+          g: 16, bounce: 0.15, drag: 0.94, size: 0.42 + Math.random() * 0.4,
+          life: 0.35 + Math.random() * 0.32, maxLife: 0.67, ramp: RAMP_FIRE, emissive: true,
+        });
+      }
+      for (let i = 0; i < 28; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 4 + Math.random() * 10;
+        particles.push({
+          x: tx, y: 0.5, z: tz,
+          vx: Math.cos(ang) * spd, vy: 6 + Math.random() * 9, vz: Math.sin(ang) * spd,
+          g: 32, bounce: 0.48, drag: 0.98, size: 0.26 + Math.random() * 0.32,
+          life: 0.9 + Math.random() * 0.6, maxLife: 1.5, ramp: RAMP_ROCK, emissive: false,
+        });
+      }
+    }
+
+    /* =========================================================================
+       4. 主循环（物理更新 + 彩色 3D 光照 + 画家算法渲染）
+    ========================================================================= */
+    let lastTs = performance.now();
+    let elapsed = 0;
+
+    function calcLightAt(x, z) {
+      if (!state.lightOn) return [0, 0, 0];
+      let r = 0, g = 0, b = 0;
+      for (const m of meteors) {
+        if (m.t < m.warnDur) continue;
+        const f = Math.max(0, 1 - Math.hypot(x - m.x, z - m.z, m.y * 0.5) / 8.5) * 0.55;
+        r += 255 * f; g += 135 * f; b += 40 * f;
+      }
+      for (const l of lights) {
+        const fade = Math.max(0, l.life / l.maxLife);
+        const f = Math.max(0, 1 - Math.hypot(x - l.x, z - l.z) / l.radius) * fade * 0.85;
+        r += l.rgb[0] * f; g += l.rgb[1] * f; b += l.rgb[2] * f;
+      }
+      return [Math.min(210, r), Math.min(210, g), Math.min(210, b)];
+    }
+
+    function tick(now) {
+      const rawDt = Math.max(0, Math.min(0.05, (now - lastTs) / 1000));
+      lastTs = now;
+
+      if (hitStop > 0) {
+        hitStop = Math.max(0, hitStop - rawDt);
+        render(0, 0);
+        requestAnimationFrame(tick);
+        return;
+      }
+
+      const dt = rawDt * state.speed;
+      elapsed += dt;
+
+      if (state.auto) {
+        autoTimer += dt;
+        if (autoTimer >= 1.85) {
+          autoTimer = 0;
+          castSkill(autoSeq[autoIdx % autoSeq.length], DUMMY_POS.x, DUMMY_POS.z);
+          autoIdx++;
+        }
+      }
+
+      if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - rawDt);
+      if (dummyFlash > 0) dummyFlash = Math.max(0, dummyFlash - rawDt);
+      if (dummyRecoil > 0) dummyRecoil = Math.max(0, dummyRecoil - rawDt);
+
+      // 更新陨石
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        m.t += dt;
+        if (m.t >= m.warnDur && m.t < m.impactT) {
+          const p = (m.t - m.warnDur) / (m.impactT - m.warnDur);
+          const ease = p * p;
+          m.x = m.startX + (m.tx - m.startX) * ease;
+          m.y = m.startY * (1 - ease);
+          m.z = m.startZ + (m.tz - m.startZ) * ease;
+          m.trailAcc += dt;
+          while (m.trailAcc >= 0.015) {
+            m.trailAcc -= 0.015;
+            particles.push({
+              x: m.x + (Math.random() - 0.5), y: m.y + 0.4, z: m.z + (Math.random() - 0.5),
+              vx: -1.5 + (Math.random() - 0.5) * 1.8, vy: 2 + Math.random() * 2, vz: -0.8 + (Math.random() - 0.5) * 1.8,
+              g: -2, bounce: 0, drag: 0.95, size: 0.34 + Math.random() * 0.38,
+              life: 0.28 + Math.random() * 0.22, maxLife: 0.5, ramp: RAMP_FIRE, emissive: true,
+            });
+          }
+        }
+        if (m.t >= m.impactT) {
+          triggerMeteorImpact(m.tx, m.tz);
+          meteors.splice(i, 1);
+        }
+      }
+
+      // 更新斩击
+      for (let i = slashes.length - 1; i >= 0; i--) {
+        slashes[i].t += dt;
+        if (slashes[i].t >= slashes[i].dur) slashes.splice(i, 1);
+      }
+
+      // 更新日冕反震
+      for (let i = novas.length - 1; i >= 0; i--) {
+        const n = novas[i];
+        n.t += dt;
+        if (!n.bursted && n.t >= 0.12) {
+          n.bursted = true;
+          hitStop = 0.03;
+          shakeTime = 0.20; shakePower = 8;
+          lights.push({ x: n.x, y: 1.5, z: n.z, life: 0.45, maxLife: 0.45, rgb: [255, 110, 70], radius: 9.0 });
+          shockwaves.push({ x: n.x, z: n.z, t: 0, dur: 0.42, maxR: 5.5, colorSet: 'nova' });
+          hitDummyCheck(n.x, n.z, 4.2, 218, '#ff7b29', true);
+          for (let k = 0; k < 28; k++) {
+            const ang = (k / 28) * Math.PI * 2;
+            const spd = 5 + Math.random() * 9;
+            particles.push({
+              x: n.x, y: 0.8, z: n.z,
+              vx: Math.cos(ang) * spd, vy: 2 + Math.random() * 5, vz: Math.sin(ang) * spd,
+              g: 10, bounce: 0.2, drag: 0.91, size: 0.3 + Math.random() * 0.28,
+              life: 0.35 + Math.random() * 0.25, maxLife: 0.6, ramp: RAMP_NOVA, emissive: true,
+            });
+          }
+        }
+        if (n.t >= n.dur) novas.splice(i, 1);
+      }
+
+      // 更新灵契召唤阵
+      for (let i = summons.length - 1; i >= 0; i--) {
+        const s = summons[i];
+        s.t += dt;
+        s.emitAcc += dt;
+        if (s.t < s.dur * 0.8 && s.emitAcc >= 0.04) {
+          s.emitAcc = 0;
+          const ang = Math.random() * Math.PI * 2;
+          const r = Math.random() * 2.4;
+          particles.push({
+            x: s.x + Math.cos(ang) * r, y: 0.15, z: s.z + Math.sin(ang) * r,
+            vx: -Math.sin(ang) * 1.4, vy: 3.5 + Math.random() * 3.5, vz: Math.cos(ang) * 1.4,
+            g: -1, bounce: 0, drag: 0.98, size: 0.24 + Math.random() * 0.18,
+            life: 0.55 + Math.random() * 0.35, maxLife: 0.9, ramp: RAMP_SUMMON, emissive: true,
+          });
+        }
+        if (s.t >= s.dur) summons.splice(i, 1);
+      }
+
+      // 更新蚀毒毒潭与气泡
+      for (let i = poisons.length - 1; i >= 0; i--) {
+        const po = poisons[i];
+        po.t += dt;
+        po.bubbleAcc += dt;
+        if (po.t < po.dur * 0.82 && po.bubbleAcc >= 0.09) {
+          po.bubbleAcc = 0;
+          particles.push({
+            x: po.x + (Math.random() - 0.5) * 3.0, y: 0.18, z: po.z + (Math.random() - 0.5) * 3.0,
+            vx: (Math.random() - 0.5) * 0.6, vy: 2.0 + Math.random() * 2.0, vz: (Math.random() - 0.5) * 0.6,
+            g: 0, bounce: 0, drag: 0.98, size: 0.34,
+            life: 0.55, maxLife: 0.55, ramp: RAMP_POISON, emissive: true,
+          });
+        }
+        if (po.t >= po.dur) poisons.splice(i, 1);
+      }
+
+      // 更新焦坑余烬
+      for (let i = craters.length - 1; i >= 0; i--) {
+        const c = craters[i];
+        c.t += dt;
+        c.emberAcc += dt;
+        if (c.t < c.dur * 0.78 && c.emberAcc >= 0.06) {
+          c.emberAcc = 0;
+          particles.push({
+            x: c.x + (Math.random() - 0.5) * 2.4, y: 0.2, z: c.z + (Math.random() - 0.5) * 2.4,
+            vx: (Math.random() - 0.5) * 0.8, vy: 2.2 + Math.random() * 2.2, vz: (Math.random() - 0.5) * 0.8,
+            g: -0.5, bounce: 0, drag: 0.98, size: 0.24,
+            life: 0.6 + Math.random() * 0.35, maxLife: 0.95, ramp: [RGB.y0, RGB.r3, RGB.r1], emissive: true,
+          });
+        }
+        if (c.t >= c.dur) craters.splice(i, 1);
+      }
+
+      // 更新冲击波、点光源、粒子、跳字
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        shockwaves[i].t += dt;
+        if (shockwaves[i].t >= shockwaves[i].dur) shockwaves.splice(i, 1);
+      }
+      for (let i = lights.length - 1; i >= 0; i--) {
+        lights[i].life -= dt;
+        if (lights[i].life <= 0) lights.splice(i, 1);
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        p.vy -= p.g * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+        if (p.y < 0) {
+          p.y = 0;
+          if (p.bounce > 0 && Math.abs(p.vy) > 1.2) { p.vy = -p.vy * p.bounce; p.vx *= 0.72; p.vz *= 0.72; }
+          else { p.vy = 0; p.vx *= 0.8; p.vz *= 0.8; }
+        }
+        p.vx *= Math.pow(p.drag, dt * 60);
+        p.vz *= Math.pow(p.drag, dt * 60);
+      }
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i];
+        ft.life -= dt;
+        if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
+        ft.y += ft.vy * dt;
+        ft.vy *= 0.93;
+      }
+
+      const sx = shakeTime > 0 ? (Math.random() - 0.5) * 2 * shakePower * (shakeTime / 0.26) : 0;
+      const sy = shakeTime > 0 ? (Math.random() - 0.5) * 2 * shakePower * (shakeTime / 0.26) : 0;
+      render(sx, sy);
+      requestAnimationFrame(tick);
+    }
+
+    function render(shakeX, shakeY) {
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, '#0a0d16');
+      grad.addColorStop(1, '#141926');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 1. 15×15 体素石砖地板
+      const tileA = hexToRgb('#283044'), tileB = hexToRgb('#22293b');
+      for (let gx = -7; gx <= 7; gx++) {
+        for (let gz = -7; gz <= 7; gz++) {
+          const lightRgb = calcLightAt(gx * 1.4, gz * 1.4);
+          drawVoxelCube(gx * 1.4, -0.45, gz * 1.4, 1.36, ((gx + gz) & 1) === 0 ? tileA : tileB, { shakeX, shakeY, lightRgb });
+        }
+      }
+
+      // 2. 地面贴地特效（焦坑、毒潭、召唤星阵、陨石预警环、角色阴影）
+      craters.forEach(c => {
+        const fade = c.t > c.dur * 0.72 ? Math.max(0, 1 - (c.t - c.dur * 0.72) / (c.dur * 0.28)) : 1;
+        const heat = Math.max(0, 1 - c.t / 1.35);
+        c.blocks.forEach(b => {
+          const rgb = b.isHot ? [Math.round(55 + 200 * heat), Math.round(35 + 115 * heat), Math.round(45 + 15 * heat)] : RGB.dark;
+          drawVoxelCube(c.x + b.dx, 0, c.z + b.dz, 0.70, rgb, { shakeX, shakeY, emissive: b.isHot && heat > 0.25, alpha: fade, hScale: 0.22 });
+        });
+      });
+
+      poisons.forEach(po => {
+        const fade = po.t > po.dur * 0.72 ? Math.max(0, 1 - (po.t - po.dur * 0.72) / (po.dur * 0.28)) : 1;
+        for (let gx = -2; gx <= 2; gx++) {
+          for (let gz = -2; gz <= 2; gz++) {
+            const d = Math.hypot(gx, gz);
+            if (d > 2.15) continue;
+            const rgb = d < 1.1 ? RGB.e2 : ((gx + gz) & 1) === 0 ? RGB.e1 : RGB.v1;
+            drawVoxelCube(po.x + gx * 0.68, 0.01, po.z + gz * 0.68, 0.66, rgb, { shakeX, shakeY, emissive: d < 1.1, alpha: fade * 0.9, hScale: 0.16 });
+          }
+        }
+      });
+
+      summons.forEach(s => {
+        const p = s.t / s.dur;
+        const fade = p > 0.75 ? (1 - p) / 0.25 : 1;
+        for (let k = 0; k < 20; k++) {
+          const ang = (k / 20) * Math.PI * 2 + s.t * 2.2;
+          const r = 2.6;
+          drawVoxelCube(s.x + Math.cos(ang) * r, 0.02, s.z + Math.sin(ang) * r, 0.34, k % 5 === 0 ? RGB.white : RGB.e2, {
+            shakeX, shakeY, emissive: true, alpha: fade, hScale: 0.35,
+          });
+        }
+      });
+
+      meteors.forEach(m => {
+        const p = Math.min(1, m.t / m.impactT);
+        for (let k = 0; k < 20; k++) {
+          const ang = (k / 20) * Math.PI * 2 + m.t * 2.5;
+          const r = 2.5 - p * 0.35;
+          drawVoxelCube(m.tx + Math.cos(ang) * r, 0.02, m.tz + Math.sin(ang) * r, 0.32, p > 0.75 ? RGB.g3 : RGB.r2, {
+            shakeX, shakeY, emissive: true, alpha: 0.8, hScale: 0.3,
+          });
+        }
+        const sp = project(m.tx, 0.05, m.tz, shakeX, shakeY);
+        ctx.fillStyle = `rgba(5, 6, 12, ${0.25 + p * 0.5})`;
+        ctx.beginPath(); ctx.ellipse(sp.sx, sp.sy, 8 + p * 26, 4 + p * 14, 0, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 主角与精英怪脚底阴影
+      [HERO_POS, DUMMY_POS].forEach((pos, idx) => {
+        const sp = project(pos.x, 0.04, pos.z, shakeX, shakeY);
+        ctx.fillStyle = 'rgba(6, 8, 15, 0.52)';
+        ctx.beginPath(); ctx.ellipse(sp.sx, sp.sy, idx === 0 ? 15 : 20, idx === 0 ? 8 : 10, 0, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 3. 收集全部 3D 空中实体做深度排序（角色 + 精英怪 + 5 套体素特效 + 物理粒子）
+      const drawList = [];
+      pushHeroVoxels(drawList, elapsed);
+      pushDummyVoxels(drawList, elapsed);
+
+      // ⚔️ 星陨斩击体素弧
+      slashes.forEach(sl => {
+        const p = sl.t / sl.dur;
+        const startA = -1.7 + p * 1.4;
+        const endA = Math.min(1.6, -0.3 + p * 3.4);
+        const segs = 16;
+        for (let k = 0; k <= segs; k++) {
+          const t = k / segs;
+          const ang = startA + (endA - startA) * t;
+          const r = 2.2 + t * 0.65;
+          const bx = sl.x + Math.cos(ang) * r;
+          const bz = sl.z + Math.sin(ang) * r;
+          const by = 0.85 + Math.sin(t * Math.PI) * 0.55;
+          const sz = Math.max(0.18, (0.35 + t * 0.45) * (1 - p * 0.55));
+          const rgb = t > 0.72 ? RGB.white : t > 0.42 ? RGB.g3 : RGB.b2;
+          drawList.push({ x: bx, y: by, z: bz, size: sz, hScale: 0.45, rgb, emissive: true, alpha: 1 - p * 0.55 });
+        }
+      });
+
+      // ☀️ 日冕聚能核
+      novas.forEach(n => {
+        if (!n.bursted) {
+          const sz = 1.4 - (n.t / 0.12) * 0.7;
+          drawList.push({ x: n.x, y: 0.7, z: n.z, size: sz, hScale: 1, rgb: RGB.y0, emissive: true, alpha: 1 });
+        }
+      });
+
+      // 🌀 灵契召唤光柱
+      summons.forEach(s => {
+        const p = s.t / s.dur;
+        if (p < 0.72) {
+          const w = Math.sin((p / 0.72) * Math.PI) * 1.25;
+          if (w > 0.15) {
+            drawList.push({ x: s.x, y: 0.1, z: s.z, size: w, hScale: 6.2 / Math.max(0.4, w), rgb: RGB.e3, emissive: true, alpha: 0.65 });
+            drawList.push({ x: s.x, y: 0.1, z: s.z, size: w * 0.5, hScale: 7.5 / Math.max(0.3, w * 0.5), rgb: RGB.white, emissive: true, alpha: 0.85 });
+          }
+        }
+      });
+
+      // 冲击波方块环
+      shockwaves.forEach(s => {
+        const p = s.t / s.dur;
+        const r = 0.8 + p * s.maxR;
+        const sz = Math.max(0.18, (1 - p) * 0.75);
+        const rgb = p < 0.25 ? RGB.y0 : p < 0.6 ? RGB.r3 : RGB.r2;
+        for (let k = 0; k < 24; k++) {
+          const ang = (k / 24) * Math.PI * 2;
+          const spike = s.colorSet === 'nova' ? Math.sin(ang * 8) * 0.45 : 0;
+          drawList.push({
+            x: s.x + Math.cos(ang) * (r + spike),
+            y: Math.sin(p * Math.PI) * 0.55,
+            z: s.z + Math.sin(ang) * (r + spike),
+            size: sz, hScale: 1, rgb, emissive: true, alpha: 1 - p * 0.6,
+          });
+        }
+      });
+
+      // 飞行陨石
+      meteors.forEach(m => {
+        if (m.t < m.warnDur) return;
+        const rot = m.t * 8, cos = Math.cos(rot), sin = Math.sin(rot);
+        METEOR_VOXELS.forEach(v => {
+          drawList.push({
+            x: m.x + v.dx * cos - v.dz * sin, y: m.y + v.dy + 0.8, z: m.z + v.dx * sin + v.dz * cos,
+            size: v.size, hScale: 1, rgb: v.rgb, emissive: v.emissive, alpha: 1,
+          });
+        });
+      });
+
+      // 粒子方块
+      particles.forEach(p => {
+        const ratio = 1 - Math.max(0, p.life / p.maxLife);
+        const ci = Math.min(p.ramp.length - 1, Math.floor(ratio * p.ramp.length));
+        const curSize = p.size * (1 - ratio * 0.72);
+        if (curSize <= 0.05) return;
+        drawList.push({
+          x: p.x, y: p.y, z: p.z, size: curSize, hScale: 1,
+          rgb: p.ramp[ci], emissive: p.emissive, alpha: 1 - ratio * 0.22,
+        });
+      });
+
+      // 深度排序绘制
+      drawList.sort((a, b) => (a.x + a.z) - (b.x + b.z) || a.y - b.y);
+      for (const item of drawList) {
+        const lightRgb = item.emissive ? [0, 0, 0] : calcLightAt(item.x, item.z);
+        drawVoxelCube(item.x, item.y, item.z, item.size, item.rgb, {
+          shakeX, shakeY, lightRgb, emissive: item.emissive, alpha: item.alpha, hScale: item.hScale,
+        });
+      }
+
+      // 4. 3D 伤害跳字
+      ctx.font = 'bold 18px "Courier New", Consolas, monospace';
+      ctx.textAlign = 'center';
+      floatTexts.forEach(ft => {
+        const sp = project(ft.x, ft.y, ft.z, shakeX, shakeY);
+        ctx.fillStyle = '#14101d';
+        ctx.fillText(ft.text, Math.round(sp.sx) + 2, Math.round(sp.sy) + 2);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, Math.round(sp.sx), Math.round(sp.sy));
+      });
+    }
+
+    /* =========================================================================
+       5. 交互控制
+    ========================================================================= */
+    function syncUi() {
+      document.querySelectorAll('.btn-speed').forEach(b => {
+        const active = Number(b.dataset.speed) === state.speed;
+        b.className = `btn-speed px-2.5 py-1 rounded font-mono font-bold ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
+      });
+      document.getElementById('btn-auto').textContent = `🔁 自动连放: ${state.auto ? '开' : '关'}`;
+      document.getElementById('btn-light').textContent = `💡 3D 实时光照: ${state.lightOn ? '开' : '关'}`;
+    }
+
+    document.querySelectorAll('.btn-speed').forEach(b => b.addEventListener('click', () => { state.speed = Number(b.dataset.speed); syncUi(); }));
+    document.getElementById('btn-auto').addEventListener('click', () => { state.auto = !state.auto; syncUi(); });
+    document.getElementById('btn-light').addEventListener('click', () => { state.lightOn = !state.lightOn; syncUi(); });
+
+    document.querySelectorAll('.btn-cast').forEach(b => {
+      b.addEventListener('click', () => {
+        autoTimer = 0;
+        castSkill(b.dataset.cast, DUMMY_POS.x, DUMMY_POS.z);
+      });
+    });
+
+    cv.addEventListener('click', (e) => {
+      const rect = cv.getBoundingClientRect();
+      const sx = ((e.clientX - rect.left) / rect.width) * W;
+      const sy = ((e.clientY - rect.top) / rect.height) * H;
+      const g = screenToGround(sx, sy);
+      autoTimer = 0;
+      castSkill(autoSeq[autoIdx++ % autoSeq.length], g.x, g.z);
+    });
+
+    syncUi();
+    castSkill('meteor', DUMMY_POS.x, DUMMY_POS.z);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -43,6 +43,7 @@
           <p class="text-xs text-[var(--muted-foreground)]">包含：逐帧像素主体 + 整数像素粒子系统 + 受击纯白闪帧（Hit Flash）+ 整数像素震屏 + 像素伤害跳字。</p>
         </div>
         <div class="flex flex-wrap gap-1.5 text-xs">
+          <button data-cast="reaper" class="btn-cast px-3 py-1.5 rounded-lg font-semibold border border-fuchsia-500/70 bg-fuchsia-500/20 text-fuchsia-300 hover:bg-fuchsia-500/30">💀 死神收割</button>
           <button data-cast="meteor" class="btn-cast px-3 py-1.5 rounded-lg font-semibold border border-orange-500/70 bg-orange-500/20 text-orange-400 hover:bg-orange-500/30">☄️ 陨石下砸</button>
           <button data-cast="slash" class="btn-cast px-3 py-1.5 rounded-lg font-semibold border border-amber-500/60 bg-amber-500/15 text-amber-500 hover:bg-amber-500/25">⚔️ 星陨斩击</button>
           <button data-cast="nova" class="btn-cast px-3 py-1.5 rounded-lg font-semibold border border-rose-500/60 bg-rose-500/15 text-rose-500 hover:bg-rose-500/25">☀️ 日冕反震</button>
@@ -57,10 +58,10 @@
       </div>
     </section>
 
-    <!-- 二、5 组特效逐帧拆解 + Unity 对应参数 -->
+    <!-- 二、6 组特效逐帧拆解 + Unity 对应参数 -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
       <div>
-        <h2 class="text-sm font-bold">二、5 组特效 1× 序列帧逐帧拆解与 Unity 复用配置</h2>
+        <h2 class="text-sm font-bold">二、6 组特效 1× 序列帧逐帧拆解与 Unity 复用配置</h2>
         <p class="text-xs text-[var(--muted-foreground)]">以下每一格都是真正 1× 像素序列帧放大 2× 展示，右上角附对应的 Unity 组件配置建议。</p>
       </div>
       <div id="breakdown-grid" class="grid grid-cols-1 xl:grid-cols-2 gap-4"></div>
@@ -369,7 +370,88 @@
       return frames;
     }
 
+    // ⑥ 死神收割序列帧（48×48，6帧：Dota 2 风格瘟疫绿巨镰悬停怪物头顶 → 后仰 → 垂直巨斩劈落）
+    const PIXEL_SCYTHE_24 = [
+      '........kkkkkk..........',
+      '......kkDDsssskkk.......',
+      '.....kDDssMMMMMMmkk.....',
+      '....kDDsMMwwwwwwMMmk....',
+      '...kDkkEMMwwMMmMMMEmk...',
+      '....kGk.kEmmkk.kMMEEmk..',
+      '.....kdk..kk....kMMEEmk.',
+      '......kdk........kMMEmk.',
+      '.......kdk........kMMmk.',
+      '........kdk........kMmk.',
+      '.........kdk........kmk.',
+      '..........kdk.......kMk.',
+      '...........kdk.......kk.',
+      '............kdk.........',
+      '.............kdk........',
+      '..............kdk.......',
+      '...............kdk......',
+      '................kdk.....',
+      '.................kk.....',
+    ];
+    const SCYTHE_PAL = {
+      'k': C.outline, 'D': C.d1, 's': C.d2, 'G': C.g3, 'd': C.d0,
+      'E': C.e1, 'm': C.e2, 'M': C.e3, 'w': C.white,
+    };
+
+    function drawPixelScytheSprite(ctx, ox, oy, flash = false) {
+      for (let y = 0; y < PIXEL_SCYTHE_24.length; y++) {
+        const row = PIXEL_SCYTHE_24[y];
+        for (let x = 0; x < row.length; x++) {
+          const ch = row[x];
+          if (ch === '.') continue;
+          const col = flash && (ch === 'm' || ch === 'M' || ch === 'w') ? C.white : SCYTHE_PAL[ch];
+          if (col) px(ctx, ox + x, oy + y, col);
+        }
+      }
+    }
+
+    function buildReaperFrames() {
+      const frames = [];
+      for (let f = 0; f < 6; f++) {
+        const { cv, ctx } = makeBuf(48, 48);
+        if (f <= 1) {
+          // 瘟疫绿巨镰悬停蓄势
+          drawPixelScytheSprite(ctx, 12, f === 0 ? 6 : 3, f === 1);
+          for (let a = 0; a < 36; a++) {
+            const ang = (a / 36) * Math.PI * 2;
+            px(ctx, 24 + Math.cos(ang) * 14, 38 + Math.sin(ang) * 6, a % 3 === 0 ? C.e3 : C.e2);
+          }
+        } else {
+          // 垂直大弧瘟疫绿+惨白处决巨斩
+          const startA = -1.6 + (f - 2) * 0.35;
+          const endA   = Math.min(1.4, 0.5 + (f - 2) * 0.45);
+          for (let y = 2; y < 46; y++) {
+            for (let x = 4; x < 46; x++) {
+              const dx = x - 16, dy = y - 24;
+              const d = Math.hypot(dx, dy);
+              const ang = Math.atan2(dy, dx);
+              if (ang < startA || ang > endA) continue;
+              const thick = f === 2 ? 10 : Math.max(2, 10 - (f - 2) * 2.2);
+              if (d >= 22 - thick && d <= 22) {
+                if (f >= 4 && ((x * 5 + y * 9 + f) % 2 === 0)) continue;
+                const col = f === 2 ? (d > 19 ? C.white : d > 15 ? C.e3 : C.e2)
+                  : f === 3 ? (d > 18 ? C.e3 : C.e2) : C.e1;
+                px(ctx, x, y, col);
+              }
+            }
+          }
+        }
+        frames.push(cv);
+      }
+      return frames;
+    }
+
     const VFX_DEFS = {
+      reaper: {
+        name: '死神收割', frames: buildReaperFrames(), w: 48, h: 48, fps: 14,
+        unity: '目标头顶 Follow 1.0s + 诅咒法阵 + 垂直劈落处决 + 瘟疫灵魂粒子',
+        colorRamp: [C.white, C.e3, C.e2, C.e1, C.e0],
+        dmg: 420,
+      },
       meteor: {
         name: '陨石下砸', frames: buildMeteorFrames(), w: 48, h: 48, fps: 12,
         unity: '预警圈 + 坠落尾迹粒子 + 2帧顿帧 + 弹跳碎石粒子 + 熔岩焦坑',
@@ -457,9 +539,11 @@
 
     const activeVfx = [];
     const meteors = [];
+    const reapers = [];
     const craters = [];
     const particles = [];
     const floatTexts = [];
+    let heroPos = { x: 118, y: 78 };
     let hitStop = 0;
     let flashLight = 0;
     let flashX = 0, flashY = 0;
@@ -468,7 +552,7 @@
     let dummyFlash = 0;
     let autoTimer = 0;
     let autoIdx = 0;
-    const autoSeq = ['meteor', 'slash', 'nova', 'summon', 'poison'];
+    const autoSeq = ['reaper', 'meteor', 'slash', 'nova', 'summon', 'poison'];
 
     const DUMMY = { x: 205, y: 78 };
 
@@ -521,6 +605,10 @@
     }
 
     function castVfx(kind, tx = DUMMY.x, ty = DUMMY.y) {
+      if (kind === 'reaper') {
+        reapers.push({ t: 0, chargeDur: 1.0, cleaved: false, emitAcc: 0 });
+        return;
+      }
       if (kind === 'meteor') {
         meteors.push({
           tx: Math.round(tx), ty: Math.round(ty),
@@ -693,12 +781,60 @@
       const dt = rawDt * state.speed;
       elapsed += dt;
 
+      // 精英怪物缓慢移动（直观演示死神镰刀锁定在怪物头顶跟随 1.0 秒后劈下）
+      heroPos.x = 104 + Math.sin(elapsed * 0.9) * 6;
+      heroPos.y = 78;
+      DUMMY.x = 205 + Math.sin(elapsed * 1.55) * 28;
+      DUMMY.y = 78 + Math.cos(elapsed * 1.2) * 14;
+
       if (state.autoCast) {
         autoTimer += dt;
-        if (autoTimer >= 1.45) {
+        if (autoTimer >= 1.95) {
           autoTimer = 0;
           castVfx(autoSeq[autoIdx % autoSeq.length], DUMMY.x, DUMMY.y);
           autoIdx++;
+        }
+      }
+
+      // 更新死神收割（1.0s 跟随怪物头顶 → 垂直猛劈处决）
+      for (let i = reapers.length - 1; i >= 0; i--) {
+        const rp = reapers[i];
+        rp.t += dt;
+        if (rp.t < rp.chargeDur) {
+          rp.emitAcc += dt;
+          if (state.particlesOn && rp.emitAcc >= 0.045) {
+            rp.emitAcc = 0;
+            const ang = Math.random() * Math.PI * 2;
+            particles.push({
+              x: DUMMY.x + Math.cos(ang) * 16, y: DUMMY.y + 4 + Math.sin(ang) * 6,
+              vx: -Math.cos(ang) * 18, vy: -(16 + Math.random() * 14),
+              g: -4, drag: 0.96, life: 0.42, maxLife: 0.42, size: 1, ramp: VFX_DEFS.reaper.colorRamp,
+            });
+          }
+        } else if (!rp.cleaved) {
+          rp.cleaved = true;
+          const def = VFX_DEFS.reaper;
+          const hx = Math.round(DUMMY.x), hy = Math.round(DUMMY.y - 4);
+          activeVfx.push({ kind: 'reaper', x: hx, y: hy, t: 2 / def.fps, dur: def.frames.length / def.fps });
+          flashLight = 0.34; flashX = hx; flashY = hy;
+          if (state.particlesOn) {
+            for (let k = 0; k < 28; k++) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 22 + Math.random() * 58;
+              particles.push({
+                x: hx, y: hy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd * 0.6 - 18,
+                g: 80, drag: 0.94, bounce: 0.3, groundY: DUMMY.y + 10,
+                life: 0.38 + Math.random() * 0.32, maxLife: 0.7,
+                size: Math.random() > 0.6 ? 2 : 1, ramp: def.colorRamp,
+              });
+            }
+          }
+          if (state.juiceOn) {
+            hitStop = 0.055; shakeTimer = 0.25; shakeMag = 4;
+            dummyFlash = 0.16;
+            floatTexts.push({ x: DUMMY.x, y: DUMMY.y - 18, vy: -30, text: '420!', color: C.e3, life: 0.85 });
+          }
+          reapers.splice(i, 1);
         }
       }
 
@@ -846,8 +982,25 @@
         b.fillRect(Math.round(m.tx - sr), Math.round(m.ty - sr * 0.45), sr * 2, Math.max(2, Math.round(sr * 0.9)));
       });
 
-      drawHeroStub(b, 108, 78, elapsed);
+      // 渲染死神收割地面诅咒环（锁定怪物脚下）
+      reapers.forEach(rp => {
+        const cp = Math.min(1, rp.t / rp.chargeDur);
+        const r = 15 - cp * 3;
+        for (let a = 0; a < 32; a++) {
+          const ang = (a / 32) * Math.PI * 2 - rp.t * 3.5;
+          px(b, DUMMY.x + Math.cos(ang) * r, DUMMY.y + 6 + Math.sin(ang) * (r * 0.45), a % 4 === 0 ? C.white : C.e2);
+        }
+      });
+
+      drawHeroStub(b, heroPos.x, heroPos.y, elapsed);
       drawDummy(b, DUMMY.x, DUMMY.y, dummyFlash);
+
+      // 渲染高悬在怪物头顶正上方跟随移动的 Dota 2 风格巨型像素镰刀（1.0s 蓄力态）
+      reapers.forEach(rp => {
+        const cp = Math.min(1, rp.t / rp.chargeDur);
+        const bob = Math.round(Math.sin(rp.t * 10) * 1.5 - (cp > 0.78 ? ((cp - 0.78) / 0.22) * 6 : 0));
+        drawPixelScytheSprite(b, Math.round(DUMMY.x - 13), Math.round(DUMMY.y - 34 + bob), cp > 0.82);
+      });
 
       // 渲染空中高速坠落的像素陨石本体
       meteors.forEach(m => {
@@ -939,7 +1092,7 @@
 
     renderBreakdown();
     syncUi();
-    castVfx('meteor', DUMMY.x, DUMMY.y);
+    castVfx('reaper', DUMMY.x, DUMMY.y);
     requestAnimationFrame(tick);
   </script>
 </body>

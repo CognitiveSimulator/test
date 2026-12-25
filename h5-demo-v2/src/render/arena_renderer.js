@@ -102,6 +102,7 @@ function drawRegistrationMark(ctx, x, y, size, color) {
 
 function isConstructExpiring(s) {
   if (!s) return false;
+  if (s.impendingExpiry === true) return true;
   if (s.remainingSec != null && Number.isFinite(s.remainingSec) && s.remainingSec <= 1.5) {
     return true;
   }
@@ -145,6 +146,43 @@ function getActiveStatuses(enemy) {
     }
   }
   return out;
+}
+
+function mapColorTag(tag, P) {
+  switch (String(tag || '').toLowerCase()) {
+    case 'boss': return P.bossCrimson;
+    case 'danger':
+    case 'enemy':
+    case 'bleed':
+    case 'crit': return P.dangerVermilion;
+    case 'burn':
+    case 'warning': return P.warningPersimmon;
+    case 'magic':
+    case 'arcane':
+    case 'hero': return P.heroCobalt;
+    case 'shield':
+    case 'aegis':
+    case 'frost':
+    case 'chill': return P.shieldCerulean;
+    case 'summon':
+    case 'construct':
+    case 'poison': return P.constructTeal;
+    case 'gold':
+    case 'coin':
+    case 'special': return P.specialSaffron;
+    case 'heal': return P.validGreen;
+    case 'true':
+    case 'relic': return P.sealPlum;
+    case 'physical':
+    default: return P.inkPrimary;
+  }
+}
+
+function getFxProgress(fx, fallback = 0.4) {
+  if (fx.progress != null) return clamp01(fx.progress);
+  if (fx.durationSec > 0 && fx.ageSec != null) return clamp01(fx.ageSec / fx.durationSec);
+  if (fx.maxLife > 0) return clamp01(1 - (fx.life ?? fx.remainingSec ?? 0) / fx.maxLife);
+  return fallback;
 }
 
 // ============================================================================
@@ -471,14 +509,10 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     for (let i = 0; i < ripples.length; i++) {
       const rp = ripples[i];
       if (!rp) continue;
-      const progress = rp.progress != null
-        ? clamp01(rp.progress)
-        : rp.maxLife > 0
-          ? clamp01(1 - (rp.life ?? rp.remainingSec ?? 0) / rp.maxLife)
-          : 0.4;
+      const progress = getFxProgress(rp, 0.4);
       const radius = (rp.radius || rp.r || 48) * (0.45 + 0.55 * progress);
       const alpha = Math.max(0, 1 - progress) * 0.6;
-      const col = rp.color || P.constructTeal;
+      const col = rp.color || (rp.colorTag ? mapColorTag(rp.colorTag, P) : (rp.isEnemy ? P.dangerVermilion : P.constructTeal));
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.fillStyle = col;
@@ -497,19 +531,18 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     for (let i = 0; i < slashes.length; i++) {
       const sl = slashes[i];
       if (!sl) continue;
-      const progress = sl.progress != null
-        ? clamp01(sl.progress)
-        : sl.maxLife > 0
-          ? clamp01(1 - (sl.life ?? sl.remainingSec ?? 0) / sl.maxLife)
-          : 0.35;
+      const progress = getFxProgress(sl, 0.35);
       const alpha = Math.max(0, 1 - progress);
       const r = sl.radius || sl.r || 60;
       const angle = sl.angle ?? 0;
-      const halfArc = (sl.arcRad ?? sl.arc ?? Math.PI * 0.65) * 0.5;
+      const arcRad = sl.arcRad ?? (sl.arcDeg != null ? (sl.arcDeg * Math.PI) / 180 : (sl.arc ?? Math.PI * 0.65));
+      const halfArc = arcRad * 0.5;
+      const fillCol = sl.color || (sl.isEnemy ? P.warningPersimmon : P.heroCobaltLight);
+      const strokeCol = sl.color || (sl.isEnemy ? P.dangerVermilion : P.heroCobalt);
       ctx.save();
       ctx.translate(sl.x, sl.y);
       ctx.globalAlpha = alpha * 0.3;
-      ctx.fillStyle = sl.color || P.heroCobaltLight;
+      ctx.fillStyle = fillCol;
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.arc(0, 0, r, angle - halfArc, angle + halfArc);
@@ -517,7 +550,7 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
       ctx.fill();
 
       ctx.globalAlpha = alpha * 0.9;
-      ctx.strokeStyle = sl.color || P.heroCobalt;
+      ctx.strokeStyle = strokeCol;
       ctx.lineWidth = Math.max(2, 6 * (1 - progress));
       ctx.lineCap = 'round';
       ctx.beginPath();
@@ -538,7 +571,7 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
 
       ctx.save();
       if (kind.includes('chest')) {
-        const isRelic = kind.includes('relic');
+        const isRelic = kind.includes('relic') || String(item.chestType || '').toLowerCase() === 'relic';
         // Shadow
         ctx.fillStyle = P.risoShadow;
         ctx.fillRect(x - 9, y - 6 + 3, 20, 15);
@@ -634,17 +667,21 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     for (let i = 0; i < particles.length; i++) {
       const pt = particles[i];
       if (!pt) continue;
-      const alpha = pt.maxLife > 0 ? clamp01((pt.life ?? pt.remainingSec ?? 0) / pt.maxLife) : (pt.alpha ?? 0.7);
+      const alpha = pt.durationSec > 0 && pt.ageSec != null
+        ? clamp01(1 - pt.ageSec / pt.durationSec)
+        : pt.maxLife > 0
+          ? clamp01((pt.life ?? pt.remainingSec ?? 0) / pt.maxLife)
+          : (pt.alpha ?? 0.7);
       const r = Math.max(1.2, pt.size || pt.radius || 2.5);
       ctx.save();
       ctx.globalAlpha = alpha * 0.85;
-      ctx.fillStyle = pt.color || P.inkPrimary;
+      ctx.fillStyle = pt.color || (pt.colorTag ? mapColorTag(pt.colorTag, P) : P.inkPrimary);
       ctx.fillRect(pt.x - r * 0.5, pt.y - r * 0.5, r, r);
       ctx.restore();
     }
 
-    // 6. Floating ink damage stamps (respecting settings.damageTextDensity)
-    const density = settings?.damageTextDensity || 'full';
+    // 6. Floating ink damage stamps (respecting settings.display.damageTextDensity)
+    const density = settings?.display?.damageTextDensity ?? settings?.damageTextDensity ?? 'full';
     const texts = combat.floatingTexts || combat.texts || [];
     const maxDraw = density === 'full' ? 120 : density === 'compact' ? 50 : 35;
     let drawn = 0;
@@ -652,8 +689,8 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     for (let i = texts.length - 1; i >= 0 && drawn < maxDraw; i--) {
       const ft = texts[i];
       if (!ft) continue;
-      const isCrit = Boolean(ft.isCrit || ft.crit);
-      const isBoss = Boolean(ft.isBoss || ft.targetKind === 'boss' || ft.targetKind === 'elite');
+      const isCrit = Boolean(ft.isCrit || ft.crit || ft.kind === 'crit');
+      const isBoss = Boolean(ft.isBossTarget || ft.isBoss || ft.targetKind === 'boss' || ft.targetKind === 'elite');
       const isImportant = Boolean(
         isCrit ||
         ft.isHeal ||
@@ -661,6 +698,7 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
         ft.kind === 'shield' ||
         ft.kind === 'status' ||
         ft.kind === 'system' ||
+        ft.kind === 'dodge' ||
         ft.important
       );
 
@@ -668,9 +706,15 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
       if (density === 'compact' && !isImportant && !isBoss && i % 2 === 1) continue;
 
       drawn++;
-      const life = ft.life ?? ft.remainingSec ?? 0.5;
-      const maxLife = ft.maxLife ?? ft.duration ?? 0.8;
-      const alpha = maxLife > 0 ? clamp01(life / Math.min(0.28, maxLife)) : 1;
+      let alpha = 1;
+      if (ft.durationSec > 0 && ft.ageSec != null) {
+        const rem = Math.max(0, ft.durationSec - ft.ageSec);
+        alpha = clamp01(rem / Math.min(0.28, ft.durationSec));
+      } else {
+        const life = ft.life ?? ft.remainingSec ?? 0.5;
+        const maxLife = ft.maxLife ?? ft.duration ?? 0.8;
+        alpha = maxLife > 0 ? clamp01(life / Math.min(0.28, maxLife)) : 1;
+      }
       const label = ft.text != null ? String(ft.text) : String(Math.round(Number(ft.value) || 0));
 
       ctx.save();
@@ -799,7 +843,7 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = s.fireFlash > 0 ? '#FFFFFF' : P.constructTeal;
+        ctx.fillStyle = (s.hitFlashTimer ?? s.fireFlash ?? 0) > 0 ? '#FFFFFF' : P.constructTeal;
         ctx.beginPath();
         ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2);
         ctx.fill();
@@ -932,10 +976,10 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
       if (!e || e.dead || (e.hp != null && e.hp <= 0)) continue;
 
       const r = Math.max(8, e.radius || e.r || 14);
-      const kind = String(e.kind || e.tier || e.category || 'normal').toLowerCase();
+      const kind = String(e.rank || e.kind || e.tier || e.category || 'normal').toLowerCase();
       const isRanged = Boolean(e.isRanged || e.combatType === 'ranged' || e.attackType === 'ranged');
-      const facing = e.facing ?? e.angle ?? Math.atan2(e.vy || 0, e.vx || 1);
-      const hitFlash = (e.hitFlash ?? e.flashTimer ?? 0) > 0;
+      const facing = e.facingAngle ?? e.facing ?? e.angle ?? Math.atan2(e.vy || 0, e.vx || 1);
+      const hitFlash = (e.hitFlashTimer ?? e.hitFlash ?? e.flashTimer ?? 0) > 0;
       const statuses = getActiveStatuses(e);
       const isFrozen = statuses.some((st) => st.id === 'freeze' || st.id === 'chill');
 
@@ -943,8 +987,9 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
       ctx.translate(e.x, e.y);
 
       // Boss spawn grace drafting pillar
-      if (kind === 'boss' && ((e.spawnGraceSec ?? e.graceTimer ?? 0) > 0)) {
-        const gRatio = clamp01((e.spawnGraceSec ?? e.graceTimer ?? 0) / GAME_CONFIG.BOSS_SPAWN_GRACE_SEC);
+      const graceRem = e.spawnGraceTimer ?? e.spawnGraceSec ?? e.graceTimer ?? 0;
+      if (kind === 'boss' && graceRem > 0) {
+        const gRatio = clamp01(graceRem / GAME_CONFIG.BOSS_SPAWN_GRACE_SEC);
         ctx.save();
         ctx.fillStyle = 'rgba(159, 18, 57, 0.14)';
         ctx.fillRect(-r * 1.15, -240, r * 2.3, 240);
@@ -1194,7 +1239,7 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     const invuln = (player.invulnTimer ?? player.invulnSec ?? 0) > 0;
     const shield = player.currentShield ?? player.shield ?? 0;
     const maxHp = Math.max(1, player.maxHp || 100);
-    const facing = player.facing ?? player.aimAngle ?? Math.atan2(player.vy || 0, player.vx || 1);
+    const facing = player.facingAngle ?? player.facing ?? player.aimAngle ?? Math.atan2(player.vy || 0, player.vx || 1);
 
     // Update subtle motion ink smear history
     const speedSq = (player.vx || 0) ** 2 + (player.vy || 0) ** 2;
@@ -1309,7 +1354,7 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
       ctx.globalAlpha = blink;
 
       // Impact ripple if recently blocked a bullet
-      const ripple = s.hitFlash ?? s.rippleTimer ?? s.blockFlash ?? 0;
+      const ripple = s.hitFlashTimer ?? s.hitFlash ?? s.rippleTimer ?? s.blockFlash ?? 0;
       if (ripple > 0) {
         ctx.save();
         ctx.strokeStyle = P.heroCore;
@@ -1362,9 +1407,9 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     const progress = t.progress != null
       ? clamp01(t.progress)
       : t.durationSec > 0
-        ? clamp01(1 - (t.remainingSec ?? 0) / t.durationSec)
+        ? clamp01(t.elapsedSec != null ? t.elapsedSec / t.durationSec : 1 - (t.remainingSec ?? 0) / t.durationSec)
         : 0.5;
-    const isSafe = Boolean(t.isSafe || t.nonDamaging || t.safeOnly);
+    const isSafe = Boolean(t.hasCollisionDamage === false || t.isSafe || t.nonDamaging || t.safeOnly);
 
     ctx.save();
     if (shape === 'sector' || shape === 'arc' || shape === 'cleave' || shape === 'melee') {
@@ -1473,35 +1518,50 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     } else if (shape === 'barrage' || shape === 'volley' || shape === 'projectile_lanes') {
       const ox = t.originX ?? t.x ?? 0;
       const oy = t.originY ?? t.y ?? 0;
-      const laneW = Math.max(6, (t.bulletRadius || t.projRadius || 5) * 2);
-      const range = t.range || t.length || 320;
-      const angles = Array.isArray(t.angles) && t.angles.length > 0
-        ? t.angles
-        : Array.isArray(t.lanes) && t.lanes.length > 0
-          ? t.lanes.map((ln) => (typeof ln === 'number' ? ln : ln.angle ?? 0))
-          : [t.angle ?? 0];
+      const defaultLaneW = Math.max(6, (t.bulletRadius || t.projRadius || 5) * 2);
+      const defaultRange = t.range || t.length || 320;
+      const laneSpecs = Array.isArray(t.lanes) && t.lanes.length > 0
+        ? t.lanes.map((ln) => {
+            if (typeof ln === 'number') {
+              return { sx: ox, sy: oy, angle: ln, range: defaultRange, width: defaultLaneW };
+            }
+            const sx = ln.startX ?? ox;
+            const sy = ln.startY ?? oy;
+            const hasEnd = ln.endX != null && ln.endY != null;
+            const angle = ln.angle ?? (hasEnd ? Math.atan2(ln.endY - sy, ln.endX - sx) : 0);
+            const range = hasEnd ? Math.hypot(ln.endX - sx, ln.endY - sy) : (ln.length || defaultRange);
+            const width = ln.width || defaultLaneW;
+            return { sx, sy, angle, range, width };
+          })
+        : (Array.isArray(t.angles) && t.angles.length > 0 ? t.angles : [t.angle ?? 0]).map((a) => ({
+            sx: ox,
+            sy: oy,
+            angle: a,
+            range: defaultRange,
+            width: defaultLaneW,
+          }));
 
       // Individual bullet-width trajectory lanes
-      for (let k = 0; k < angles.length; k++) {
-        const a = angles[k];
+      for (let k = 0; k < laneSpecs.length; k++) {
+        const ln = laneSpecs[k];
         ctx.save();
-        ctx.translate(ox, oy);
-        ctx.rotate(a);
+        ctx.translate(ln.sx, ln.sy);
+        ctx.rotate(ln.angle);
 
         ctx.fillStyle = P.warningFill;
-        ctx.fillRect(0, -laneW * 0.5, range, laneW);
+        ctx.fillRect(0, -ln.width * 0.5, ln.range, ln.width);
 
         ctx.fillStyle = P.dangerFillCharging;
-        ctx.fillRect(0, -laneW * 0.5, range * progress, laneW);
+        ctx.fillRect(0, -ln.width * 0.5, ln.range * progress, ln.width);
 
         ctx.strokeStyle = P.dangerVermilion;
         ctx.lineWidth = 1.4;
         ctx.setLineDash([6, 4]);
-        ctx.strokeRect(0, -laneW * 0.5, range, laneW);
+        ctx.strokeRect(0, -ln.width * 0.5, ln.range, ln.width);
         ctx.setLineDash([]);
 
         // Direction arrow near launch origin
-        const arrowX = Math.min(range * 0.45, 36);
+        const arrowX = Math.min(ln.range * 0.45, 36);
         ctx.strokeStyle = P.dangerVermilion;
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -1788,7 +1848,11 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     const isInteractive = pState === PORTAL_STATES.SUMMON_READY || pState === PORTAL_STATES.PORTAL_OPEN;
     if (isInteractive && player) {
       const dist = Math.hypot(player.x - px, player.y - py);
-      const inRange = portal.playerInRange != null ? Boolean(portal.playerInRange) : dist <= interactR;
+      const inRange = portal.inRange != null
+        ? Boolean(portal.inRange)
+        : portal.playerInRange != null
+          ? Boolean(portal.playerInRange)
+          : dist <= interactR;
 
       if (!inRange && dist > interactR + 50) {
         // Tactile compass arrow orbiting around player pointing to portal
@@ -1907,21 +1971,23 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     const player = combat.player || null;
 
     // Track subtle local shake fallback on player HP drop if engine doesn't drive screenShake
-    if (player && player.hp != null) {
-      if (lastPlayerHp != null && player.hp < lastPlayerHp) {
+    const curHp = player ? (player.currentHp ?? player.hp) : null;
+    if (curHp != null) {
+      if (lastPlayerHp != null && curHp < lastPlayerHp) {
         localShakeTimer = 0.16;
-        localShakeMag = Math.min(6, 3 + (lastPlayerHp - player.hp) * 0.08);
+        localShakeMag = Math.min(6, 3 + (lastPlayerHp - curHp) * 0.08);
       }
-      lastPlayerHp = player.hp;
+      lastPlayerHp = curHp;
     }
     if (localShakeTimer > 0 && !paused) {
       localShakeTimer = Math.max(0, localShakeTimer - dt);
     }
 
-    // Screen shake calculation (strictly respects settings.screenShake !== false)
+    // Screen shake calculation (strictly respects settings.display.screenShake / settings.screenShake)
     let shakeX = 0;
     let shakeY = 0;
-    if (settings.screenShake !== false) {
+    const shakeEnabled = (settings?.display?.screenShake ?? settings?.screenShake) !== false;
+    if (shakeEnabled) {
       const extShake = combat.screenShake;
       let mag = 0;
       if (typeof extShake === 'number' && extShake > 0) {

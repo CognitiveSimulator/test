@@ -100,7 +100,7 @@ export function createAudioEngine(initialOpts = {}) {
   function canTrigger(throttleKey, minIntervalMs) {
     if (activeVoices >= MAX_VOICES) return false;
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const prev = lastPlayedMs.get(throttleKey) || 0;
+    const prev = lastPlayedMs.has(throttleKey) ? lastPlayedMs.get(throttleKey) : -Infinity;
     if (now - prev < minIntervalMs) return false;
     lastPlayedMs.set(throttleKey, now);
     return true;
@@ -191,6 +191,8 @@ export function createAudioEngine(initialOpts = {}) {
 
     // 1. Crisp woodblock weapon taps & hits
     if (
+      ev === 'weapon_melee' ||
+      ev === 'weapon_ranged' ||
       ev === 'weapon_fire' ||
       ev === 'weapon_hit' ||
       ev === 'hit' ||
@@ -202,7 +204,14 @@ export function createAudioEngine(initialOpts = {}) {
     ) {
       if (!canTrigger('weapon', 38)) return;
       const isCrit = Boolean(payload.isCrit || payload.crit);
-      const baseHz = ev === 'sword' ? 280 : ev === 'wand' ? 540 : ev === 'dagger' ? 660 : 420;
+      const baseHz =
+        ev === 'sword' || ev === 'weapon_melee'
+          ? 290
+          : ev === 'wand'
+            ? 540
+            : ev === 'dagger'
+              ? 660
+              : 430;
       playTone({
         bus: 'sfx',
         type: 'triangle',
@@ -243,8 +252,9 @@ export function createAudioEngine(initialOpts = {}) {
         castCascadeStep = Math.min(PENTATONIC_HZ.length - 1, castCascadeStep + 1);
       }
       lastCastMs = now;
-      const step = Number.isInteger(payload.cascadeIndex)
-        ? Math.max(0, Math.min(PENTATONIC_HZ.length - 1, payload.cascadeIndex))
+      const explicitStep = payload.cascadeIndex ?? payload.pitchStep;
+      const step = Number.isInteger(explicitStep) && explicitStep > 0
+        ? Math.max(0, Math.min(PENTATONIC_HZ.length - 1, explicitStep))
         : castCascadeStep;
       const note = PENTATONIC_HZ[step];
       // Warm wooden marimba body + glassy celesta overtone
@@ -254,7 +264,7 @@ export function createAudioEngine(initialOpts = {}) {
     }
 
     // 3. Brass coin clinks & economy
-    if (ev === 'coin' || ev === 'gold' || ev === 'coin_pickup' || ev === 'buy' || ev === 'sell') {
+    if (ev === 'pickup_gold' || ev === 'coin' || ev === 'gold' || ev === 'coin_pickup' || ev === 'buy' || ev === 'sell') {
       if (!canTrigger('coin', 45)) return;
       const f = (ev === 'sell' ? 2100 : 2460) * jitter();
       playTone({ bus: 'sfx', type: 'sine', freq: f, decay: 0.08, gain: 0.12 });
@@ -309,11 +319,18 @@ export function createAudioEngine(initialOpts = {}) {
       return;
     }
 
-    // 6. Shield deflect thump & player hit / revive
-    if (ev === 'shield_block' || ev === 'orbit_block' || ev === 'deflect') {
+    // 6. Shield deflect thump, dodge whoosh, player hit & revive
+    if (ev === 'orbit_shield_block' || ev === 'shield_block' || ev === 'orbit_block' || ev === 'deflect') {
       if (!canTrigger('deflect', 45)) return;
       playTone({ bus: 'sfx', type: 'triangle', freq: 210 * jitter(), endFreq: 115, decay: 0.09, gain: 0.18 });
       playTone({ bus: 'sfx', type: 'sine', freq: 1180 * jitter(), endFreq: 880, decay: 0.09, gain: 0.11 });
+      return;
+    }
+
+    if (ev === 'player_dodge' || ev === 'dodge') {
+      if (!canTrigger('dodge', 90)) return;
+      playPaperNoise({ bus: 'sfx', bandpass: 2400, duration: 0.075, gain: 0.14 });
+      playTone({ bus: 'sfx', type: 'sine', freq: 520 * jitter(), endFreq: 820, decay: 0.07, gain: 0.09 });
       return;
     }
 
@@ -324,7 +341,7 @@ export function createAudioEngine(initialOpts = {}) {
       return;
     }
 
-    if (ev === 'revive' || ev === 'escape_1hp') {
+    if (ev === 'player_revive' || ev === 'revive' || ev === 'escape_1hp') {
       if (!canTrigger('revive', 200)) return;
       [440, 587.33, 880, 1174.66].forEach((hz, idx) => {
         playTone({ bus: 'sfx', type: 'triangle', freq: hz, decay: 0.3, gain: 0.16, delay: idx * 0.06 });
@@ -332,7 +349,14 @@ export function createAudioEngine(initialOpts = {}) {
       return;
     }
 
-    // 7. Crimson gong for boss summon / boss phase; emerald swell for portal open / enter
+    // 7. Crimson gong for boss summon / boss phase; brass double-chime for summon_ready; emerald swell for portal
+    if (ev === 'summon_ready') {
+      if (!canTrigger('summon_ready', 180)) return;
+      playTone({ bus: 'sfx', type: 'triangle', freq: 587.33, decay: 0.28, gain: 0.16 });
+      playTone({ bus: 'sfx', type: 'sine', freq: 880, decay: 0.38, gain: 0.15, delay: 0.09 });
+      return;
+    }
+
     if (ev === 'boss_summon' || ev === 'boss_phase') {
       if (!canTrigger('boss', 250)) return;
       playTone({ bus: 'sfx', type: 'sine', freq: 110, endFreq: 96, attack: 0.008, decay: 0.85, gain: 0.28 });
@@ -342,7 +366,7 @@ export function createAudioEngine(initialOpts = {}) {
     }
 
     if (ev === 'portal_open' || ev === 'portal_enter') {
-      if (!canTrigger('portal', 180)) return;
+      if (!canTrigger(ev, 180)) return;
       const chord = ev === 'portal_enter' ? [587.33, 880, 1174.66] : [440, 659.25, 880];
       chord.forEach((hz, idx) => {
         playTone({ bus: 'sfx', type: 'sine', freq: hz, attack: 0.015, decay: 0.42, gain: 0.14, delay: idx * 0.065 });
@@ -350,7 +374,7 @@ export function createAudioEngine(initialOpts = {}) {
       return;
     }
 
-    if (ev === 'special_spawn' || ev === 'chest_pickup') {
+    if (ev === 'pickup_chest' || ev === 'special_spawn' || ev === 'chest_pickup') {
       if (!canTrigger('special', 120)) return;
       playTone({ bus: 'sfx', type: 'triangle', freq: 880, decay: 0.14, gain: 0.13 });
       playTone({ bus: 'sfx', type: 'sine', freq: 1318.51, decay: 0.2, gain: 0.12, delay: 0.07 });

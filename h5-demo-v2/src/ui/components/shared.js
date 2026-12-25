@@ -169,6 +169,10 @@ export function getPieceCells(itemDef, rotDeg = 0) {
   });
 }
 
+export function isTouchDevice() {
+  return Boolean(window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0);
+}
+
 export function lookupItemDef(data, defId) {
   if (!data || !defId) return null;
   return data.itemMap?.[defId] || data.items?.find((i) => i.id === defId) || null;

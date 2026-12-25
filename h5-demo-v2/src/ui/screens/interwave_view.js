@@ -867,29 +867,49 @@ export function createInterwaveView(ctx) {
     if (!svg) return;
     clear(svg);
     const run = controller.getState().run || {};
-    const cands = run.craftCandidates || [];
+    const craft = run.craftCandidates || {};
+    const selectedBatch = Array.isArray(craft.selectedBatch) ? craft.selectedBatch : [];
+    const heldBlueLinks = Array.isArray(craft.heldBlueLinks) ? craft.heldBlueLinks : [];
+    if (selectedBatch.length === 0 && heldBlueLinks.length === 0) return;
+
     const part = partitionInventoryItems(run.inventoryState);
-    if (!altHeld && cands.length === 0) return;
+    const bpById = new Map(part.backpack.map((i) => [i.instanceId, i]));
     const cellPx = getCellPx();
     const gapPx = getGapPx();
     const step = cellPx + gapPx;
 
-    for (const c of cands) {
-      const base = part.backpack.find((i) => i.instanceId === c.baseInstanceId);
+    const drawLine = (fromItem, toItem, stroke, width, dashed = false) => {
+      if (!fromItem || !toItem) return;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', String(6 + (fromItem.gridX ?? 0) * step + cellPx / 2));
+      line.setAttribute('y1', String(6 + (fromItem.gridY ?? 0) * step + cellPx / 2));
+      line.setAttribute('x2', String(6 + (toItem.gridX ?? 0) * step + cellPx / 2));
+      line.setAttribute('y2', String(6 + (toItem.gridY ?? 0) * step + cellPx / 2));
+      line.setAttribute('stroke', stroke);
+      line.setAttribute('stroke-width', String(width));
+      line.setAttribute('stroke-linecap', 'round');
+      if (dashed) line.setAttribute('stroke-dasharray', '5 4');
+      svg.appendChild(line);
+    };
+
+    // Always draw ready post-wave craft links in gold
+    for (const cand of selectedBatch) {
+      const base = bpById.get(cand?.base?.instanceId);
       if (!base) continue;
-      for (const mId of c.materialInstanceIds || []) {
-        const mat = part.backpack.find((i) => i.instanceId === mId);
-        if (!mat) continue;
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', String(6 + base.gridX * step + cellPx / 2));
-        line.setAttribute('y1', String(6 + base.gridY * step + cellPx / 2));
-        line.setAttribute('x2', String(6 + mat.gridX * step + cellPx / 2));
-        line.setAttribute('y2', String(6 + mat.gridY * step + cellPx / 2));
-        line.setAttribute('stroke', c.locked ? '#94A3B8' : '#CA8A04');
-        line.setAttribute('stroke-width', '3.5');
-        if (c.locked) line.setAttribute('stroke-dasharray', '5 4');
-        svg.appendChild(line);
+      for (const matEntry of cand?.materials || []) {
+        const mat = bpById.get(matEntry?.item?.instanceId);
+        drawLine(base, mat, '#CA8A04', 3.5, false);
       }
+    }
+
+    // Draw held recipe links in blue (or dashed gray if craftLocked) when holding Alt or hovering a participant
+    for (const lk of heldBlueLinks) {
+      const showLink = altHeld || (hoveredItemId && (lk.baseInstanceId === hoveredItemId || lk.materialInstanceId === hoveredItemId));
+      if (!showLink) continue;
+      const base = bpById.get(lk.baseInstanceId);
+      const mat = bpById.get(lk.materialInstanceId);
+      if (!base || !mat) continue;
+      drawLine(base, mat, lk.locked ? '#94A3B8' : '#2563EB', 2.5, Boolean(lk.locked));
     }
   }
 

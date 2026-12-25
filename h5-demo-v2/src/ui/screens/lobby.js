@@ -8,6 +8,7 @@ import {
   clear,
   safeIcon,
   safeMiniGridSvg,
+  expandItemsToOccupiedCells,
   statLabel,
   formatStat,
   tierName,
@@ -237,7 +238,7 @@ export function renderLobbyScreen(container, ctx) {
               cols: 8,
               rows: 6,
               unlockedCells,
-              items: starterItems,
+              occupiedCells: expandItemsToOccupiedCells(starterItems, data),
             }, { cellSize: 22 }),
           })
         : el('div', { className: 'muted', text: heroDef?.gridShapeLabel || '默认起始网格' }),

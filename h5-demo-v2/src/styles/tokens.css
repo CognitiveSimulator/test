@@ -1,0 +1,87 @@
+/* ==========================================================================
+   Sunlit Risograph & Tactile Paper-Craft Design Tokens (FROZEN)
+   UI components may extend styles in app.css; do NOT rename these variables.
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg-paper: #F5EFE2;
+  --bg-card: #FAF6EE;
+  --bg-recessed: #EAE0CC;
+  --bg-grid-line: #DFD4BC;
+  --bg-desk-edge: #D8CBB0;
+  --bg-locked-cell: #DDD2BC;
+
+  /* Ink & Typography */
+  --ink-primary: #1E242B;
+  --ink-secondary: #4B5563;
+  --ink-muted: #78716C;
+  --ink-inverse: #FAF6EE;
+
+  /* Semantic Colors */
+  --color-hero: #1D4ED8;
+  --color-hero-soft: #DBEAFE;
+  --color-shield: #0284C7;
+  --color-shield-soft: #E0F2FE;
+  --color-danger: #E63946;
+  --color-danger-soft: #FEE2E2;
+  --color-warning: #F46036;
+  --color-warning-soft: #FFEDD5;
+  --color-construct: #0D9488;
+  --color-construct-soft: #CCFBF1;
+  --color-portal: #0F766E;
+  --color-gold: #CA8A04;
+  --color-gold-soft: #FEF9C3;
+  --color-sale-bg: #FDE68A;
+  --color-lock-amber: #B45309;
+  --color-dust: #4338CA;
+  --color-seal: #7E22CE;
+
+  /* Feedback States */
+  --state-valid: #15803D;
+  --state-valid-bg: rgba(21, 128, 61, 0.16);
+  --state-swap: #D97706;
+  --state-swap-bg: rgba(217, 119, 6, 0.18);
+  --state-invalid: #DC2626;
+  --state-invalid-bg: rgba(220, 38, 38, 0.16);
+
+  /* Five Skill Tiers */
+  --tier-1-ink: #475569;
+  --tier-1-bg: #F1F5F9;
+  --tier-2-ink: #15803D;
+  --tier-2-bg: #ECFDF5;
+  --tier-3-ink: #1D4ED8;
+  --tier-3-bg: #EFF6FF;
+  --tier-4-ink: #7E22CE;
+  --tier-4-bg: #FAF5FF;
+  --tier-5-ink: #C2410C;
+  --tier-5-bg: #FFF7ED;
+
+  /* Fonts */
+  --font-display: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+  /* Tactile Risograph Borders & Shadows */
+  --border-ink: 2px solid var(--ink-primary);
+  --border-subtle: 1.5px solid #C9BDA4;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-riso-sm: 2px 2px 0 var(--ink-primary);
+  --shadow-riso-md: 4px 4px 0 var(--ink-primary);
+  --shadow-riso-lg: 6px 6px 0 rgba(30, 36, 43, 0.85);
+
+  /* Shared Workbench Cell Sizing (Backpack = Stash = Merchant) */
+  --grid-cell-size: 46px;
+  --grid-gap: 3px;
+
+  /* Z-Index Layers */
+  --z-base: 1;
+  --z-hud: 20;
+  --z-drawer: 40;
+  --z-loot: 60;
+  --z-modal: 80;
+  --z-drag: 100;
+  --z-toast: 120;
+}

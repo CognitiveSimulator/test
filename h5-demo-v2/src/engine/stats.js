@@ -119,6 +119,7 @@ export function extractPassiveSpec(def) {
     canDotCrit: false,
     canReflectCrit: false,
     chestThreeChoice: false,
+    chestThreePickOne: false,
     bookQuotaBonus: [0, 0, 0, 0, 0],
     moreDamage: [],
   };
@@ -145,15 +146,19 @@ export function extractPassiveSpec(def) {
     if (c.temporarySlots && !temporarySlots) {
       temporarySlots = c.temporarySlots;
     }
-    if (c.chestThreeChoice) {
+    if (c.chestThreeChoice || c.chestThreePickOne) {
       mergedRules.chestThreeChoice = true;
+      mergedRules.chestThreePickOne = true;
       hasAnyRule = true;
     }
     if (c.rules && typeof c.rules === 'object') {
       hasAnyRule = true;
       if (c.rules.canDotCrit) mergedRules.canDotCrit = true;
       if (c.rules.canReflectCrit) mergedRules.canReflectCrit = true;
-      if (c.rules.chestThreeChoice) mergedRules.chestThreeChoice = true;
+      if (c.rules.chestThreeChoice || c.rules.chestThreePickOne) {
+        mergedRules.chestThreeChoice = true;
+        mergedRules.chestThreePickOne = true;
+      }
       if (Array.isArray(c.rules.bookQuotaBonus)) {
         for (let i = 0; i < 5; i++) {
           mergedRules.bookQuotaBonus[i] += Number(c.rules.bookQuotaBonus[i]) || 0;
@@ -201,7 +206,7 @@ export function resolveGemType(itemInstance, itemDef, data) {
   }
   if (data?.gemMap) {
     for (const [k, g] of Object.entries(data.gemMap)) {
-      if (g?.itemId === rawId || g?.id === rawId) return g.type || g.gemType || k;
+      if (g?.itemDefId === rawId || g?.itemId === rawId || g?.id === rawId) return g.type || g.gemType || k;
     }
   }
   return null;
@@ -223,8 +228,9 @@ export function getGemModifierForLevel(gemType, level, data) {
       if (Array.isArray(entry.modifiers)) return entry.modifiers;
       if (entry.stat) return [{ stat: entry.stat, op: entry.op || 'flat', value: entry.value, scope: 'global' }];
     }
-    if (Array.isArray(gemDef.values) && gemDef.stat) {
-      return [{ stat: gemDef.stat, op: gemDef.op || 'flat', value: gemDef.values[lv - 1], scope: 'global' }];
+    const lvValues = gemDef.levelValues || gemDef.values;
+    if (Array.isArray(lvValues) && gemDef.stat) {
+      return [{ stat: gemDef.stat, op: gemDef.op || 'flat', value: lvValues[lv - 1], scope: 'global' }];
     }
     if (gemDef.perLevelModifier || (gemDef.stat && typeof gemDef.perLevel === 'number')) {
       const base = gemDef.perLevelModifier || gemDef;
@@ -446,6 +452,7 @@ export function computeCharacterStats(context = {}, data = null) {
     canDotCrit: false,
     canReflectCrit: false,
     chestThreeChoice: false,
+    chestThreePickOne: false,
     bookQuotaBonus: [0, 0, 0, 0, 0],
     moreDamage: [],
   };
@@ -499,7 +506,10 @@ export function computeCharacterStats(context = {}, data = null) {
     if (!rulesObj) return;
     if (rulesObj.canDotCrit) mergedRules.canDotCrit = true;
     if (rulesObj.canReflectCrit) mergedRules.canReflectCrit = true;
-    if (rulesObj.chestThreeChoice) mergedRules.chestThreeChoice = true;
+    if (rulesObj.chestThreeChoice || rulesObj.chestThreePickOne) {
+      mergedRules.chestThreeChoice = true;
+      mergedRules.chestThreePickOne = true;
+    }
     if (Array.isArray(rulesObj.bookQuotaBonus)) {
       for (let i = 0; i < 5; i++) {
         mergedRules.bookQuotaBonus[i] += Number(rulesObj.bookQuotaBonus[i]) || 0;
@@ -757,15 +767,22 @@ export function computeCharacterStats(context = {}, data = null) {
   // ==================== PHASE 2: Acyclic Topological Conversions ====================
   function computeConversionDelta(conv, snapshotMap) {
     const perSource = Number(conv.perSource);
-    if (!(perSource > 0)) return 0;
+    if (!Number.isFinite(perSource) || Math.abs(perSource) <= 1e-12) return 0;
     const srcVal =
       RUNTIME_SOURCES.has(conv.source)
         ? snapshotMap[conv.source] ?? 0
         : snapshotMap[conv.source] ?? 0;
     const threshold = Number(conv.threshold) || 0;
-    const excess = Math.max(0, srcVal - threshold);
-    // Add 1e-9 decimal boundary protection per Doc 06 §4.2 ("避免 0.29 被误算为 28 档 0.01")
-    const steps = Math.floor((excess + 1e-9) / perSource);
+    let steps = 0;
+    if (perSource > 0) {
+      const excess = Math.max(0, srcVal - threshold);
+      // Add 1e-9 decimal boundary protection per Doc 06 §4.2 ("避免 0.29 被误算为 28 档 0.01")
+      steps = Math.floor((excess + 1e-9) / perSource);
+    } else {
+      // Negative perSource (e.g. relic_lone_burin: threshold 6, perSource -1 -> bonus per missing card below 6)
+      const deficit = Math.max(0, threshold - srcVal);
+      steps = Math.floor((deficit + 1e-9) / Math.abs(perSource));
+    }
     if (steps <= 0) return 0;
     let bonus = steps * (Number(conv.ratio) || 0);
     if (typeof conv.maxBonusCap === 'number' && conv.maxBonusCap >= 0) {
@@ -1039,7 +1056,12 @@ export function computeSlotLocalStats(
     const disAtk = slotExpansionPenalties?.disableAttackCharge ? false : Boolean(globalStats.disableAttackCharge);
 
     let atkRate = disAtk ? 0 : globalStats.attackCharge;
-    let autoRate = disAuto ? 0 : globalStats.effectiveAutoChargePerSec;
+    const fallbackAuto = globalStats.autoCharge * Math.max(0, 1 + (globalStats.autoChargePct || 0));
+    let autoRate = disAuto
+      ? 0
+      : typeof globalStats.effectiveAutoChargePerSec === 'number'
+        ? globalStats.effectiveAutoChargePerSec
+        : fallbackAuto;
     let trickle = false;
     if (atkRate <= 0 && autoRate <= 0) {
       autoRate = 1.0;
@@ -1090,10 +1112,13 @@ export function computeSlotLocalStats(
     }
   }
 
-  // 1. Module intrinsic selfSlot modifiers + stasis check
+  // 1. Module intrinsic selfSlot modifiers (`slotConfig.modifiers`, `passive.modifiers`, `slotModifiers`) + stasis check
   if (moduleDef) {
     const spec = extractPassiveSpec(moduleDef);
     for (const m of spec.modifiers) collectLocalMod(m);
+    if (Array.isArray(moduleDef.slotConfig?.modifiers)) {
+      for (const m of moduleDef.slotConfig.modifiers) collectLocalMod({ ...m, scope: m.scope || 'selfSlot' });
+    }
     if (Array.isArray(moduleDef.slotModifiers)) {
       for (const m of moduleDef.slotModifiers) collectLocalMod({ ...m, scope: 'selfSlot' });
     }

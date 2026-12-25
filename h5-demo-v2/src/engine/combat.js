@@ -666,7 +666,7 @@ export function createCombatState(runState, data = null, opts = {}) {
 
   // Dispatch `onWaveStart` triggers (including G21 Taotie construct & start-of-wave temporary slot talents)
   dispatchPassiveEvent(runState, combatState, 'onWaveStart', {}, data);
-  if (combatState.cachedGemSynergies.activeIds.includes('G21')) {
+  if (combatState.cachedGemSynergies.activeIds.includes('G21') && !hasDeclarativeGemTrigger(combatState, 'G21')) {
     spawnSummonEntities(
       runState,
       combatState,
@@ -884,10 +884,25 @@ function instantiateMonster(runState, combatState, opts, data) {
     (Number(template.attack) || 10) * waveCfg.atkMult * diffCfg.atkMult * (1 + 0.02 * tMin);
 
   // Roll affixes (Doc 10 §6.2–6.3)
-  const bossPhaseSkills =
+  const rawBossPhaseSkills =
     rank === 'boss'
       ? template.phaseSkills || (combatType === 'melee' ? ['affix_quake', 'affix_dash', 'affix_star_cut'] : ['affix_starfall', 'affix_quake', 'affix_star_cut'])
       : [];
+  const normalizedBossPhaseSkills = rawBossPhaseSkills
+    .map((ps, idx) => {
+      const fallbackHpPct = idx === 0 ? 1.0 : idx === 1 ? 0.60 : 0.30;
+      if (typeof ps === 'string') {
+        return { skillId: ps, unlockHpPct: fallbackHpPct };
+      }
+      if (ps && typeof ps === 'object') {
+        const sId = ps.affixId || ps.skillId || ps.id;
+        const uPct = typeof ps.unlockHpPct === 'number' ? ps.unlockHpPct : fallbackHpPct;
+        return sId ? { skillId: String(sId), unlockHpPct: uPct } : null;
+      }
+      return null;
+    })
+    .filter(Boolean);
+  const bossPhaseSkillIds = normalizedBossPhaseSkills.map((p) => p.skillId);
 
   const desiredAffixCount =
     typeof opts.forceAffixCount === 'number' ? opts.forceAffixCount : rollAffixCount(rank, curveX, combatRng);
@@ -896,7 +911,7 @@ function instantiateMonster(runState, combatState, opts, data) {
     rank,
     combatType,
     isSplittingChild,
-    excludeIds: bossPhaseSkills,
+    excludeIds: bossPhaseSkillIds,
   });
   const affixIds = Array.isArray(opts.forceAffixIds)
     ? opts.forceAffixIds
@@ -960,11 +975,13 @@ function instantiateMonster(runState, combatState, opts, data) {
 
   // Build ordered active skill rotation list: Boss phase skills first, then active affix skills (Doc 10 §3.1 & §5.3)
   const activeSkills = [];
-  for (let i = 0; i < bossPhaseSkills.length; i++) {
+  for (let i = 0; i < normalizedBossPhaseSkills.length; i++) {
+    const ps = normalizedBossPhaseSkills[i];
     activeSkills.push({
-      skillId: bossPhaseSkills[i],
+      skillId: ps.skillId,
       isPhaseSkill: true,
-      unlocked: i === 0, // Phase 1 unlocked on entry, 60% unlocks idx 1, 30% unlocks idx 2
+      unlockHpPct: ps.unlockHpPct,
+      unlocked: i === 0 || ps.unlockHpPct >= 0.999, // Phase 1 unlocked on entry, 60% unlocks idx 1, 30% unlocks idx 2
       phaseIndex: i,
       cooldownTimer: 0,
     });
@@ -1513,14 +1530,15 @@ function dealDamageToEnemy(runState, combatState, enemy, damageSpec, ctx = {}, d
     const hpRatio = enemy.hp / enemy.maxHp;
     if (!enemy.phase60Unlocked && hpRatio <= 0.60) {
       enemy.phase60Unlocked = true;
-      for (const sk of enemy.activeSkills) {
-        if (sk.isPhaseSkill && sk.phaseIndex === 1) sk.unlocked = true;
-      }
     }
     if (!enemy.phase30Unlocked && hpRatio <= 0.30) {
       enemy.phase30Unlocked = true;
-      for (const sk of enemy.activeSkills) {
-        if (sk.isPhaseSkill && sk.phaseIndex === 2) sk.unlocked = true;
+    }
+    for (const sk of enemy.activeSkills) {
+      if (!sk.isPhaseSkill || sk.unlocked) continue;
+      const thresh = typeof sk.unlockHpPct === 'number' ? sk.unlockHpPct : sk.phaseIndex === 1 ? 0.60 : 0.30;
+      if (hpRatio <= thresh + 1e-9) {
+        sk.unlocked = true;
       }
     }
   }
@@ -1567,13 +1585,13 @@ function handleEnemyDeath(runState, combatState, enemy, killingTags = [], skillS
     });
   }
 
-  // Gem synergy Kill-Weight trackers: G03, G04, G22, G23 (Doc 12 §4)
+  // Fallback Gem synergy Kill-Weight trackers when data omits declarative triggers (Doc 12 §4)
   const activeGems = combatState.cachedGemSynergies.activeIds;
   if (enemy.killCreditWeight > 0) {
     if (!runState.characterState.gemRuntime) runState.characterState.gemRuntime = {};
     const gr = runState.characterState.gemRuntime;
 
-    if (activeGems.includes('G03')) {
+    if (activeGems.includes('G03') && !hasDeclarativeGemTrigger(combatState, 'G03')) {
       gr.g03KillWeight = (gr.g03KillWeight || 0) + enemy.killCreditWeight;
       while (gr.g03KillWeight >= 50) {
         gr.g03KillWeight -= 50;
@@ -1592,7 +1610,7 @@ function handleEnemyDeath(runState, combatState, enemy, killingTags = [], skillS
       }
     }
 
-    if (activeGems.includes('G04')) {
+    if (activeGems.includes('G04') && !hasDeclarativeGemTrigger(combatState, 'G04')) {
       gr.g04KillWeight = (gr.g04KillWeight || 0) + enemy.killCreditWeight;
       while (gr.g04KillWeight >= 25) {
         gr.g04KillWeight -= 25;
@@ -1600,7 +1618,7 @@ function handleEnemyDeath(runState, combatState, enemy, killingTags = [], skillS
       }
     }
 
-    if (activeGems.includes('G22')) {
+    if (activeGems.includes('G22') && !hasDeclarativeGemTrigger(combatState, 'G22')) {
       gr.g22KillWeight = (gr.g22KillWeight || 0) + enemy.killCreditWeight;
       while (gr.g22KillWeight >= 50) {
         gr.g22KillWeight -= 50;
@@ -1609,7 +1627,7 @@ function handleEnemyDeath(runState, combatState, enemy, killingTags = [], skillS
       }
     }
 
-    if (activeGems.includes('G23') && enemy.rank === 'normal' && combatState.g23NormalKillsThisWave < 5) {
+    if (activeGems.includes('G23') && !hasDeclarativeGemTrigger(combatState, 'G23') && enemy.rank === 'normal' && combatState.g23NormalKillsThisWave < 5) {
       combatState.g23NormalKillsThisWave += 1;
       runState.economyState.currentGold += 3;
       combatState.goldEarnedThisWave += 3;
@@ -1878,6 +1896,10 @@ function evaluateConditions(whenList, ctx, targetEnemy = null, combatState, runS
       if (!t) return false;
       const minS = Math.max(1, Number(cond.minStacks) || 1);
       if (getEnemyStatusStacks(t, cond.statusId) < minS) return false;
+    } else if (cond.type === 'minKillCreditWeight') {
+      const t = targetEnemy || ctx.eventTarget;
+      const kw = typeof ctx.killCreditWeight === 'number' ? ctx.killCreditWeight : (Number(t?.killCreditWeight) || 0);
+      if (kw + 1e-9 < (Number(cond.value) || 0)) return false;
     } else if (cond.type === 'atLeast') {
       let val = 0;
       if (cond.source === 'currentGold') val = runState.economyState.currentGold;
@@ -2122,6 +2144,17 @@ function executeEffectList(runState, combatState, effects, ctx = {}, data = null
       if (g > 0) {
         runState.economyState.currentGold += g;
         combatState.goldEarnedThisWave += g;
+        updatePeakTelemetry(runState, combatState);
+      }
+    } else if (eff.type === 'grantGoldByOwnedSkills') {
+      const owned = combatState.cachedSkillBonds?.nonDerivedOwnedCount || 0;
+      const baseG = Number(eff.baseGold) || 1;
+      const perFive = Number(eff.perFiveSkills) || 1;
+      const capG = Number(eff.cap) || 3;
+      const bonusG = Math.min(capG, baseG + Math.floor(owned / 5) * perFive);
+      if (bonusG > 0) {
+        runState.economyState.currentGold += bonusG;
+        combatState.goldEarnedThisWave += bonusG;
         updatePeakTelemetry(runState, combatState);
       }
     } else if (eff.type === 'charge') {
@@ -2386,8 +2419,12 @@ function executeSkillIgnition(runState, combatState, readySlot, hitTarget, hitX,
     data,
   );
 
-  // Gem Synergy G10 贪婪时间: every 6th ignition +1 gold (+1 per 5 owned skills, max 3 gold, max 5 times/wave)
-  if (combatState.cachedGemSynergies.activeIds.includes('G10') && combatState.g10GoldTriggersThisWave < 5) {
+  // Gem Synergy G10 贪婪时间 fallback when data omits declarative triggers
+  if (
+    combatState.cachedGemSynergies.activeIds.includes('G10') &&
+    !hasDeclarativeGemTrigger(combatState, 'G10') &&
+    combatState.g10GoldTriggersThisWave < 5
+  ) {
     if (!runState.characterState.gemRuntime) runState.characterState.gemRuntime = {};
     const gr = runState.characterState.gemRuntime;
     gr.g10CastCount = (gr.g10CastCount || 0) + 1;
@@ -2469,6 +2506,14 @@ function executeSkillIgnition(runState, combatState, readySlot, hitTarget, hitX,
 
   updatePeakTelemetry(runState, combatState);
   return fireRes;
+}
+
+function hasDeclarativeGemTrigger(combatState, synId) {
+  const defs = combatState.cachedGemSynergies?.activeDefs || [];
+  const def = defs.find((d) => (d.id || d.synergyId) === synId);
+  if (!def) return false;
+  const spec = extractPassiveSpec(def);
+  return Array.isArray(spec.triggers) && spec.triggers.length > 0;
 }
 
 /**
@@ -2617,6 +2662,7 @@ export function dispatchPassiveEvent(runState, combatState, eventName, eventPayl
             {
               sourceType: 'passive',
               sourceId: src.sourceKey,
+              name: src.sourceKey === 'gemSynergy:G21' ? '饕餮构装体' : undefined,
               anchorX: typeof eventPayload.anchorX === 'number' ? eventPayload.anchorX : combatState.player.x,
               anchorY: typeof eventPayload.anchorY === 'number' ? eventPayload.anchorY : combatState.player.y,
               eventTarget: eventPayload.eventTarget || null,
@@ -2635,11 +2681,12 @@ export function dispatchPassiveEvent(runState, combatState, eventName, eventPayl
     }
   }
 
-  // Built-in Gem Synergy event triggers: G18 (onPlayerHit) & G19 (onWeaponHit)
+  // Fallback Gem Synergy event triggers when data omits declarative triggers: G18 (onPlayerHit) & G19 (onWeaponHit)
   const activeGems = combatState.cachedGemSynergies?.activeIds || [];
   if (
     eventName === 'onPlayerHit' &&
     activeGems.includes('G18') &&
+    !hasDeclarativeGemTrigger(combatState, 'G18') &&
     combatState.gemPeriodicTimers.G18_cd <= 0
   ) {
     if (runState.rng.combat.chance(0.20)) {
@@ -2659,7 +2706,7 @@ export function dispatchPassiveEvent(runState, combatState, eventName, eventPayl
     }
   }
 
-  if (eventName === 'onWeaponHit' && activeGems.includes('G19')) {
+  if (eventName === 'onWeaponHit' && activeGems.includes('G19') && !hasDeclarativeGemTrigger(combatState, 'G19')) {
     const pCoeff = typeof eventPayload.procCoeff === 'number' ? eventPayload.procCoeff : 1;
     if (pCoeff > 0 && runState.rng.combat.chance(0.08 * pCoeff)) {
       executeEffectList(

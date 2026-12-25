@@ -498,7 +498,9 @@ export function equipCosmeticItem(metaProfile, slot, cosmeticId, data = null) {
     return { ok: true, slot, equipped: 'default' };
   }
 
-  const cDef = (data?.cosmetics || []).find((c) => c.id === cosmeticId || c.themeKey === cosmeticId);
+  const cDef = (data?.cosmetics || []).find(
+    (c) => c.id === cosmeticId || c.themeKey === cosmeticId || (c.slot === slot && c.themeId === cosmeticId),
+  );
   const owned =
     metaProfile.unlocks.ownedCosmeticIds.includes(cosmeticId) ||
     (cDef && metaProfile.unlocks.ownedCosmeticIds.includes(cDef.id));
@@ -632,45 +634,60 @@ export function computeStardustSettlement(runState, outcome, metaProfile) {
 
 const BUILTIN_ACHIEVEMENT_META = Object.freeze({
   ach_first_portal: { name: '初越星门', pts: 5, bonusDust: 30 },
-  ach_clear_d1: { name: '秘匣生还者', pts: 10, bonusDust: 0 },
+  ach_clear_m2: { name: '十关试印', pts: 10, bonusDust: 40 },
+  ach_clear_d1: { name: '秘匣生还者', pts: 10, bonusDust: 0, unlockSoulLink: 2 },
   ach_clear_d3: { name: '星界破局者', pts: 20, bonusDust: 0, unlockHeroId: 'hero_sera' },
-  ach_clear_d5: { name: '灾变主宰', pts: 30, bonusDust: 0, unlockCosmeticId: 'abyss_gold_foil' },
+  ach_clear_d5: { name: '灾变主宰', pts: 30, bonusDust: 0, unlockCosmeticId: 'slotFrame:abyss_gold_foil' },
   ach_clutch_portal: { name: '死神慢了一步', pts: 15, bonusDust: 50 },
   ach_special_hunter: { name: '秘宝猎人', pts: 15, bonusDust: 0 },
-  ach_full_backpack: { name: '寸土必争', pts: 15, bonusDust: 0, unlockCosmeticId: 'bronze_blueprint' },
+  ach_melee_master: { name: '剑刃登峰', pts: 10, bonusDust: 0, unlockHeroId: 'hero_cang' },
+  ach_full_backpack: { name: '寸土必争', pts: 15, bonusDust: 0, unlockCosmeticId: 'gridTheme:bronze_blueprint' },
   ach_six_slots: { name: '六轨齐鸣', pts: 10, bonusDust: 40 },
   ach_temp_slots_3: { name: '超载并轨', pts: 10, bonusDust: 0 },
-  ach_minimalist_deck: { name: '孤高极简', pts: 20, bonusDust: 0, unlockRelicMatch: 'lone_burin' },
+  ach_minimalist_deck: { name: '孤高极简', pts: 20, bonusDust: 0, unlockItemId: 'astral:item.relic_lone_burin', unlockRelicMatch: 'relic_lone_burin' },
   ach_heavy_library: { name: '万卷秘典', pts: 15, bonusDust: 0 },
   ach_recursion_max: { name: '无限回响', pts: 15, bonusDust: 0, unlockHeroId: 'hero_io' },
+  ach_craft_first: { name: '秘匣匠心', pts: 5, bonusDust: 20 },
   ach_aegis_t4: { name: '日冕降临', pts: 15, bonusDust: 40 },
   ach_summon_t4: { name: '万灵合围', pts: 15, bonusDust: 40 },
-  ach_dual_school_t4: { name: '双星交辉', pts: 25, bonusDust: 0, unlockCosmeticId: 'twin_spiral' },
-  ach_summon_army_15: { name: '构装洪流', pts: 15, bonusDust: 0 },
+  ach_dual_school_t4: { name: '双星交辉', pts: 25, bonusDust: 0, unlockCosmeticId: 'portalVfx:twin_spiral' },
+  ach_summon_army_15: { name: '构装洪流', pts: 15, bonusDust: 0, unlockHeroId: 'hero_lyn' },
   ach_gem_lv5: { name: '完美结晶', pts: 20, bonusDust: 60 },
-  ach_gem_high_recipe: { name: '晶石大炼金', pts: 20, bonusDust: 0, unlockRelicMatch: 'prism_box' },
-  ach_win_astra: { name: '星轨终章', pts: 15, bonusDust: 0, unlockRelicMatch: 'metronome' },
-  ach_win_vick: { name: '炼金终章', pts: 15, bonusDust: 0, unlockRelicMatch: 'venom_vial' },
-  ach_win_baal: { name: '战匠终章', pts: 15, bonusDust: 0, unlockRelicMatch: 'core_forge' },
+  ach_gem_high_recipe: { name: '晶石大炼金', pts: 20, bonusDust: 0, unlockItemId: 'astral:item.relic_prism_resonator', unlockRelicMatch: 'relic_prism_resonator' },
+  ach_win_astra: { name: '星轨终章', pts: 15, bonusDust: 0, unlockItemId: 'astral:item.relic_astra_metronome', unlockRelicMatch: 'relic_astra_metronome' },
+  ach_win_vick: { name: '炼金终章', pts: 15, bonusDust: 0, unlockItemId: 'astral:item.relic_vick_alembic', unlockRelicMatch: 'relic_vick_alembic' },
+  ach_win_baal: { name: '战匠终章', pts: 15, bonusDust: 0, unlockItemId: 'astral:item.relic_baal_furnace', unlockRelicMatch: 'relic_baal_furnace' },
   ach_lone_soul: { name: '孤魂试炼', pts: 20, bonusDust: 0 },
   ach_book_burner: { name: '焚书炼金', pts: 10, bonusDust: 0, unlockHeroId: 'hero_heka' },
   ach_skip_master: { name: '克制之美', pts: 15, bonusDust: 0 },
-  ach_purist_d3: { name: '纯粹秘仪师', pts: 30, bonusDust: 0, unlockCosmeticId: 'primal_silver' },
+  ach_purist_d3: { name: '纯粹秘仪师', pts: 30, bonusDust: 0, unlockCosmeticId: 'slotFrame:primal_silver' },
 });
 
 function resolveAchievementDef(achId, data) {
   const fromData = (data?.achievements || []).find((a) => a.id === achId || a.achievementId === achId);
   const fb = BUILTIN_ACHIEVEMENT_META[achId] || { name: achId, pts: 10, bonusDust: 0 };
-  if (!fromData) return { id: achId, ...fb };
+  if (!fromData) {
+    return {
+      id: achId,
+      ...fb,
+      unlockPoolItemId: fb.unlockItemId || null,
+    };
+  }
   return {
     id: achId,
     name: fromData.name || fb.name,
     pts: Number(fromData.pts ?? fromData.points ?? fb.pts) || 10,
-    bonusDust: Number(fromData.bonusDust ?? fromData.dustReward ?? fb.bonusDust) || 0,
+    bonusDust: Number(fromData.rewardDust ?? fromData.bonusDust ?? fromData.dustReward ?? fb.bonusDust) || 0,
     unlockHeroId: fromData.unlockHeroId || fb.unlockHeroId || null,
     unlockCosmeticId: fromData.unlockCosmeticId || fb.unlockCosmeticId || null,
-    unlockPoolItemId: fromData.unlockPoolItemId || fromData.unlockRelicId || null,
+    unlockPoolItemId:
+      fromData.unlockItemId ||
+      fromData.unlockPoolItemId ||
+      fromData.unlockRelicId ||
+      fb.unlockItemId ||
+      null,
     unlockRelicMatch: fb.unlockRelicMatch || null,
+    unlockSoulLink: Number(fromData.unlockSoulLink ?? fb.unlockSoulLink) || 0,
   };
 }
 
@@ -713,6 +730,10 @@ function grantSingleAchievement(metaProfile, achId, isoNow, data) {
   if (poolId && !metaProfile.unlocks.unlockedPoolItemIds.includes(poolId)) {
     metaProfile.unlocks.unlockedPoolItemIds.push(poolId);
     unlockedPoolItem = poolId;
+  }
+
+  if (def.unlockSoulLink > (metaProfile.unlocks.soulLinkSlotsUnlocked || 0)) {
+    metaProfile.unlocks.soulLinkSlotsUnlocked = def.unlockSoulLink;
   }
 
   return {
@@ -780,6 +801,13 @@ export function evaluateMidRunInstantChecks(runState, metaProfile, isoNow, data 
   if ((runState.economyState.removedSkillCount || 0) >= 4) {
     candidateAchIds.push('ach_book_burner');
     candidateHeroIds.push('hero_heka');
+  }
+  const hasCraftedItem = (runState.inventoryState.items || []).some((it) => {
+    const d = resolveItemDef(it.defId, data);
+    return Boolean(d?.craftOnly || d?.craftedOnly || d?.tags?.includes('crafted'));
+  });
+  if (hasCraftedItem || (runState.runTelemetry.craftsCompleted || 0) >= 1) {
+    candidateAchIds.push('ach_craft_first');
   }
 
   // Skill Bonds T4 checks
@@ -870,6 +898,7 @@ export function buildMetaSettlementReceipt(runState, outcome, metaProfile, data 
     if (simulatedTotalKills >= 1500) unlockedHeroIds.push('hero_morrow');
 
     if (outcome === 'victory' && !header.isCustomSeededRun) {
+      if (header.modeId === 'm2_10') unlockedAchievementIds.push('ach_clear_m2');
       if (diff >= 1) unlockedAchievementIds.push('ach_clear_d1');
       if (diff >= 3) {
         unlockedAchievementIds.push('ach_clear_d3');
@@ -910,6 +939,7 @@ export function buildMetaSettlementReceipt(runState, outcome, metaProfile, data 
           (d?.weapon?.kind === 'melee' || d?.tags?.includes('melee'));
       });
       if (usedMeleeWeapon) {
+        unlockedAchievementIds.push('ach_melee_master');
         unlockedHeroIds.push('hero_cang');
       }
     }

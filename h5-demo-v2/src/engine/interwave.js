@@ -264,7 +264,12 @@ export function isRelicEligibleForPool(itemDef, runState, data, extraExcludeDefI
   const relicMeta = itemDef.relic || itemDef;
 
   // Check unlock-gated pool relics against `metaSnapshot.unlockedRelicPoolIds`
-  if (itemDef.requiresMetaUnlock || relicMeta.requiresMetaUnlock) {
+  if (
+    itemDef.unlockRequired ||
+    itemDef.requiresMetaUnlock ||
+    relicMeta.unlockRequired ||
+    relicMeta.requiresMetaUnlock
+  ) {
     const unlockedSet = new Set(runState.metaSnapshot?.unlockedRelicPoolIds || []);
     if (!unlockedSet.has(itemDef.id)) return false;
   }
@@ -365,7 +370,7 @@ export function generateMerchantShop(runState, stats, data, previousShop = null,
 
   // Build eligible item candidate pools (strictly NO skills or skill books!)
   const allItems = (data?.items || []).filter((it) => {
-    if (!it || it.shopExcluded || it.craftedOnly) return false;
+    if (!it || it.shopExcluded || it.craftOnly || it.craftedOnly) return false;
     if (!Object.values(ITEM_CATEGORIES).includes(it.category)) return false;
     if (isRemovalConsumableDef(it) && (stats.removalSpawnWeightPct ?? 0) <= -1) return false;
     if (it.category === ITEM_CATEGORIES.RELIC && !isRelicEligibleForPool(it, runState, data, excludedRelicDefs)) {
@@ -1166,7 +1171,7 @@ export function openPaidChestInLootList(runState, entryId, stats, rules, data, l
   // Build eligible item pool reading LIVE `stats.luck`! (Doc 13 §5.2)
   const isRelicChest = entry.chestType === 'relic';
   const candidatesPool = (data?.items || []).filter((it) => {
-    if (!it || it.craftedOnly) return false;
+    if (!it || it.shopExcluded || it.craftOnly || it.craftedOnly) return false;
     if (isRelicChest) {
       return it.category === ITEM_CATEGORIES.RELIC && isRelicEligibleForPool(it, runState, data);
     }
@@ -1190,10 +1195,19 @@ export function openPaidChestInLootList(runState, entryId, stats, rules, data, l
 
   const hasThreeChoice = Boolean(
     rules?.chestThreeChoice ||
+      rules?.chestThreePickOne ||
       (runState.inventoryState.items || []).some((it) => {
         if (it.location !== 'backpack' && it.location !== 'stash') return false;
         const d = resolveItemDef(it.defId, data);
-        return Boolean(d?.chestThreeChoice || d?.relic?.chestThreeChoice || d?.tags?.includes('chest_three_choice'));
+        return Boolean(
+          d?.chestThreeChoice ||
+            d?.chestThreePickOne ||
+            d?.passive?.rules?.chestThreeChoice ||
+            d?.passive?.rules?.chestThreePickOne ||
+            d?.relic?.chestThreeChoice ||
+            d?.relic?.chestThreePickOne ||
+            d?.tags?.includes('chest_three_choice'),
+        );
       }),
   );
 

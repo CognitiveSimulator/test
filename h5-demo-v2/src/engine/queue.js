@@ -62,7 +62,9 @@ export function buildStarterDeckPreview(primaryHeroId, soulLinkHeroIds = [], dat
 
     for (const dm of mods) {
       if (!dm) continue;
-      if ((dm.type === 'replace' || typeof dm.slotIndex === 'number' || typeof dm.index === 'number') && dm.skillId) {
+      const modAction = dm.action || dm.type;
+      const modSkillId = dm.targetSkillId || dm.skillId;
+      if ((modAction === 'replace' || typeof dm.slotIndex === 'number' || typeof dm.index === 'number') && modSkillId) {
         // Support 0-based `slotIndex` or 1-based `position`
         const rawIdx =
           typeof dm.slotIndex === 'number'
@@ -74,22 +76,22 @@ export function buildStarterDeckPreview(primaryHeroId, soulLinkHeroIds = [], dat
                 : -1;
         if (rawIdx >= 0 && rawIdx < slots.length) {
           if (slots[rawIdx].overriddenByHeroId === null) {
-            slots[rawIdx].skillId = dm.skillId;
+            slots[rawIdx].skillId = modSkillId;
             slots[rawIdx].overriddenByHeroId = hId;
           } else {
             slots[rawIdx].overriddenConflicts.push({
               heroId: hId,
               heroName: hDef.name || hId,
-              attemptedSkillId: dm.skillId,
+              attemptedSkillId: modSkillId,
             });
           }
         }
-      } else if (dm.type === 'append' && dm.skillId) {
+      } else if (modAction === 'append' && modSkillId) {
         const count = Math.max(1, Math.floor(Number(dm.count) || 1));
         for (let c = 0; c < count; c++) {
           appended.push({
             originalIndex: slots.length + appended.length,
-            skillId: dm.skillId,
+            skillId: modSkillId,
             overriddenByHeroId: hId,
             overriddenConflicts: [],
             isAppended: true,
@@ -583,9 +585,20 @@ export function createTemporarySlots(queueState, spec = {}, data = null) {
     return createdSlots;
   }
 
-  // `queue` mode (including A15 列阵共振 same-base-energyCost count in waiting queue!)
+  // `queue` mode (including A15 列阵共振: base minSlots + matching base-energyCost count in waiting queue, Doc 11A §6)
   let count = Math.max(1, Math.floor(Number(spec.count) || 1));
-  if (typeof spec.minSlots === 'number' || typeof spec.maxSlots === 'number' || spec.matchWaitingSameCost) {
+  const targetEnergyCost =
+    typeof spec.matchBaseEnergyCost === 'number'
+      ? spec.matchBaseEnergyCost
+      : typeof spec.referenceEnergyCost === 'number'
+        ? spec.referenceEnergyCost
+        : null;
+  if (
+    typeof spec.minSlots === 'number' ||
+    typeof spec.maxSlots === 'number' ||
+    targetEnergyCost !== null ||
+    spec.matchWaitingSameCost
+  ) {
     const minS = Math.max(1, Math.floor(Number(spec.minSlots) || 1));
     const maxS = Math.max(minS, Math.floor(Number(spec.maxSlots) || 3));
     const freqByCost = new Map();
@@ -599,9 +612,9 @@ export function createTemporarySlots(queueState, spec = {}, data = null) {
       freqByCost.set(cKey, f);
       if (f > bestFreq) bestFreq = f;
     }
-    if (typeof spec.referenceEnergyCost === 'number') {
-      const refCount = freqByCost.get(spec.referenceEnergyCost) || 0;
-      count = clamp(refCount, minS, maxS);
+    if (targetEnergyCost !== null) {
+      const matchCount = freqByCost.get(targetEnergyCost) || 0;
+      count = clamp(minS + matchCount, minS, maxS);
     } else {
       count = clamp(bestFreq, minS, maxS);
     }
@@ -682,8 +695,10 @@ export function fireReadySlot(queueState, slotId, context = {}, data = null) {
       queueState,
       {
         ...skillDef.temporarySlots,
-        referenceEnergyCost:
-          skillDef.id === 'review:skill.a15' ? skillDef.energyCost : skillDef.temporarySlots.referenceEnergyCost,
+        matchBaseEnergyCost:
+          skillDef.temporarySlots.matchBaseEnergyCost ??
+          skillDef.temporarySlots.referenceEnergyCost ??
+          (skillDef.id === 'review:skill.a15' ? skillDef.energyCost : undefined),
       },
       data,
     );

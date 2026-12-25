@@ -1,10 +1,9 @@
 /**
  * Combat View — Left Live Canvas (#field) + Right 100% READ-ONLY Column
- * Creates DOM skeleton ONCE on mount and updates incrementally at HUD rate
- * so the Canvas, hover tooltips, and focus never flicker or blow away.
+ * Strictly aligned to live game_controller.js / combat.js / queue.js schemas.
  */
 
-import { DEFAULT_KEYBINDINGS, GAME_CONFIG, PORTAL_STATES } from '../../core/contracts.js';
+import { DEFAULT_KEYBINDINGS, GAME_CONFIG, PORTAL_STATES, gemProgressInfo } from '../../core/contracts.js';
 import { DESIGN_TOKENS } from '../../theme/design_tokens.js';
 import {
   el,
@@ -13,11 +12,12 @@ import {
   safeMiniGridSvg,
   formatClock,
   keyCodeLabel,
-  tierName,
-  schoolName,
   lookupHeroDef,
   lookupItemDef,
   lookupSkillDef,
+  gemTypeFromDefId,
+  partitionInventoryItems,
+  skillUidMap,
   bindTooltip,
   buildItemTooltipHtml,
   buildSkillTooltipHtml,
@@ -52,11 +52,11 @@ export function createCombatView(ctx) {
 
     const state = controller.getState();
     const run = state.run || {};
-    const heroDef = lookupHeroDef(data, run.heroId);
+    const heroId = run.lineup?.primaryHeroId;
+    const heroDef = lookupHeroDef(data, heroId);
 
-    // Top 3-part HUD
-    const heroAvatar = el('div', { className: 'hud-avatar', html: safeIcon('hero', run.heroId, { size: 30 }) });
-    const heroNameEl = el('span', { style: { fontWeight: '900', fontSize: '12.5px' }, text: heroDef?.name || '代行者' });
+    const heroAvatar = el('div', { className: 'hud-avatar', html: safeIcon('hero', heroId, { size: 30 }) });
+    const heroNameEl = el('span', { style: { fontWeight: '900', fontSize: '12.5px' }, text: heroDef?.shortName || heroDef?.name || '代行者' });
     const soulChipsEl = el('span', { style: { display: 'inline-flex', gap: '3px' } });
     const reviveBadgeEl = el('span', { className: 'riso-badge riso-badge-gold', style: { display: 'none', fontSize: '10px' }, text: '苏生×1' });
     const hpFillEl = el('div', { className: 'hp-bar-fill', style: { width: '100%' } });
@@ -93,7 +93,6 @@ export function createCombatView(ctx) {
       el('div', { className: 'hud-box hud-right-col' }, [goldTextEl, chestBadgeEl]),
     ]);
 
-    // Boss HP Bar (shown only when boss active)
     const bossNameEl = el('span', { text: '首领' });
     const bossHpTxtEl = el('span', { className: 'mono', text: '0 / 0' });
     const bossFillEl = el('div', { className: 'boss-bar-fill', style: { width: '100%' } });
@@ -106,7 +105,6 @@ export function createCombatView(ctx) {
       ]),
     ]);
 
-    // Arena Canvas + Floating Joystick
     canvas = el('canvas', { id: 'field' });
     joyKnob = el('div', { id: 'joyKnob' });
     joyEl = el('div', { id: 'joy' }, [joyKnob]);
@@ -115,7 +113,6 @@ export function createCombatView(ctx) {
     const stageEl = el('div', { className: 'arena-stage' }, [canvas, joyEl, pauseRibbonEl]);
     bindJoystickEvents(stageEl);
 
-    // Bottom Control Strip
     const autoMoveBtn = el('button', {
       className: 'riso-btn riso-btn-sm',
       text: '自动走位：开',
@@ -137,7 +134,7 @@ export function createCombatView(ctx) {
       onclick: () => {
         const nextMuted = !audio?.isMuted();
         audio?.setMuted(nextMuted);
-        controller.updateSettings({ muted: nextMuted });
+        controller.updateSettings({ audio: { muted: nextMuted } });
       },
     });
     const pauseBtn = el('button', {
@@ -153,7 +150,6 @@ export function createCombatView(ctx) {
 
     const arenaCol = el('div', { className: 'arena-col' }, [hudTop, bossBarEl, stageEl, controlStrip]);
 
-    // Mobile narrow-viewport tabs
     const mobileTabs = el('div', { className: 'combat-mobile-tabs' }, [
       el('button', {
         className: 'tab-btn is-active',
@@ -177,7 +173,6 @@ export function createCombatView(ctx) {
       }),
     ]);
 
-    // Right 100% READ-ONLY Column
     const expandBadgeEl = el('span', { className: 'riso-badge mono', style: { fontSize: '10.5px' }, text: '可扩充 0' });
     const miniBagWrap = el('div', { className: 'mini-bag-wrap' });
     const gemMiniCol = el('div', { className: 'gem-sockets-mini' });
@@ -257,7 +252,6 @@ export function createCombatView(ctx) {
       if (e.button !== undefined && e.button !== 0) return;
       const renderer = ctx.getRenderer?.();
       if (renderer?.hitTestPortalButton?.(e.clientX, e.clientY)) {
-        // Click on portal keycap triggers interact!
         ctx.triggerPortalInteract?.();
         return;
       }
@@ -315,43 +309,42 @@ export function createCombatView(ctx) {
   function update(state) {
     if (!root) return;
     const run = state.run || {};
+    const header = run.runHeader || {};
     const combat = state.combat || {};
     const player = combat.player || {};
-    const stats = run.statsSnapshot || combat.stats || run.computedStats || {};
+    const stats = run.stats || {};
     const maxHp = Math.max(1, Math.round(player.maxHp ?? stats.maxHp ?? 120));
-    const curHp = Math.max(0, Math.round(player.hp ?? player.currentHp ?? run.currentHp ?? maxHp));
-    const shield = Math.max(0, Math.round(player.shield ?? player.currentShield ?? 0));
+    const curHp = Math.max(0, Math.round(player.currentHp ?? maxHp));
+    const shield = Math.max(0, Math.round(player.currentShield ?? 0));
 
-    // Hero HP & Shield
     const hpPct = Math.min(100, (curHp / maxHp) * 100);
     const shPct = Math.min(100, (shield / maxHp) * 100);
     refs.hpFillEl.style.width = `${hpPct}%`;
     refs.hpShieldEl.style.width = `${shPct}%`;
     refs.hpTextEl.textContent = shield > 0 ? `${curHp}/${maxHp} (+${shield})` : `${curHp}/${maxHp}`;
 
-    // Soul links & S05 revive badge
-    const links = (run.soulLinkIds || []).filter(Boolean);
+    const links = (run.lineup?.soulLinkHeroIds || []).filter(Boolean);
     refs.soulChipsEl.textContent = '';
     links.forEach((id) => {
-      refs.soulChipsEl.appendChild(el('span', { className: 'riso-badge riso-badge-summon', style: { fontSize: '9.5px', padding: '0 4px' }, text: lookupHeroDef(data, id)?.name?.slice(0, 2) || id }));
+      const h = lookupHeroDef(data, id);
+      refs.soulChipsEl.appendChild(el('span', { className: 'riso-badge riso-badge-summon', style: { fontSize: '9.5px', padding: '0 4px' }, text: h?.shortName || h?.name?.slice(0, 2) || id }));
     });
-    const revives = run.revivesLeft ?? player.revivesLeft ?? 0;
+    const revives = player.revivesLeft ?? 0;
     refs.reviveBadgeEl.style.display = revives > 0 ? 'inline-flex' : 'none';
     refs.reviveBadgeEl.textContent = `苏生×${revives}`;
 
-    // Wave, clock, D bar, portal goal
-    const totalWaves = run.totalWaves || (run.modeId === 'standard_15' ? 15 : 10);
-    const wave = combat.wave || run.currentWave || (run.clearedWaves || 0) + 1;
-    const diffId = run.difficultyId || run.difficulty || 1;
-    const elapsed = combat.elapsedCombatSec ?? run.elapsedCombatSec ?? 0;
-    const curD = combat.currentD ?? (diffId + elapsed / 300);
+    const totalWaves = header.finalWave || (header.modeId === 'standard_15' ? 15 : 10);
+    const wave = combat.wave || header.nextWave || (header.clearedWaves || 0) + 1;
+    const diffId = header.difficultyId || 1;
+    const elapsed = combat.elapsedCombatSec ?? ((header.elapsedCombatTicks || 0) / 60);
+    const curD = combat.currentDifficultyD ?? (diffId + elapsed / 300);
 
     refs.waveTitleEl.textContent = `第 ${wave} / ${totalWaves} 关`;
     refs.diffClockEl.textContent = `难${diffId} · ${formatClock(elapsed)} · D=${curD.toFixed(2)}`;
     refs.dFillEl.style.width = `${Math.min(100, ((curD - 1) / 5) * 100)}%`;
 
-    const portalState = combat.portal?.state || combat.portalState || PORTAL_STATES.DORMANT;
-    const kills = combat.waveKills ?? combat.kills ?? 0;
+    const portalState = combat.portal?.state || PORTAL_STATES.DORMANT;
+    const kills = combat.waveKills ?? 0;
     const killTarget = combat.killTarget ?? 30;
     const interactKey = keyCodeLabel(state.settings?.keybindings?.interactPortal || DEFAULT_KEYBINDINGS.interactPortal);
     if (portalState === PORTAL_STATES.PORTAL_OPEN) {
@@ -361,31 +354,29 @@ export function createCombatView(ctx) {
       refs.goalTextEl.textContent = `召唤已就绪 · 前往中央按 [${interactKey}] 召唤首领`;
       refs.goalTextEl.style.color = '#B45309';
     } else if (portalState === PORTAL_STATES.BOSS_ACTIVE) {
-      refs.goalTextEl.textContent = `讨伐首领中（击败后开启传送门）`;
+      refs.goalTextEl.textContent = '讨伐首领中（击败后开启传送门）';
       refs.goalTextEl.style.color = '#9F1239';
     } else {
-      refs.goalTextEl.textContent = `本关击杀 ${kills} / ${killTarget}${combat.isBossWave ? '（达标中央召唤首领）' : ''}`;
+      const isBossWave = Boolean(combat.bossWave || wave === 10 || wave === 15);
+      refs.goalTextEl.textContent = `本关击杀 ${kills} / ${killTarget}${isBossWave ? '（达标中央召唤首领）' : ''}`;
       refs.goalTextEl.style.color = '';
     }
 
-    // Gold & Wave Chests
-    const gold = run.gold ?? combat.gold ?? 0;
-    const waveChests = (combat.waveChests ?? combat.collectedChests?.length ?? 0);
+    const gold = run.economyState?.currentGold ?? 0;
+    const waveChests = combat.chestCountThisWave ?? 0;
     refs.goldTextEl.textContent = `💰 ${gold}`;
     refs.chestBadgeEl.textContent = `📦 ×${waveChests}`;
     if (waveChests > lastChestCount) {
       refs.chestBadgeEl.classList.remove('is-bump');
       void refs.chestBadgeEl.offsetWidth;
       refs.chestBadgeEl.classList.add('is-bump');
-      audio?.play('chest_pickup');
     }
     lastChestCount = waveChests;
 
-    // Boss HP Bar
-    const boss = combat.boss || (combat.enemies || combat.monsters || []).find((e) => e.isBoss || e.kind === 'boss');
-    if (boss && (boss.hp ?? boss.currentHp ?? 0) > 0) {
+    const boss = combat.boss || (combat.enemies || []).find((e) => e.rank === 'boss');
+    if (boss && (boss.currentHp ?? boss.hp ?? 0) > 0) {
       const bMax = Math.max(1, boss.maxHp || 1);
-      const bCur = Math.max(0, boss.hp ?? boss.currentHp ?? 0);
+      const bCur = Math.max(0, boss.currentHp ?? boss.hp ?? 0);
       refs.bossBarEl.style.display = 'block';
       refs.bossNameEl.textContent = boss.name || '关底首领';
       refs.bossHpTxtEl.textContent = `${Math.round(bCur)} / ${Math.round(bMax)}`;
@@ -394,94 +385,83 @@ export function createCombatView(ctx) {
       refs.bossBarEl.style.display = 'none';
     }
 
-    // Pause ribbon & Controls
     refs.pauseRibbonEl.style.display = combat.paused ? 'block' : 'none';
     refs.autoMoveBtn.textContent = `自动走位：${combat.autoMove !== false ? '开' : '关'}`;
     refs.autoMoveBtn.classList.toggle('is-active', combat.autoMove !== false);
     refs.speedBtn.textContent = `${combat.speed || 1}×`;
     refs.muteBtn.textContent = audio?.isMuted() ? '🔇 静音' : '🔊 音效';
 
-    // Backpack read-only section (only rebuild DOM when signature changes)
-    const inv = run.inventory || {};
-    const pendingExp = inv.pendingExpansions ?? run.pendingExpansions ?? 0;
-    const expProg = inv.expansionKillProgress ?? 0;
-    const expNeed = inv.expansionNextThreshold ?? GAME_CONFIG.EXPANSION_BASE_THRESHOLD;
-    const lockedCount = inv.lockedCellsCount ?? 0;
+    // Read-only inventory
+    const inv = run.inventoryState || {};
+    const exp = inv.expansion || { pending: 0, progress: 0, baseThreshold: 10, stepIncrement: 2, earned: 0 };
+    const nextThr = (exp.baseThreshold ?? 10) + (exp.stepIncrement ?? 2) * (exp.earned ?? 0);
+    const totalCells = (inv.backpackCols || 8) * (inv.backpackRows || 6);
+    const lockedCount = Math.max(0, totalCells - (inv.unlockedCells?.length || 0));
     refs.expandBadgeEl.textContent = lockedCount <= 0
       ? '背包已满'
-      : `可扩充 ${pendingExp} · 下次 ${expProg}/${expNeed}`;
+      : `可扩充 ${exp.pending || 0} · 下次 ${exp.progress || 0}/${nextThr}`;
 
-    const stashItems = inv.stashItems || [];
+    const part = partitionInventoryItems(inv);
     const stashCap = (inv.stashCols || GAME_CONFIG.BASE_STASH_COLS) * (inv.stashRows || GAME_CONFIG.STASH_ROWS);
-    const relicCount = stashItems.filter((it) => lookupItemDef(data, it.defId)?.category === 'relic').length;
-    refs.stashSummaryEl.textContent = `暂存 ${stashItems.length}/${stashCap} · 遗物×${relicCount}`;
+    const relicCount = part.stash.filter((it) => (it.category || lookupItemDef(data, it.defId)?.category) === 'relic').length;
+    refs.stashSummaryEl.textContent = `暂存 ${part.stash.length}/${stashCap} · 遗物×${relicCount}`;
 
-    const gems = inv.gemSockets || [null, null, null];
-    const bagSig = `${(inv.items || []).map((i) => `${i.instanceId}@${i.x},${i.y},${i.rot}`).join('|')}__${gems.map((g) => g ? `${g.defId}:${g.totalExp}` : '_').join(',')}`;
+    const bagSig = `${part.backpack.map((i) => `${i.instanceId}@${i.gridX},${i.gridY},${i.rotation}`).join('|')}__${part.gemSockets.map((g) => g ? `${g.defId}:${g.totalExp}` : '_').join(',')}`;
     if (bagSig !== lastBagSignature) {
       lastBagSignature = bagSig;
-      renderReadonlyBagMini(inv, gems);
+      renderReadonlyBagMini(inv, part);
     }
 
-    // Charge Slot Stack & Queues
     renderSlotStack(run, combat);
   }
 
-  function renderReadonlyBagMini(inv, gems) {
+  function renderReadonlyBagMini(inv, part) {
     clear(refs.miniBagWrap);
-    const cells = [];
-    for (const it of inv.items || []) {
-      const def = lookupItemDef(data, it.defId);
-      cells.push({ x: it.x, y: it.y, defId: it.defId, tier: def?.tier || 1, category: def?.category });
-    }
-    const svgWrap = el('div', { html: safeMiniGridSvg(cells, { cols: inv.cols || 8, rows: inv.rows || 6, cellSize: 22 }) });
-    refs.miniBagWrap.appendChild(svgWrap);
+    refs.miniBagWrap.appendChild(el('div', {
+      html: safeMiniGridSvg({
+        cols: inv.backpackCols || 8,
+        rows: inv.backpackRows || 6,
+        unlockedCells: inv.unlockedCells || [],
+        items: part.backpack,
+      }, { cellSize: 22 }),
+    }));
 
     clear(refs.gemMiniCol);
     for (let i = 0; i < 3; i++) {
-      const g = gems[i];
+      const g = part.gemSockets[i];
       if (!g) {
         refs.gemMiniCol.appendChild(el('div', { className: 'gem-socket-chip muted', text: `槽${i + 1} 空` }));
       } else {
-        const gType = g.type || g.gemType || g.defId?.replace(/^gem_/, '');
+        const gType = gemTypeFromDefId(g.defId);
+        const prog = gemProgressInfo(g.totalExp || 1);
         const gInfo = DESIGN_TOKENS.gems[gType] || { name: gType };
         const chip = el('div', { className: 'gem-socket-chip is-filled' }, [
-          el('span', { html: safeIcon('gem', gType, { size: 18, level: g.level || 1 }) }),
-          el('span', { text: `${gInfo.name} Lv${g.level || 1}` }),
+          el('span', { html: safeIcon('gem', gType, { size: 18, level: prog.level }) }),
+          el('span', { text: `${gInfo.name} Lv${prog.level}` }),
         ]);
-        const def = lookupItemDef(data, g.defId || `gem_${gType}`);
+        const def = lookupItemDef(data, g.defId);
         if (def) bindTooltip(chip, () => buildItemTooltipHtml(def, { instance: g }));
         refs.gemMiniCol.appendChild(chip);
       }
     }
   }
 
-  function renderSlotStack(run, combat) {
-    const queueState = run.queue || combat.queue || {};
-    const slots = queueState.slots || queueState.activeSlots || [];
-    const permCount = slots.filter((s) => !s.isTemporary && !s.temp).length;
-    const tempCount = slots.filter((s) => s.isTemporary || s.temp).length;
+  function renderSlotStack(run) {
+    const qState = run.skillQueueState || {};
+    const slots = qState.activeSlotStack || [];
+    const uidLookup = skillUidMap(qState);
+    const permCount = slots.filter((s) => s.slotKind !== 'temporary').length;
+    const tempCount = slots.length - permCount;
     refs.stackHeaderCounts.textContent = `常驻 ${permCount} · 临时 ${tempCount}`;
 
-    // Find bottom-most ready slot (Bottom-First!)
-    let bottomReadyIdx = -1;
-    for (let i = slots.length - 1; i >= 0; i--) {
-      const sl = slots[i];
-      const maxE = Math.max(0.01, sl.energyCost ?? sl.maxEnergy ?? 1);
-      const curE = sl.energy ?? 0;
-      if (sl.skill && curE >= maxE) {
-        bottomReadyIdx = i;
-        break;
-      }
-    }
+    const bottomReadyId = run.bottomReadySlotId || null;
 
     // Active skill bonds
-    const bonds = queueState.activeBonds || run.activeBonds || [];
+    const bonds = run.skillBonds?.activeTierDefs || [];
     clear(refs.bondBadgesEl);
     for (const b of bonds) {
-      if ((b.level || 0) <= 0) continue;
       const sc = DESIGN_TOKENS.schools[b.school] || DESIGN_TOKENS.schools.arcane;
-      const roman = ['','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][b.level] || b.level;
+      const roman = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'][b.level || 1] || b.level;
       refs.bondBadgesEl.appendChild(el('span', {
         className: 'riso-badge',
         style: { color: sc.ink, background: sc.bg, borderColor: sc.ink, fontSize: '10px' },
@@ -489,24 +469,28 @@ export function createCombatView(ctx) {
       }));
     }
 
-    // Render stack cards
-    const stackSig = slots.map((s, i) => `${s.slotId || i}:${s.skill?.skillId || s.skill?.id || '_'}:${Math.floor(s.energy || 0)}:${s.usesLeft ?? ''}:${i === bottomReadyIdx ? 'F' : ''}`).join('|') + `__${highlightedSlotBadge}`;
+    const stackSig = slots.map((s) => {
+      const sk = s.currentSkillUid ? uidLookup.get(s.currentSkillUid) : null;
+      return `${s.slotId}:${sk?.defId || '_'}:${Math.floor(s.currentEnergy || 0)}:${s.usesLeft ?? ''}:${s.slotId === bottomReadyId ? 'F' : ''}`;
+    }).join('|') + `__${highlightedSlotBadge}`;
+
     if (stackSig !== lastStackSignature) {
       lastStackSignature = stackSig;
       clear(refs.slotStackEl);
       slots.forEach((sl, idx) => {
-        const isTemp = Boolean(sl.isTemporary || sl.temp);
-        const isBottomReady = idx === bottomReadyIdx;
-        const badgeIdx = sl.badgeIndex ?? idx;
+        const isTemp = sl.slotKind === 'temporary';
+        const isBottomReady = bottomReadyId ? sl.slotId === bottomReadyId : sl.state === 'ready';
+        const badgeIdx = Math.max(0, (sl.badgeIndex ?? (idx + 1)) - 1);
         const badge = DESIGN_TOKENS.slotBadges[badgeIdx % DESIGN_TOKENS.slotBadges.length];
-        const sk = sl.skill;
-        const skDef = sk ? lookupSkillDef(data, sk.skillId || sk.defId || sk.id) : null;
-        const maxE = Math.max(1, sl.energyCost ?? skDef?.energyCost ?? 20);
-        const curE = Math.min(maxE, sl.energy || 0);
-        const pct = sk ? (curE / maxE) * 100 : 0;
+        const skInst = sl.currentSkillUid ? uidLookup.get(sl.currentSkillUid) : null;
+        const skDef = skInst ? lookupSkillDef(data, skInst.defId) : null;
+        const slotStat = run.slotStats?.[sl.slotId] || {};
+        const maxE = Math.max(1, Math.round(skDef ? (skDef.energyCost || 10) * (1 + (slotStat.slotEnergyCostPct || 0)) : 20));
+        const curE = Math.min(maxE, sl.currentEnergy || 0);
+        const pct = skDef ? (sl.state === 'ready' ? 100 : (curE / maxE) * 100) : 0;
 
         const card = el('div', {
-          className: `slot-card ${isTemp ? 'is-temp' : ''} ${isBottomReady ? 'is-bottom-ready' : ''} ${!sk ? 'is-idle' : ''} ${highlightedSlotBadge === badgeIdx ? 'is-linked-highlight' : ''}`,
+          className: `slot-card ${isTemp ? 'is-temp' : ''} ${isBottomReady ? 'is-bottom-ready' : ''} ${!skDef ? 'is-idle' : ''} ${highlightedSlotBadge === badgeIdx ? 'is-linked-highlight' : ''}`,
           onclick: () => openPausedQueueInspect(),
         }, [
           el('div', { className: 'slot-card-row' }, [
@@ -514,9 +498,9 @@ export function createCombatView(ctx) {
               isTemp
                 ? el('span', { className: 'slot-temp-badge', text: `临 · 余 ${sl.usesLeft ?? 1} 次` })
                 : el('span', { className: 'slot-roman-badge', style: { color: badge.color, background: badge.bg }, text: badge.roman }),
-              el('span', { style: { fontWeight: '800', fontSize: '12px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, text: skDef?.name || (sk ? sk.name : '待装牌 (idle)') }),
+              el('span', { style: { fontWeight: '800', fontSize: '12px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, text: skDef?.name || '待装牌 (idle)' }),
             ]),
-            el('span', { className: 'mono', style: { fontSize: '10.5px', fontWeight: '700', flexShrink: 0 }, text: sk ? `${Math.floor(curE)}/${maxE}` : 'idle' }),
+            el('span', { className: 'mono', style: { fontSize: '10.5px', fontWeight: '700', flexShrink: 0 }, text: skDef ? `${Math.floor(curE)}/${maxE}` : 'idle' }),
           ]),
           el('div', { className: 'slot-energy-track' }, [
             el('div', { className: `slot-energy-fill ${pct >= 100 ? 'is-ready' : ''}`, style: { width: `${pct}%` } }),
@@ -525,10 +509,10 @@ export function createCombatView(ctx) {
             isBottomReady ? el('span', { className: 'slot-tag is-fire', text: '★ 优先点火' }) : null,
             sl.shrineInscription ? el('span', { className: 'slot-tag', text: sl.shrineInscription.name || '铭刻' }) : null,
             sl.chargeRateMult && sl.chargeRateMult > 1 ? el('span', { className: 'slot-tag', text: `×${sl.chargeRateMult} 充能` }) : null,
-            sl.mode === 'fixed' ? el('span', { className: 'slot-tag', text: '固定 · 不入牌库' }) : null,
-            sl.disableAutoCharge && sl.disableAttackCharge ? el('span', { className: 'slot-tag', text: '保底 1/s 渗流' })
-              : sl.disableAutoCharge ? el('span', { className: 'slot-tag', text: '禁自动' })
-                : sl.disableAttackCharge ? el('span', { className: 'slot-tag', text: '禁攻击' }) : null,
+            sl.sourceMode === 'fixed' ? el('span', { className: 'slot-tag', text: '固定 · 不入牌库' }) : null,
+            slotStat.disableAutoCharge && slotStat.disableAttackCharge ? el('span', { className: 'slot-tag', text: '保底 1/s 渗流' })
+              : slotStat.disableAutoCharge ? el('span', { className: 'slot-tag', text: '禁自动' })
+                : slotStat.disableAttackCharge ? el('span', { className: 'slot-tag', text: '禁攻击' }) : null,
           ]),
         ]);
 
@@ -538,34 +522,35 @@ export function createCombatView(ctx) {
     }
 
     // Waiting queue strip
-    const waiting = queueState.waiting || queueState.waitingQueue || [];
+    const waitingUids = qState.waitingQueueUids || [];
     clear(refs.waitingStripEl);
-    if (!waiting.length) {
+    if (!waitingUids.length) {
       refs.waitingStripEl.appendChild(el('span', { className: 'muted', text: '空' }));
     } else {
-      waiting.slice(0, 4).forEach((entry, idx) => {
-        const skId = entry.skillId || entry.defId || entry.id;
-        const def = lookupSkillDef(data, skId);
+      waitingUids.slice(0, 4).forEach((uid, idx) => {
+        const sk = uidLookup.get(uid);
+        const def = sk ? lookupSkillDef(data, sk.defId) : null;
         const chip = el('span', {
           className: `queue-chip tier-${def?.tier || 1}`,
-          text: `${idx === 0 ? '▶ ' : ''}${def?.name || skId}`,
+          text: `${idx === 0 ? '▶ ' : ''}${def?.name || uid}`,
         });
         if (def) bindTooltip(chip, () => buildSkillTooltipHtml(def));
         refs.waitingStripEl.appendChild(chip);
       });
-      if (waiting.length > 4) {
-        refs.waitingStripEl.appendChild(el('span', { className: 'riso-badge mono', text: `+${waiting.length - 4}` }));
+      if (waitingUids.length > 4) {
+        refs.waitingStripEl.appendChild(el('span', { className: 'riso-badge mono', text: `+${waitingUids.length - 4}` }));
       }
     }
 
     // Recharge strip
-    const recharging = (queueState.recharging || queueState.cooldownQueue || []).slice().sort((a, b) => (a.remainingSec || 0) - (b.remainingSec || 0));
+    const recharging = (qState.rechargingQueue || []).slice().sort((a, b) => (a.remainingSec || 0) - (b.remainingSec || 0));
     clear(refs.rechargeStripEl);
     if (!recharging.length) {
       refs.rechargeStripEl.appendChild(el('span', { className: 'muted', text: '无冷却中技能' }));
     } else {
       recharging.slice(0, 5).forEach((entry) => {
-        const def = lookupSkillDef(data, entry.skillId || entry.defId || entry.id);
+        const sk = uidLookup.get(entry.uid);
+        const def = sk ? lookupSkillDef(data, sk.defId) : null;
         refs.rechargeStripEl.appendChild(el('span', {
           className: 'riso-badge mono',
           style: { fontSize: '10.5px' },
@@ -580,11 +565,11 @@ export function createCombatView(ctx) {
     if (!wasPaused) controller.togglePause(true);
     const st = controller.getState();
     openStatsModal({
-      stats: st.run?.computedStats || st.combat?.stats || {},
+      stats: st.run?.stats || {},
       breakdown: st.run?.statBreakdown || null,
-      currentHp: st.combat?.player?.hp ?? st.run?.currentHp,
-      maxHp: st.combat?.player?.maxHp ?? st.run?.computedStats?.maxHp,
-      currentShield: st.combat?.player?.shield ?? 0,
+      currentHp: st.combat?.player?.currentHp,
+      maxHp: st.combat?.player?.maxHp ?? st.run?.stats?.maxHp,
+      currentShield: st.combat?.player?.currentShield ?? 0,
       pausedBadge: true,
       onClose: () => { if (!wasPaused) controller.togglePause(false); },
     });
@@ -607,30 +592,28 @@ export function createCombatView(ctx) {
     const wasPaused = Boolean(controller.getState().combat?.paused);
     if (!wasPaused) controller.togglePause(true);
     const st = controller.getState();
-    const inv = st.run?.inventory || {};
-    const items = inv.items || [];
-    const stash = inv.stashItems || [];
+    const part = partitionInventoryItems(st.run?.inventoryState);
     const body = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, [
       el('div', { className: 'notice-banner is-amber', text: '战中及其暂停态严格 100% 只读：不可移动、旋转、扩格、镶嵌或切换合成锁。' }),
-      el('div', { style: { fontWeight: '800' }, text: `背包内物品 (${items.length})` }),
-      el('div', { className: 'codex-grid' }, items.map((it) => {
+      el('div', { style: { fontWeight: '800' }, text: `背包内物品 (${part.backpack.length})` }),
+      el('div', { className: 'codex-grid' }, part.backpack.map((it) => {
         const def = lookupItemDef(data, it.defId);
         const card = el('div', { className: 'paper-card-sm codex-card' }, [
           el('div', { className: 'codex-card-head' }, [
             el('div', { className: 'codex-icon-box', html: safeIcon('item', it.defId, { size: 28, tier: def?.tier || 1 }) }),
-            el('div', {}, [el('b', { text: def?.name || it.defId }), el('div', { className: 'muted mono', style: { fontSize: '10.5px' }, text: `坐标 (${it.x},${it.y}) · 旋转 ${it.rot * 90}°` })]),
+            el('div', {}, [el('b', { text: def?.name || it.defId }), el('div', { className: 'muted mono', style: { fontSize: '10.5px' }, text: `坐标 (${it.gridX},${it.gridY}) · 旋转 ${it.rotation || 0}°` })]),
           ]),
           def?.description ? el('div', { className: 'secondary', style: { fontSize: '11.5px' }, text: def.description }) : null,
         ]);
         if (def) bindTooltip(card, () => buildItemTooltipHtml(def, { instance: it }));
         return card;
       })),
-      el('div', { style: { fontWeight: '800' }, text: `固定格暂存区 (${stash.length})` }),
-      stash.length
-        ? el('div', { className: 'codex-grid' }, stash.map((it) => {
+      el('div', { style: { fontWeight: '800' }, text: `固定格暂存区 (${part.stash.length})` }),
+      part.stash.length
+        ? el('div', { className: 'codex-grid' }, part.stash.map((it) => {
             const def = lookupItemDef(data, it.defId);
             return el('div', { className: 'paper-card-sm codex-card' }, [
-              el('b', { text: `${def?.name || it.defId}` }),
+              el('b', { text: def?.name || it.defId }),
               el('span', { className: 'riso-badge riso-badge-muted', text: def?.category === 'relic' ? '生效中' : def?.category === 'gem' ? '待镶嵌' : '未部署' }),
             ]);
           }))
@@ -650,14 +633,16 @@ export function createCombatView(ctx) {
     const wasPaused = Boolean(controller.getState().combat?.paused);
     if (!wasPaused) controller.togglePause(true);
     const st = controller.getState();
-    const qs = st.run?.queue || st.combat?.queue || {};
-    const waiting = qs.waiting || qs.waitingQueue || [];
+    const qs = st.run?.skillQueueState || {};
+    const uidLookup = skillUidMap(qs);
+    const waiting = qs.waitingQueueUids || [];
     const body = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } }, [
       el('div', { className: 'notice-banner is-indigo', text: '队列严格按出队先后只读显示，不可拖拽改序。' }),
-      el('div', { className: 'codex-grid' }, waiting.map((entry, idx) => {
-        const def = lookupSkillDef(data, entry.skillId || entry.defId || entry.id);
+      el('div', { className: 'codex-grid' }, waiting.map((uid, idx) => {
+        const sk = uidLookup.get(uid);
+        const def = sk ? lookupSkillDef(data, sk.defId) : null;
         return el('div', { className: 'paper-card-sm codex-card' }, [
-          el('div', { style: { fontWeight: '800' }, text: `#${idx + 1} ${def?.name || entry.skillId}` }),
+          el('div', { style: { fontWeight: '800' }, text: `#${idx + 1} ${def?.name || uid}` }),
           el('div', { className: 'secondary', style: { fontSize: '11.5px' }, text: def?.description || '' }),
         ]);
       })),
@@ -676,8 +661,8 @@ export function createCombatView(ctx) {
     controller.togglePause(true);
     const st = controller.getState();
     const run = st.run || {};
-    const cleared = run.clearedWaves || 0;
-    const kills = st.combat?.validKills ?? run.validKills ?? 0;
+    const cleared = run.runHeader?.clearedWaves || 0;
+    const kills = run.runTelemetry?.totalValidKills ?? st.combat?.waveKills ?? 0;
 
     const body = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } }, [
       el('button', { className: 'riso-btn riso-btn-primary', text: '▶ 继续战斗', onclick: () => { pauseModalHandle?.close(); controller.togglePause(false); } }),

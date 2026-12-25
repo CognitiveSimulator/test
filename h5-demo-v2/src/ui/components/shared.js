@@ -199,21 +199,44 @@ export function gemTypeFromDefId(defId) {
 }
 
 /**
- * Partition unified inventoryState.items into backpack, stash, and 3 gemSockets.
+ * Partition unified inventoryState.items into backpack, stash, gemSockets, and held relics.
  */
-export function partitionInventoryItems(inv) {
+export function partitionInventoryItems(inv, data = null) {
   const all = Array.isArray(inv?.items) ? inv.items : [];
   const backpack = [];
   const stash = [];
   const gemSockets = [null, null, null];
+  const relics = [];
   for (const it of all) {
+    const cat = it.category || lookupItemDef(data, it.defId)?.category;
+    if (cat === 'relic' && (it.location === 'backpack' || it.location === 'stash')) {
+      relics.push(it);
+    }
     if (it.location === 'backpack') backpack.push(it);
     else if (it.location === 'stash') stash.push(it);
     else if (it.location === 'socket' && it.socketIndex >= 0 && it.socketIndex < 3) {
       gemSockets[it.socketIndex] = it;
     }
   }
-  return { backpack, stash, gemSockets };
+  return { backpack, stash, gemSockets, relics };
+}
+
+/**
+ * Expand placed items into occupiedCells [{ x, y, category }] for renderMiniGridSvg.
+ */
+export function expandItemsToOccupiedCells(items, data) {
+  const out = [];
+  for (const it of items || []) {
+    const def = lookupItemDef(data, it.defId);
+    const gx = it.gridX ?? it.x ?? 0;
+    const gy = it.gridY ?? it.y ?? 0;
+    const rot = normalizeDeg(it.rotation ?? it.rot ?? 0);
+    const category = it.category || def?.category || 'accessory';
+    for (const [cx, cy] of getPieceCells(def, rot)) {
+      out.push({ x: gx + cx, y: gy + cy, category });
+    }
+  }
+  return out;
 }
 
 /**
@@ -971,7 +994,7 @@ export function buildSnapshotElement(snap, data) {
         cols: snap.backpackCols || 8,
         rows: snap.backpackRows || 6,
         unlockedCells: snap.unlockedCells,
-        items: bpItems,
+        occupiedCells: expandItemsToOccupiedCells(bpItems, data),
       }, { cellSize: 20 }),
     }));
   }

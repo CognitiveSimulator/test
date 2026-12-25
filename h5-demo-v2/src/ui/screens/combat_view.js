@@ -17,6 +17,7 @@ import {
   lookupSkillDef,
   gemTypeFromDefId,
   partitionInventoryItems,
+  expandItemsToOccupiedCells,
   skillUidMap,
   bindTooltip,
   buildItemTooltipHtml,
@@ -401,10 +402,9 @@ export function createCombatView(ctx) {
       ? '背包已满'
       : `可扩充 ${exp.pending || 0} · 下次 ${exp.progress || 0}/${nextThr}`;
 
-    const part = partitionInventoryItems(inv);
+    const part = partitionInventoryItems(inv, data);
     const stashCap = (inv.stashCols || GAME_CONFIG.BASE_STASH_COLS) * (inv.stashRows || GAME_CONFIG.STASH_ROWS);
-    const relicCount = part.stash.filter((it) => (it.category || lookupItemDef(data, it.defId)?.category) === 'relic').length;
-    refs.stashSummaryEl.textContent = `暂存 ${part.stash.length}/${stashCap} · 遗物×${relicCount}`;
+    refs.stashSummaryEl.textContent = `暂存 ${part.stash.length}/${stashCap} · 遗物×${part.relics.length}`;
 
     const bagSig = `${part.backpack.map((i) => `${i.instanceId}@${i.gridX},${i.gridY},${i.rotation}`).join('|')}__${part.gemSockets.map((g) => g ? `${g.defId}:${g.totalExp}` : '_').join(',')}`;
     if (bagSig !== lastBagSignature) {
@@ -422,7 +422,7 @@ export function createCombatView(ctx) {
         cols: inv.backpackCols || 8,
         rows: inv.backpackRows || 6,
         unlockedCells: inv.unlockedCells || [],
-        items: part.backpack,
+        occupiedCells: expandItemsToOccupiedCells(part.backpack, data),
       }, { cellSize: 22 }),
     }));
 

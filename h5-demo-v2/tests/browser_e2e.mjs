@@ -353,6 +353,13 @@ async function run() {
       await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', code, key, windowsVirtualKeyCode: key.length === 1 ? key.toUpperCase().charCodeAt(0) : 0 });
     }
 
+    async function clickMouse(x, y, button = 'left') {
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button, clickCount: 1 });
+      await sleep(50);
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button, clickCount: 1 });
+    }
+
     // ==================== STEP 1: MAIN MENU (FRESH LOAD) ====================
     await cdp.send('Page.navigate', { url: targetUrl });
     await sleep(1200);
@@ -365,59 +372,62 @@ async function run() {
       return { title, bg, stats, buttons: btns };
     })()`);
     report.steps.step1_main_menu = step1;
-    await snap('e2e_01_main_menu.png', 'Fresh Main Menu sunlit risograph poster screen');
+    await snap('e2e_r2_01_main_menu.png', 'Fresh Main Menu sunlit risograph poster screen');
 
-    // ==================== STEP 2A: ASTROLABE SCREEN ====================
+    // ==================== STEP 2A: ASTROLABE SCREEN (20 DISTINCT NODES) ====================
     await evalJs(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('秘仪星盘'))?.click()`);
     await sleep(500);
     const step2a = await evalJs(`(() => {
-      const nodeTexts = Array.from(document.querySelectorAll('.astrolabe-svg text')).map(t => t.textContent.trim());
       const nodeGroups = document.querySelectorAll('.astro-node').length;
-      const sideText = document.querySelector('.astrolabe-side')?.textContent?.replace(/\\s+/g, ' ').trim() || '';
       const uniqueCircles = new Set(Array.from(document.querySelectorAll('.astro-node circle')).map(c => c.getAttribute('cx') + ',' + c.getAttribute('cy'))).size;
-      return { nodeGroups, uniqueCircles, sampleTexts: nodeTexts.slice(0, 12), sideSnippet: sideText.slice(0, 200) };
+      const sideText = document.querySelector('.astrolabe-side')?.textContent?.replace(/\\s+/g, ' ').trim() || '';
+      return { nodeGroups, uniqueCircles, sideSnippet: sideText.slice(0, 220) };
     })()`);
     report.steps.step2a_astrolabe = step2a;
-    await snap('e2e_02_astrolabe.png', 'Astrolabe screen showing collapsed undefined node coordinates');
+    await snap('e2e_r2_02_astrolabe.png', 'Astrolabe 20 distinct radial nodes and inspector panel');
 
-    // ==================== STEP 2B: CODEX & HISTORY SCREEN ====================
+    // ==================== STEP 2B: CODEX, GEM RECIPES & HISTORY (0 CRASH) ====================
     await evalJs(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('主菜单'))?.click()`);
     await sleep(300);
     await evalJs(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('图鉴与战报'))?.click()`);
     await sleep(350);
-    // Test clicking History tab to see if history.filter throws!
-    await evalJs(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('历史战报'))?.click()`);
+    await evalJs(`Array.from(document.querySelectorAll('.tab-btn')).find(b => b.textContent.includes('晶石配方谱'))?.click()`);
+    await sleep(250);
+    const gemRecipeCount = await evalJs(`document.querySelectorAll('.codex-card').length`);
+    await evalJs(`Array.from(document.querySelectorAll('.tab-btn')).find(b => b.textContent.includes('历史战报'))?.click()`);
     await sleep(350);
     const step2b = await evalJs(`(() => {
       const tabText = Array.from(document.querySelectorAll('.tab-btn')).map(b => b.textContent.trim());
       const codexHtmlLen = document.querySelector('.codex-scroll')?.innerHTML?.length || 0;
-      return { tabText, codexHtmlLen };
+      const codexSnippet = document.querySelector('.codex-scroll')?.textContent?.replace(/\\s+/g, ' ').trim().slice(0, 120) || '';
+      return { tabText, gemRecipeCount: ${gemRecipeCount}, codexHtmlLen, codexSnippet };
     })()`);
     report.steps.step2b_codex_history = step2b;
 
-    // ==================== STEP 2C: LOBBY SCREEN ====================
+    // ==================== STEP 2C: LOBBY SCREEN (HERO SELECT & MERGED PREVIEW) ====================
     await evalJs(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('主菜单'))?.click()`);
     await sleep(300);
     await evalJs(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('新游戏'))?.click()`);
     await sleep(500);
 
-    // Click second hero (Vick) to test whether hero selection visual highlight updates!
+    // Click second hero (Vick) and verify highlight + live stats + starter deck + mini-grid update!
     await evalJs(`document.querySelectorAll('.hero-card')[1]?.click()`);
-    await sleep(300);
+    await sleep(350);
     const step2c = await evalJs(`(() => {
-      const selectedCards = Array.from(document.querySelectorAll('.hero-card.is-selected')).map(c => c.textContent.trim().slice(0, 20));
-      const statRows = Array.from(document.querySelectorAll('.stat-mini-row')).map(r => r.textContent.trim());
-      const deckRows = Array.from(document.querySelectorAll('.deck-preview-row')).map(r => r.textContent.trim());
+      const selectedCards = Array.from(document.querySelectorAll('.hero-card.is-selected')).map(c => c.textContent.replace(/\\s+/g, ' ').trim().slice(0, 26));
+      const statRows = Array.from(document.querySelectorAll('.stat-mini-row')).map(r => r.textContent.replace(/\\s+/g, ' ').trim());
+      const deckRows = Array.from(document.querySelectorAll('.deck-preview-row')).map(r => r.textContent.replace(/\\s+/g, ' ').trim());
       const hasMiniGrid = Boolean(document.querySelector('.lobby-col svg'));
+      const soulSectionText = document.querySelector('.soul-slots-row')?.textContent?.replace(/\\s+/g, ' ').trim() || '';
       const startBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('确认出战'));
-      return { selectedCards, statRows, deckRows, hasMiniGrid, startDisabled: startBtn?.disabled };
+      return { selectedCards, statRows, deckRows, hasMiniGrid, soulSectionText: soulSectionText.slice(0, 120), startDisabled: startBtn?.disabled };
     })()`);
     report.steps.step2c_lobby = step2c;
-    await snap('e2e_03_lobby.png', 'Lobby screen after clicking hero Vick showing selection/grid state');
+    await snap('e2e_r2_03_lobby.png', 'Lobby with Vick selected, merged stats, mini-grid, starter deck');
 
-    // Select Astra back and start run!
+    // Switch back to Astra and start Wave 1!
     await evalJs(`document.querySelectorAll('.hero-card')[0]?.click()`);
-    await sleep(200);
+    await sleep(250);
     await evalJs(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('确认出战'))?.click()`);
     await sleep(2500);
 
@@ -435,23 +445,24 @@ async function run() {
       }
       const hudTop = document.querySelector('.combat-hud-top')?.textContent?.replace(/\\s+/g, ' ').trim() || '';
       const slotCards = Array.from(document.querySelectorAll('.slot-card')).map(s => s.textContent.replace(/\\s+/g, ' ').trim());
+      const hasBottomReady = Boolean(document.querySelector('.slot-card.is-bottom-fire, .slot-card.is-bottom'));
       const waiting = document.querySelector('.queue-strip')?.textContent?.replace(/\\s+/g, ' ').trim() || '';
       const bagSummary = document.querySelector('.combat-bag-section')?.textContent?.replace(/\\s+/g, ' ').trim() || '';
+      const miniBagSvgRects = document.querySelectorAll('.combat-bag-section svg rect').length;
       const stackHeader = document.querySelector('.combat-stack-section .side-card-head')?.textContent?.replace(/\\s+/g, ' ').trim() || '';
-      return { canvasW: canvas?.width, canvasH: canvas?.height, nonBgPixels, hudTop, stackHeader, slotCardsCount: slotCards.length, slotCards, waiting, bagSummary };
+      return { canvasW: canvas?.width, canvasH: canvas?.height, nonBgPixels, hudTop, stackHeader, slotCardsCount: slotCards.length, hasBottomReady, slotCards, waiting, bagSummary, miniBagSvgRects };
     })()`);
     report.steps.step3_combat = step3;
-    await snap('e2e_04_combat.png', 'Live Combat canvas and right-hand read-only HUD state');
+    await snap('e2e_r2_04_combat.png', 'Live Combat canvas, read-only bag, and Bottom-First charge slots');
 
     // ==================== STEP 4: PLAY WAVE 1 AT 2x UNTIL PORTAL OPEN -> INTERWAVE ====================
-    // Click speed button twice to reach 2x (actually 4x due to speed^2 bug!) to clear Wave 1 quickly
     await evalJs(`Array.from(document.querySelectorAll('.combat-controls button')).find(b => b.textContent.includes('×'))?.click()`);
     await sleep(100);
     await evalJs(`Array.from(document.querySelectorAll('.combat-controls button')).find(b => b.textContent.includes('×'))?.click()`);
 
     let enteredInterwave = false;
     let portalOpenedSeen = false;
-    for (let sec = 0; sec < 35; sec++) {
+    for (let sec = 0; sec < 60; sec++) {
       await sleep(1000);
       const check = await evalJs(`(() => {
         if (document.querySelector('.iw-screen')) return { screen: 'interwave' };
@@ -469,7 +480,6 @@ async function run() {
       }
       if (check.goal.includes('传送门已开启')) {
         portalOpenedSeen = true;
-        // Move/press F repeatedly until auto-move brings player into central 64px portal circle
         await pressKey('KeyF', 'f');
       }
     }
@@ -480,75 +490,210 @@ async function run() {
       await sleep(500);
       const step4b = await evalJs(`(() => {
         const topbar = document.querySelector('.iw-topbar')?.textContent?.replace(/\\s+/g, ' ').trim() || '';
-        const bpItems = document.querySelectorAll('.grid-board[data-loc="backpack"] .grid-item-piece').length;
-        const bpLocked = document.querySelectorAll('.grid-board[data-loc="backpack"] .grid-cell.is-locked').length;
-        const shopItems = document.querySelectorAll('.grid-board[data-loc="merchant"] .grid-item-piece').length;
+        const bpBoard = document.querySelector('.grid-board[data-loc="backpack"]');
+        const stashBoard = document.querySelector('.grid-board[data-loc="stash"]');
+        const shopBoard = document.querySelector('.grid-board[data-loc="merchant"]');
+        const gridMetrics = {
+          bp: bpBoard ? { cols: getComputedStyle(bpBoard).gridTemplateColumns.split(' ').length, rows: getComputedStyle(bpBoard).gridTemplateRows.split(' ').length, items: bpBoard.querySelectorAll('.grid-item-piece').length, locked: bpBoard.querySelectorAll('.grid-cell.is-locked').length } : null,
+          stash: stashBoard ? { cols: getComputedStyle(stashBoard).gridTemplateColumns.split(' ').length, rows: getComputedStyle(stashBoard).gridTemplateRows.split(' ').length, items: stashBoard.querySelectorAll('.grid-item-piece').length } : null,
+          shop: shopBoard ? { cols: getComputedStyle(shopBoard).gridTemplateColumns.split(' ').length, rows: getComputedStyle(shopBoard).gridTemplateRows.split(' ').length, items: shopBoard.querySelectorAll('.grid-item-piece').length } : null,
+        };
         const lootRows = Array.from(document.querySelectorAll('.loot-row')).map(r => r.textContent.replace(/\\s+/g, ' ').trim());
         const lootOverlayVisible = Boolean(document.querySelector('.loot-overlay'));
-        const bookTabBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.textContent.includes('五阶书架'));
-        return { topbar, bpItems, bpLocked, shopItems, lootOverlayVisible, lootRows, hasBookTab: Boolean(bookTabBtn) };
+        const nextWaveBtnText = Array.from(document.querySelectorAll('.iw-bottom-bar button')).find(b => b.textContent.includes('开始第'))?.textContent?.trim() || '';
+        const toastTop = document.querySelector('.toast-layer') ? parseFloat(getComputedStyle(document.querySelector('.toast-layer')).top) : null;
+        return { topbar, gridMetrics, lootOverlayVisible, lootRows, nextWaveBtnText, toastTop };
       })()`);
       report.steps.step4b_interwave_initial = step4b;
-      await snap('e2e_05_interwave.png', 'Wave 1 Interwave Workbench and Loot Overlay state');
+      await snap('e2e_r2_05_interwave.png', 'Wave 1 Interwave Workbench grids, merchant offers, and loot overlay');
 
-      // Test Tab toggle loot overlay & inspect book shelf tab
+      // Test Tab toggle hide/show loot overlay
       await pressKey('Tab', 'Tab');
+      await sleep(250);
+      const lootVisibleAfterTabHide = await evalJs(`Boolean(document.querySelector('.loot-overlay'))`);
+      await pressKey('Tab', 'Tab');
+      await sleep(250);
+      const lootVisibleAfterTabShow = await evalJs(`Boolean(document.querySelector('.loot-overlay'))`);
+
+      // Claim the free skill 3-pick-1 card from loot overlay!
+      await evalJs(`Array.from(document.querySelectorAll('.loot-row button')).find(b => b.textContent.includes('展开选卡'))?.click()`);
       await sleep(300);
-      const lootVisibleAfterTab = await evalJs(`Boolean(document.querySelector('.loot-overlay'))`);
+      const freePickCardsCount = await evalJs(`document.querySelectorAll('.pick-card').length`);
+      await evalJs(`document.querySelector('.pick-card')?.click()`);
+      await sleep(300);
+
+      // Hide any remaining loot overlay so we can interact with backpack & stash
+      if (await evalJs(`Boolean(document.querySelector('.loot-overlay'))`)) {
+        await pressKey('Tab', 'Tab');
+        await sleep(250);
+      }
+
+      // Test drag + rotate (KeyR) of first backpack item into stash (or another unlocked cell)
+      const dragInfo = await evalJs(`(() => {
+        const piece = document.querySelector('.grid-board[data-loc="backpack"] .grid-item-piece');
+        const stashCell = document.querySelector('.grid-board[data-loc="stash"] .grid-cell[data-x="0"][data-y="0"]');
+        if (!piece || !stashCell) return null;
+        const pr = piece.getBoundingClientRect();
+        const sr = stashCell.getBoundingClientRect();
+        return {
+          itemId: piece.dataset.itemId,
+          px: Math.round(pr.left + pr.width / 2),
+          py: Math.round(pr.top + pr.height / 2),
+          sx: Math.round(sr.left + sr.width / 2),
+          sy: Math.round(sr.top + sr.height / 2),
+        };
+      })()`);
+
+      let dragRotateResult = { attempted: false };
+      if (dragInfo) {
+        await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: dragInfo.px, y: dragInfo.py });
+        await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: dragInfo.px, y: dragInfo.py, button: 'left', clickCount: 1 });
+        await sleep(80);
+        await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: dragInfo.sx, y: dragInfo.sy, buttons: 1 });
+        await sleep(80);
+        await pressKey('KeyR', 'r');
+        await sleep(80);
+        await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: dragInfo.sx, y: dragInfo.sy, button: 'left', clickCount: 1 });
+        await sleep(300);
+        const afterDrag = await evalJs(`(() => ({
+          bpItems: document.querySelectorAll('.grid-board[data-loc="backpack"] .grid-item-piece').length,
+          stashItems: document.querySelectorAll('.grid-board[data-loc="stash"] .grid-item-piece').length,
+          undoEnabled: !Array.from(document.querySelectorAll('.iw-bag-toolbar button')).find(b => b.textContent.includes('撤销'))?.disabled,
+        }))()`);
+        dragRotateResult = { attempted: true, ...afterDrag };
+        // Undo move so hero keeps weapon equipped for Wave 2!
+        await evalJs(`Array.from(document.querySelectorAll('.iw-bag-toolbar button')).find(b => b.textContent.includes('撤销'))?.click()`);
+        await sleep(250);
+      }
+
+      // Open Book Shelf tab, buy white-tier skill book (if affordable), pick a card!
       await evalJs(`Array.from(document.querySelectorAll('.tab-btn')).find(b => b.textContent.includes('五阶书架'))?.click()`);
       await sleep(300);
-      const bookShelfSummary = await evalJs(`Array.from(document.querySelectorAll('.book-row')).map(r => r.textContent.replace(/\\s+/g, ' ').trim())`);
-      report.steps.step4c_interwave_controls = { lootVisibleAfterTab, bookShelfSummary };
-      await snap('e2e_05b_interwave_books.png', 'Interwave Workbench after hiding loot overlay and opening Book Shelf');
+      const bookShelfBefore = await evalJs(`Array.from(document.querySelectorAll('.book-row')).map(r => r.textContent.replace(/\\s+/g, ' ').trim())`);
+      await snap('e2e_r2_05b_interwave_books.png', 'Interwave 8x6 backpack, 4x2 stash, and active 5-tier Book Shelf');
 
-      // ==================== STEP 5: RELOAD PAGE -> CHECK CONTINUE CHECKPOINT ====================
+      const boughtBook = await evalJs(`(() => {
+        const buyBtn = document.querySelector('.book-row button:not([disabled])');
+        if (!buyBtn) return false;
+        buyBtn.click();
+        return true;
+      })()`);
+      await sleep(350);
+      const bookPickCards = await evalJs(`document.querySelectorAll('.pick-card').length`);
+      if (bookPickCards > 0) {
+        await evalJs(`document.querySelector('.pick-card')?.click()`);
+        await sleep(300);
+      }
+
+      // Check gem sockets panel presence & attempt gem inlay if any gem exists in merchant shop
+      const gemSocketInfo = await evalJs(`(() => {
+        const sockets = Array.from(document.querySelectorAll('.gem-slot-card')).map(s => s.textContent.replace(/\\s+/g, ' ').trim());
+        const skillsBtnText = Array.from(document.querySelectorAll('.iw-bottom-bar button')).find(b => b.textContent.includes('技能与统计'))?.textContent?.trim() || '';
+        return { socketsCount: sockets.length, sockets, skillsBtnText };
+      })()`);
+
+      report.steps.step4c_interwave_actions = {
+        lootVisibleAfterTabHide,
+        lootVisibleAfterTabShow,
+        freePickCardsCount,
+        dragRotateResult,
+        bookShelfBefore,
+        boughtBook,
+        bookPickCards,
+        gemSocketInfo,
+      };
+
+      // Start Wave 2!
+      await evalJs(`Array.from(document.querySelectorAll('.iw-bottom-bar button')).find(b => b.textContent.includes('开始第'))?.click()`);
+      await sleep(300);
+      // Confirm unclaimed loot dialog if any remaining loot entry triggered modal
+      await evalJs(`Array.from(document.querySelectorAll('.modal-dialog button')).find(b => b.textContent.includes('直接开战') || b.textContent.includes('继续开战') || b.textContent.includes('确认'))?.click()`);
+      await sleep(1500);
+      const wave2Hud = await evalJs(`document.querySelector('.combat-hud-top')?.textContent?.replace(/\\s+/g, ' ').trim() || ''`);
+      report.steps.step4d_wave2_started = {
+        inCombat: await evalJs(`Boolean(document.querySelector('.combat-screen'))`),
+        wave2Hud,
+      };
+      await snap('e2e_r2_05c_wave2_combat.png', 'Wave 2 combat started with updated HUD and skills');
+
+      // ==================== STEP 5: RELOAD PAGE -> CHECK CONTINUE CHECKPOINT & RESUME ====================
       await cdp.send('Page.reload', { ignoreCache: true });
       await sleep(1200);
       const step5 = await evalJs(`(() => {
         const continueBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('继续游戏'));
         const hint = document.querySelector('.menu-continue-hint')?.textContent?.trim() || '';
+        const stats = Array.from(document.querySelectorAll('.menu-stats-strip .riso-badge')).map(e => e.textContent.trim());
         const lsKeys = Object.keys(localStorage).filter(k => k.includes('astral'));
-        return { continueText: continueBtn?.textContent?.trim(), continueDisabled: continueBtn?.disabled, hint, lsKeys };
+        return { continueText: continueBtn?.textContent?.trim(), continueDisabled: continueBtn?.disabled, hint, stats, lsKeys };
       })()`);
       report.steps.step5_reload_checkpoint = step5;
-      await snap('e2e_06_reload_main_menu.png', 'Main Menu after reload checking Wave 1 checkpoint Continue button');
+      await snap('e2e_r2_06_reload_main_menu.png', 'Reloaded Main Menu showing enabled Continue Wave 1 checkpoint');
+
+      // Click Continue to verify checkpoint resume into Wave 1 Interwave!
+      await evalJs(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('继续游戏'))?.click()`);
+      await sleep(600);
+      const resumedCheck = await evalJs(`(() => ({
+        inInterwave: Boolean(document.querySelector('.iw-screen')),
+        topbar: document.querySelector('.iw-topbar')?.textContent?.replace(/\\s+/g, ' ').trim() || '',
+      }))()`);
+      report.steps.step5b_resumed_interwave = resumedCheck;
     }
 
-    // ==================== STEP 6: ABANDON / SETTLEMENT FLOW ====================
-    // Start a run, open Pause menu (Escape), click Abandon, verify Settlement screen & Main Menu
-    const onMenu = await evalJs(`Boolean(document.querySelector('.menu-screen'))`);
-    if (!onMenu) {
-      await cdp.send('Page.reload', { ignoreCache: true });
-      await sleep(1000);
+    // ==================== STEP 6: ABANDON RESUMED WAVE 1 RUN -> VERIFY SETTLEMENT & TOMBSTONE ====================
+    if (await evalJs(`Boolean(document.querySelector('.iw-screen'))`)) {
+      await evalJs(`Array.from(document.querySelectorAll('.iw-topbar button')).find(b => b.textContent.trim() === '菜单')?.click()`);
+      await sleep(300);
+      await evalJs(`Array.from(document.querySelectorAll('.modal-dialog button')).find(b => b.textContent.includes('放弃本局'))?.click()`);
+      await sleep(300);
+      await evalJs(`Array.from(document.querySelectorAll('.modal-dialog button')).find(b => b.textContent.includes('确认放弃'))?.click()`);
+      await sleep(600);
     }
-    await evalJs(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('新游戏'))?.click()`);
-    await sleep(400);
-    await evalJs(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('确认出战'))?.click()`);
-    await sleep(600);
-    await pressKey('Escape', 'Escape');
-    await sleep(300);
-    await evalJs(`Array.from(document.querySelectorAll('.modal-dialog button')).find(b => b.textContent.includes('放弃本局'))?.click()`);
-    await sleep(300);
-    await evalJs(`Array.from(document.querySelectorAll('.modal-dialog button')).find(b => b.textContent.includes('确认放弃'))?.click()`);
-    await sleep(500);
 
     const step6 = await evalJs(`(() => {
       const settlementText = document.querySelector('.settlement-card')?.textContent?.replace(/\\s+/g, ' ').trim() || '';
       const dustFormula = document.querySelector('.dust-formula-box')?.textContent?.replace(/\\s+/g, ' ').trim() || '';
       const btns = Array.from(document.querySelectorAll('.settlement-actions button')).map(b => b.textContent.trim());
-      return { settlementSnippet: settlementText.slice(0, 320), dustFormula, btns };
+      return { settlementSnippet: settlementText.slice(0, 380), dustFormula, btns };
     })()`);
     report.steps.step6_settlement = step6;
-    await snap('e2e_07_settlement.png', 'Settlement report after abandoning run');
+    await snap('e2e_r2_07_settlement.png', 'Settlement report with hero name, Wave 1 kills, and Stardust');
 
-    // Return to Main Menu and check Continue button is disabled
+    // Return to Main Menu -> confirm Continue disabled (tombstone cleared) & Stardust updated!
     await evalJs(`Array.from(document.querySelectorAll('.settlement-actions button')).find(b => b.textContent.includes('返回主菜单'))?.click()`);
-    await sleep(400);
+    await sleep(500);
     const afterReturn = await evalJs(`(() => {
       const continueBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('继续游戏'));
-      return { continueText: continueBtn?.textContent?.trim(), continueDisabled: continueBtn?.disabled };
+      const stats = Array.from(document.querySelectorAll('.menu-stats-strip .riso-badge')).map(e => e.textContent.trim());
+      return { continueText: continueBtn?.textContent?.trim(), continueDisabled: continueBtn?.disabled, stats };
     })()`);
     report.steps.step6_after_return_menu = afterReturn;
+
+    // ==================== STEP 7: ASTROLABE LIVE UPGRADE + CODEX HISTORY RECORD ====================
+    await evalJs(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('秘仪星盘'))?.click()`);
+    await sleep(400);
+    const astroBefore = await evalJs(`document.querySelector('.topbar .riso-badge-dust')?.textContent?.trim() || ''`);
+    await evalJs(`Array.from(document.querySelectorAll('.astrolabe-side button')).find(b => b.textContent.includes('升级') && !b.disabled)?.click()`);
+    await sleep(350);
+    const astroAfter = await evalJs(`(() => ({
+      dustText: document.querySelector('.topbar .riso-badge-dust')?.textContent?.trim() || '',
+      sideText: document.querySelector('.astrolabe-side')?.textContent?.replace(/\\s+/g, ' ').trim().slice(0, 220) || '',
+    }))()`);
+    report.steps.step7_astrolabe_upgrade = { astroBefore, ...astroAfter };
+    await snap('e2e_r2_08_astrolabe_upgraded.png', 'Astrolabe after upgrading Ring-1 node with earned Stardust');
+
+    // Check Codex History now shows 1 settled run cleanly!
+    await evalJs(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('主菜单'))?.click()`);
+    await sleep(300);
+    await evalJs(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('图鉴与战报'))?.click()`);
+    await sleep(300);
+    await evalJs(`Array.from(document.querySelectorAll('.tab-btn')).find(b => b.textContent.includes('历史战报'))?.click()`);
+    await sleep(350);
+    const historyCheck = await evalJs(`(() => ({
+      tabLabel: Array.from(document.querySelectorAll('.tab-btn')).find(b => b.textContent.includes('历史战报'))?.textContent?.trim() || '',
+      rowsCount: document.querySelectorAll('.history-row').length,
+      firstRow: document.querySelector('.history-row')?.textContent?.replace(/\\s+/g, ' ').trim() || '',
+    }))()`);
+    report.steps.step7b_codex_history_populated = historyCheck;
   } finally {
     cdp?.close();
     try { chrome.kill('SIGKILL'); } catch {}

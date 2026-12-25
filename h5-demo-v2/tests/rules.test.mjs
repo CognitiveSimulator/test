@@ -6,6 +6,9 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   GAME_CONFIG,
@@ -1557,5 +1560,61 @@ describe('11. @data Integrity & Cross-Module Contract Alignment (Data <-> Engine
     }
     const mini = renderMiniGridSvg(DATA.heroMap['hero_astra'].initialCells, { cols: 8, rows: 6, cellSize: 20 });
     assert.ok(mini.includes('<svg'));
+  });
+
+  it('[Alignment] All ES module named imports across h5-demo-v2/src/ resolve cleanly', () => {
+    const srcRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src');
+    const files = [];
+    const walk = (dir) => {
+      for (const name of fs.readdirSync(dir)) {
+        const full = path.join(dir, name);
+        if (fs.statSync(full).isDirectory()) walk(full);
+        else if (name.endsWith('.js')) files.push(full);
+      }
+    };
+    walk(srcRoot);
+
+    const getExports = (filePath, seen = new Set()) => {
+      if (seen.has(filePath)) return new Set();
+      seen.add(filePath);
+      const src = fs.readFileSync(filePath, 'utf8');
+      const ex = new Set();
+      for (const m of src.matchAll(/export\s+(?:async\s+)?(?:function|const|let|var|class)\s+([A-Za-z0-9_$]+)/g)) {
+        ex.add(m[1]);
+      }
+      for (const m of src.matchAll(/export\s*\{([^}]+)\}/g)) {
+        for (const part of m[1].split(',')) {
+          const tok = part.trim().split(/\s+as\s+/).pop().trim();
+          if (tok) ex.add(tok);
+        }
+      }
+      for (const m of src.matchAll(/export\s*\*\s*from\s*['"]([^'"]+)['"]/g)) {
+        const sub = path.resolve(path.dirname(filePath), m[1]);
+        if (fs.existsSync(sub)) {
+          for (const item of getExports(sub, seen)) ex.add(item);
+        }
+      }
+      return ex;
+    };
+
+    const broken = [];
+    for (const f of files) {
+      const src = fs.readFileSync(f, 'utf8');
+      for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*['"]([^'"]+)['"]/g)) {
+        const target = path.resolve(path.dirname(f), m[2]);
+        if (!fs.existsSync(target)) {
+          broken.push(`${path.relative(srcRoot, f)} -> missing file ${m[2]}`);
+          continue;
+        }
+        const ex = getExports(target);
+        const names = m[1].split(',').map((s) => s.trim().split(/\s+as\s+/)[0].trim()).filter(Boolean);
+        for (const n of names) {
+          if (!ex.has(n)) {
+            broken.push(`${path.relative(srcRoot, f)} imports missing '${n}' from ${m[2]}`);
+          }
+        }
+      }
+    }
+    assert.deepEqual(broken, [], `Broken ES module named imports:\n${broken.join('\n')}`);
   });
 });

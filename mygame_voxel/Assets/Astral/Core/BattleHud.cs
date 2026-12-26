@@ -22,6 +22,8 @@ namespace Astral {
             Left(235,11,92,14,"第 "+run.stage.ToString("00")+" 关    /    "+run.last,9,accent,true);
             Txt(307,11,99,14,b.boss==null?"击杀    "+b.count+" / "+run.Goal:"守门者    "+Mathf.CeilToInt(b.boss.hp),9,snow,true,TextAnchor.MiddleRight);
             Bar(234,28,172,7,b.boss==null?(float)b.count/run.Goal:b.boss.hp/b.boss.max,b.boss==null?accent:pink);
+            Panel(418,9,54,18,shade,edge,1);
+            Txt(418,9,54,18,"怪物 "+b.mobs.Count,8,C(0xffc98b),true);
             Panel(475,9,66,23,shade,edge);Icon(23,481,13,15);Left(500,9,39,23,p.gold.ToString(),9,gold,true);
             if(Button(546,9,39,23,"×"+rate,false,10))rate=rate%3+1;
             if(Button(590,9,40,23,"暂停",false,9))pause=true;

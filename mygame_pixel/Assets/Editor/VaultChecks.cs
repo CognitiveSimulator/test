@@ -78,6 +78,16 @@ public static class VaultChecks
             float rangedRate = (float)ranged / Math.Max(1, ranged + melee);
             Require(ranged + melee >= 500 && rangedRate >= .25f && rangedRate <= .35f,
                 $"expected ~30% ranged (7:3), got melee={melee} ranged={ranged} ({rangedRate:P1})");
+            // Confirm normal ranged archers emit no red warning beam while winding up.
+            var archer = b.mobs.Find(m => m.kind == Shape.Archer);
+            Require(archer != null, "archer exists in sample");
+            foreach (var m in b.mobs) m.warn = 0;
+            archer.warn = .4f;
+            archer.aim = Vector2.right;
+            var frame = new WorldFrame();
+            b.Render(frame);
+            Require(!frame.actors.Exists(a => a.kind == Shape.Beam && a.id < 0),
+                "normal ranged archer must not render red warning beam");
         }
         finally
         {

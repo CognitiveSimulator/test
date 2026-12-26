@@ -262,8 +262,10 @@ namespace Astral {
             foreach(var m in mobs) {
                 if(m.warn>0){
                     if(m.Ranged){
-                        float a=Mathf.Atan2(m.aim.y,m.aim.x);
-                        for(int j=-1;j<=1;j++) frame.actors.Add(new Figure(Shape.Beam,-10*m.id+j,m.p,Unit(a+j*.29f)*260,1,m.warn/.62f,color:red));
+                        if(m.kind==Shape.Boss){
+                            float a=Mathf.Atan2(m.aim.y,m.aim.x);
+                            for(int j=-1;j<=1;j++) frame.actors.Add(new Figure(Shape.Beam,-10*m.id+j,m.p,Unit(a+j*.29f)*260,1,m.warn/.62f,color:red));
+                        }
                     }else frame.actors.Add(new Figure(Shape.Warning,-m.id,m.p,m.aim,m.radius*3+5,m.warn/.62f,color:red));
                 }
                 frame.actors.Add(new Figure(m.kind,m.id,m.p,m.dir,1,1,m.hit,m.hp/m.max));

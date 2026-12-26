@@ -258,8 +258,39 @@ namespace Astral {
             if(m==boss) { boss=null;gate=1;Collect(24);chime=4; }
             if(count>=run.Goal && gate==0) {gate=run.IsBoss?2:1;chime=4;Shock(Center,72,green,.6f);}
         }
-        void Number(V p,string s,Color c) {if(numbers.Count<50) numbers.Add(new Floater{p=p+new V(Range(-5,5),-9),text=s,tint=c,duration=.66f});}
+        void Number(V p,string s,Color c) {
+            // Merge rapid overlapping numeric hits in the same area so numbers stay crisp in big swarms.
+            if(int.TryParse(s,out int val)) {
+                for(int i=numbers.Count-1;i>=0;i--) {
+                    var n=numbers[i];
+                    if(n.duration>.46f && (n.p-p).sqrMagnitude<22*22 && int.TryParse(n.text,out int prev)) {
+                        n.text=(prev+val).ToString();
+                        n.duration=.66f;
+                        n.tint=c;
+                        numbers[i]=n;
+                        return;
+                    }
+                }
+            }
+            if(numbers.Count>=24) numbers.RemoveAt(0);
+            V spawnPos=p+new V(Range(-7,7),-10);
+            for(int i=numbers.Count-1;i>=0;i--) {
+                V d=spawnPos-numbers[i].p;
+                if(Mathf.Abs(d.x)<24 && Mathf.Abs(d.y)<11) spawnPos.y-=11f;
+            }
+            numbers.Add(new Floater{p=spawnPos,text=s,tint=c,duration=.66f});
+        }
         void Effect(Shape kind,V p,V dir,float size,Color c,float seconds) {
+            // Throttle minor hit sparks & duplicate nearby death bursts during dense swarms.
+            if(kind==Shape.Spark && fx.Count>=18) return;
+            if(kind==Shape.Burst && fx.Count>=16) {
+                for(int i=fx.Count-1;i>=0;i--)
+                    if(fx[i].figure.kind==Shape.Burst && fx[i].left>fx[i].total*.55f && (fx[i].figure.pos-p).sqrMagnitude<24*24) return;
+            }
+            if(fx.Count>=32) {
+                int drop=fx.FindIndex(t=>t.figure.kind==Shape.Spark || t.figure.kind==Shape.Burst);
+                fx.RemoveAt(drop>=0?drop:0);
+            }
             fx.Add(new Trail{figure=new Figure(kind,next++,p,dir,size,color:c),total=seconds,left=seconds});
         }
         void Burst(V p,float r,Color c,float sec=.38f) => Effect(Shape.Burst,p,V.zero,r,c,sec);

@@ -14,12 +14,15 @@ namespace Astral
         readonly List<Vector2> uv = new List<Vector2>();
         readonly List<int> indices = new List<int>();
         public Matrix4x4 frame = Matrix4x4.identity;
+        public float antiZFight;
+        int boxSeq;
         public static Color32 Swatch(int c, float a=1) =>
             new Color32((byte)(c>>16),(byte)(c>>8),(byte)c,(byte)Mathf.RoundToInt(Mathf.Clamp01(a)*255));
         public void Clear()
         {
             points.Clear(); normals.Clear(); colors.Clear(); uv.Clear(); indices.Clear();
             frame = Matrix4x4.identity;
+            boxSeq = 0;
         }
         public Mesh Finish(string name)
         {
@@ -56,17 +59,22 @@ namespace Astral
         }
         public void Box(float x,float y,float z,float w,float h,float depth,int rgb,float glow=0)
         {
+            if (antiZFight > 0f)
+            {
+                float b = (++boxSeq) * antiZFight;
+                w += b; h += b; depth += b;
+            }
             var mid=frame.MultiplyPoint3x4(new Vector3(x,y,z));
             var i=frame.MultiplyVector(Vector3.right);
             var j=frame.MultiplyVector(Vector3.up);
             var k=frame.MultiplyVector(Vector3.forward);
             var dx=i*(.5f*w); var dy=j*(.5f*h); var dz=k*(.5f*depth);
-            var a=mid-dx-dy-dz;var b=a+dy*2;var c=b+dx*2;var d=a+dx*2;
-            var e=a+dz*2;var f=b+dz*2;var g=c+dz*2;var l=d+dz*2;
+            var a=mid-dx-dy-dz;var b0=a+dy*2;var c=b0+dx*2;var d=a+dx*2;
+            var e=a+dz*2;var f=b0+dz*2;var g=c+dz*2;var l=d+dz*2;
             var color=Swatch(rgb,glow);
-            Face(a,b,c,d,-k,color,true);Face(l,g,f,e,k,color,true);
-            Face(e,f,b,a,-i,color,true);Face(d,c,g,l,i,color,true);
-            Face(b,f,g,c,j,color,false);Face(e,a,d,l,-j,color,false);
+            Face(a,b0,c,d,-k,color,true);Face(l,g,f,e,k,color,true);
+            Face(e,f,b0,a,-i,color,true);Face(d,c,g,l,i,color,true);
+            Face(b0,f,g,c,j,color,false);Face(e,a,d,l,-j,color,false);
         }
         public void Tilt(float x,float y,float z,float w,float h,float depth,float degrees,int rgb,float glow=0)
         {
@@ -76,9 +84,9 @@ namespace Astral
         }
         public void Star(float x,float y,float z,float size,int rgb)
         {
-            Tilt(x,y,z,size*.92f,size*.92f,size*.43f,45,rgb,1);
-            Box(x,y,z,size*.4f,size*2.72f,size*.32f,rgb,1);
-            Box(x,y,z,size*2,size*.4f,size*.32f,rgb,1);
+            Tilt(x,y,z,size*.92f,size*.92f,size*.44f,45,rgb,1);
+            Box(x,y,z,size*.4f,size*2.72f,size*.36f,rgb,1);
+            Box(x,y,z,size*2,size*.4f,size*.28f,rgb,1);
         }
     }
 }

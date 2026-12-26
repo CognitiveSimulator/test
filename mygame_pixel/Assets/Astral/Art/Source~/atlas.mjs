@@ -598,40 +598,37 @@ function drawEffects(f) {
     const R = Math.round(10 + 20 * easeOut); // up to 30px inside 64x64 cell
     reset(816 + f * 31);
 
-    // Row 12: Supercharged Burst (vivid multi-ring star explosion)
+    // Row 12: Crisp Hollow Star-Ring Burst (never obscures characters inside)
     center(12, f);
-    if (f < 3) {
-        S.disc(0, 0, 16 - f * 3, 16 - f * 3, 'ffffff88');
-        S.disc(0, 0, 11 - f * 2, 11 - f * 2, 'w');
+    if (f < 2) {
+        S.disc(0, 0, 10 - f * 3, 10 - f * 3, 'ffffff38');
+        S.arc(0, 0, 10 - f * 2, 10 - f * 2, 'w');
     }
     if (f < 6) {
-        S.arc(0, 0, R, R, f < 3 ? 'w' : 'ffffffdd');
-        S.arc(0, 0, Math.max(2, R - 2), Math.max(2, R - 2), 'ffffffaa');
-        S.arc(0, 0, Math.max(2, R - 4), Math.max(2, R - 4), 'ffffff66');
+        S.arc(0, 0, R, R, f < 3 ? 'w' : 'ffffffcc');
+        S.arc(0, 0, Math.max(2, R - 2), Math.max(2, R - 2), 'ffffff77');
     }
-    for (let i = 0; i < 16; i++) {
-        const b = i * TAU / 16 + (i % 2) * 0.12;
+    for (let i = 0; i < 12; i++) {
+        const b = i * TAU / 12 + (i % 2) * 0.14;
         const u = Math.cos(b), v = Math.sin(b);
-        const outer = Math.min(30, R + (i % 2 ? 3 : -2));
-        const inner = outer * (.20 + .68 * t);
-        if (f < 6) S.thickLine(outer * u, outer * v, inner * u, inner * v, f < 3 ? 2 : 1, i % 2 === 0 ? 'w' : 'ffffffcc');
-        if (f >= 3) S.star(outer * u, outer * v, f < 6 ? 2 : 1, 'ffffffcc', 'w');
+        const outer = Math.min(30, R + (i % 2 ? 2 : -1));
+        const inner = outer * (.52 + .34 * t);
+        if (f < 5) S.line(outer * u, outer * v, inner * u, inner * v, i % 2 === 0 ? 'w' : 'ffffffaa');
+        if (f >= 2) S.star(outer * u, outer * v, f < 5 ? 2 : 1, 'ffffffbb', 'w');
     }
 
-    // Row 13: Blazing Crescent Slash (thick, razor-sharp wave + sparks)
+    // Row 13: Tapered Razor Crescent Slash (sharp outer edge, clean fade)
     center(13, f);
-    const swStart = -1.45 + t * 0.72;
-    const swEnd = 0.55 + t * 0.92;
-    for (let i = 0; i < 9; i++) {
+    const swStart = -1.38 + t * 0.72;
+    const swEnd = 0.52 + t * 0.88;
+    for (let i = 0; i < 6; i++) {
         const rad = 29 - i;
-        const col = i < 3 ? 'w' : i < 6 ? 'ffffffdd' : 'ffffff88';
-        S.arc(0, 0, rad, rad, col, swStart + i * 0.08, swEnd - i * 0.04);
+        const col = i < 2 ? 'w' : i < 4 ? 'ffffffbb' : 'ffffff55';
+        S.arc(0, 0, rad, rad, col, swStart + i * 0.11, swEnd - i * 0.05);
     }
-    if (f < 6) {
+    if (f < 5) {
         const tipX = Math.cos(swEnd) * 28, tipY = Math.sin(swEnd) * 28;
-        S.star(tipX, tipY, f < 3 ? 4 : 2, 'w', 'w');
-        const midA = (swStart + swEnd) * 0.5;
-        S.star(Math.cos(midA) * 26, Math.sin(midA) * 26, 2, 'ffffffcc', 'w');
+        S.star(tipX, tipY, f < 3 ? 3 : 2, 'w', 'w');
     }
 
     // Row 14: Danger Warning Circle (L2 crisp red telegraph)
@@ -709,117 +706,92 @@ function drawEffects(f) {
     S.star(0, 0, Math.min(3, (f % 3) + 1), 'g', 'h');
 
     // =========================================================================
-    // 8 NEW SIGNATURE SKILL VFX ROWS (32..39) — BOLD, HIGH-CONTRAST, UNMISTAKABLE
+    // 8 SIGNATURE SKILL VFX ROWS (32..39) — HOLLOW-CENTER, LAYERED, READABLE PIXEL CRAFT
     // =========================================================================
 
-    // Row 32: Shockwave — Heavy double concentric nova + radial rune spikes + bright blast core
+    // Row 32: Shockwave — Crisp double concentric ring + 8 outer rune ticks (hollow interior!)
     center(32, f);
-    const rOuter = Math.round(8 + 22 * easeOut);
-    const rInner = Math.round(4 + 17 * easeOut);
-    if (f < 3) S.disc(0, 0, rOuter, rOuter, f < 2 ? 'ffffff36' : 'ffffff1e');
-    if (f < 2) S.disc(0, 0, Math.max(3, 10 - f * 4), Math.max(3, 10 - f * 4), 'w');
-    // Thick outer shockwave ring
-    for (let d = 0; d < (f < 4 ? 3 : 2); d++) {
-        const rr = Math.max(2, rOuter - d);
-        S.arc(0, 0, rr, rr, d === 0 ? 'w' : 'ffffffcc');
-    }
-    // Inner secondary ring
+    const rOuter = Math.round(9 + 21 * easeOut);
+    const rInner = Math.round(5 + 16 * easeOut);
+    if (f < 3) S.arc(0, 0, Math.max(2, rOuter - 2), Math.max(2, rOuter - 2), 'ffffff44');
+    S.arc(0, 0, rOuter, rOuter, f < 4 ? 'w' : 'ffffffcc');
+    S.arc(0, 0, Math.max(2, rOuter - 1), Math.max(2, rOuter - 1), 'ffffff88');
     if (f >= 1 && f < 7) {
-        S.arc(0, 0, rInner, rInner, 'ffffffdd');
-        S.arc(0, 0, Math.max(2, rInner - 1), Math.max(2, rInner - 1), 'ffffff88');
+        S.arc(0, 0, rInner, rInner, 'ffffffaa');
     }
-    // 8 radial energy spikes bursting outward
     for (let i = 0; i < 8; i++) {
-        const ang = i * TAU / 8 + f * 0.08;
+        const ang = i * TAU / 8 + f * 0.07;
         const c = Math.cos(ang), s = Math.sin(ang);
-        const len = Math.min(31, rOuter + 3);
-        const st = Math.max(2, rInner - 2);
-        S.thickLine(st * c, st * s, len * c, len * s, f < 4 ? 2 : 1, 'w');
-        if (f >= 2) S.star(len * c, len * s, f < 5 ? 2 : 1, 'ffffffdd', 'w');
+        const len = Math.min(30, rOuter + 2);
+        const st = Math.max(3, rInner);
+        S.line(st * c, st * s, len * c, len * s, f < 4 ? 'w' : 'ffffffbb');
+        if (f >= 2 && f < 6) S.star(len * c, len * s, 1, 'ffffffcc', 'w');
     }
 
-    // Row 33: ShieldDome — Crisp hollow hexagonal protective barrier dome with rune facets
+    // Row 33: ShieldDome — Crisp hollow hexagonal barrier rune (never hides hero)
     center(33, f);
-    const sdR = Math.round(14 + 15 * Math.min(1, t * 1.6));
-    S.disc(0, 0, sdR, sdR, f < 5 ? 'ffffff1a' : 'ffffff0e');
-    // Outer double ring
+    const sdR = Math.round(15 + 14 * Math.min(1, t * 1.6));
     S.arc(0, 0, sdR, sdR, 'w');
-    S.arc(0, 0, sdR - 1, sdR - 1, 'ffffffdd');
-    S.arc(0, 0, sdR - 3, sdR - 3, 'ffffff88');
-    // Rotating Hexagon Barrier Frame
+    S.arc(0, 0, sdR - 1, sdR - 1, 'ffffffaa');
+    S.arc(0, 0, sdR - 3, sdR - 3, 'ffffff44');
     const hexRot = f * 0.14;
     const pts = [];
     for (let i = 0; i < 6; i++) {
         const a = hexRot + i * TAU / 6;
         pts.push(Math.cos(a) * (sdR - 2), Math.sin(a) * (sdR - 2));
     }
-    S.path('w', ...pts, pts[0], pts[1]);
-    // Inner hexagon spokes & vertex star shards
+    S.path('ffffffcc', ...pts, pts[0], pts[1]);
     for (let i = 0; i < 6; i++) {
         const a = hexRot + i * TAU / 6;
-        S.line(Math.cos(a) * (sdR * 0.55), Math.sin(a) * (sdR * 0.55), Math.cos(a) * (sdR - 2), Math.sin(a) * (sdR - 2), 'ffffffaa');
-        S.star(Math.cos(a) * sdR, Math.sin(a) * sdR, f < 5 ? 2 : 1, 'ffffffdd', 'w');
+        S.line(Math.cos(a) * (sdR * 0.72), Math.sin(a) * (sdR * 0.72), Math.cos(a) * (sdR - 2), Math.sin(a) * (sdR - 2), 'ffffff88');
+        S.star(Math.cos(a) * sdR, Math.sin(a) * sdR, f < 5 ? 2 : 1, 'ffffffcc', 'w');
     }
-    // Specular curved highlight on top-left of dome
-    S.arc(0, 0, sdR - 4, sdR - 4, 'w', P * 1.05, P * 1.48);
 
-    // Row 34: HealPillar — Rising sanctuary light beam + elliptical ground rune + ascending '+' crosses
+    // Row 34: HealPillar — Translucent slender sanctuary beam + ground circle + rising '+' crosses
     center(34, f);
-    const colW = Math.round((f < 2 ? 10 + f * 4 : Math.max(4, 18 - (f - 2) * 2.5)));
-    // Vertical translucent light column
-    S.box(-colW, -30, colW * 2, 54, 'ffffff3c');
-    S.box(-Math.max(2, Math.floor(colW * 0.55)), -30, Math.max(4, Math.floor(colW * 1.1)), 54, 'ffffff77');
-    S.box(-2, -30, 4, 54, f < 5 ? 'w' : 'ffffffbb');
-    // Elliptical glowing ground sanctuary circle
-    const gr = Math.round(14 + 14 * easeOut);
-    S.disc(0, 18, gr, Math.round(gr * 0.38), 'ffffff44');
+    const colW = Math.round((f < 2 ? 7 + f * 2 : Math.max(3, 11 - (f - 2) * 1.6)));
+    S.box(-colW, -28, colW * 2, 48, 'ffffff1e');
+    S.box(-Math.max(1, Math.floor(colW * 0.45)), -28, Math.max(2, Math.floor(colW * 0.9)), 48, 'ffffff42');
+    S.box(-1, -28, 2, 48, f < 5 ? 'ffffffaa' : 'ffffff66');
+    const gr = Math.round(13 + 14 * easeOut);
     S.arc(0, 18, gr, Math.round(gr * 0.38), 'w');
-    S.arc(0, 18, Math.max(3, gr - 3), Math.max(2, Math.round((gr - 3) * 0.38)), 'ffffffcc');
-    // Ascending healing '+' crosses
+    S.arc(0, 18, Math.max(3, gr - 3), Math.max(2, Math.round((gr - 3) * 0.38)), 'ffffff99');
     for (let i = 0; i < 6; i++) {
-        const px = Math.sin(i * 2.1 + f * 0.4) * (colW + 6);
-        const py = 18 - ((f * 7 + i * 9) % 44);
+        const px = Math.sin(i * 2.1 + f * 0.4) * (colW + 7);
+        const py = 18 - ((f * 7 + i * 9) % 42);
         S.box(px - 2, py, 5, 1, 'w');
         S.box(px, py - 2, 1, 5, 'w');
     }
 
-    // Row 35: ClawCross — Ferocious X-slash / triple claw rending marks + burst sparks
+    // Row 35: ClawCross — Crisp tapered diagonal rending arcs + fine sparks
     center(35, f);
-    const span = Math.round(12 + 18 * Math.min(1, t * 1.8));
-    const thick = f < 3 ? 4 : f < 5 ? 3 : 2;
-    // Slash 1 (top-left to bottom-right) + parallel claw lines
-    S.thickLine(-span, -span + 3, span, span - 3, thick, 'ffffffcc');
-    S.thickLine(-span + 2, -span + 1, span - 2, span - 1, Math.max(1, thick - 1), 'w');
-    // Slash 2 (bottom-left to top-right)
-    S.thickLine(-span, span - 3, span, -span + 3, thick, 'ffffffcc');
-    S.thickLine(-span + 2, span - 1, span - 2, -span + 1, Math.max(1, thick - 1), 'w');
-    // Middle rip slash
-    if (f >= 1 && f < 6) {
-        S.thickLine(-span - 2, 0, span + 2, 0, Math.max(1, thick - 1), 'w');
+    const span = Math.round(11 + 17 * Math.min(1, t * 1.8));
+    const thick = f < 3 ? 3 : f < 5 ? 2 : 1;
+    S.thickLine(-span, -span + 3, span, span - 3, thick, 'ffffffaa');
+    S.line(-span + 2, -span + 1, span - 2, span - 1, 'w');
+    S.thickLine(-span, span - 3, span, -span + 3, thick, 'ffffffaa');
+    S.line(-span + 2, span - 1, span - 2, -span + 1, 'w');
+    if (f >= 1 && f < 5) {
+        S.line(-span - 1, 0, span + 1, 0, 'ffffffdd');
     }
-    // Hot impact star at intersection
-    if (f < 5) S.star(0, 0, 7 - f, 'ffffffdd', 'w');
+    if (f < 4) S.star(0, 0, 5 - f, 'ffffffbb', 'w');
     for (let i = 0; i < 6; i++) {
         const a = i * TAU / 6 + 0.4;
-        const d = 8 + 18 * t;
-        S.star(Math.cos(a) * d, Math.sin(a) * d, 2, 'ffffffcc', 'w');
+        const d = 9 + 17 * t;
+        S.star(Math.cos(a) * d, Math.sin(a) * d, 1, 'ffffffbb', 'w');
     }
 
-    // Row 36: SummonCircle — Rotating octagram summoning sigil + surging vertical beam
+    // Row 36: SummonCircle — Crisp ground octagram sigil + slender translucent beam
     center(36, f);
     const sr = Math.round(12 + 17 * easeOut);
-    // Vertical summoning pillar
-    if (f < 6) {
-        const bw = Math.max(2, 10 - f);
-        S.box(-bw, -31, bw * 2, 46, 'ffffff44');
-        S.box(-2, -31, 4, 46, 'ffffffcc');
+    if (f < 5) {
+        const bw = Math.max(2, 6 - f);
+        S.box(-bw, -28, bw * 2, 38, 'ffffff24');
+        S.box(-1, -28, 2, 38, 'ffffff88');
     }
-    // Ground perspective magic circle
     const ry = Math.round(sr * 0.56);
-    S.disc(0, 8, sr, ry, 'ffffff36');
     S.arc(0, 8, sr, ry, 'w');
-    S.arc(0, 8, Math.max(3, sr - 3), Math.max(2, ry - 2), 'ffffffcc');
-    // Inscribed rotating star polygon (2 squares -> octagram)
+    S.arc(0, 8, Math.max(3, sr - 3), Math.max(2, ry - 2), 'ffffff99');
     const rot = f * 0.22;
     for (let sq = 0; sq < 2; sq++) {
         const p = [];
@@ -827,76 +799,61 @@ function drawEffects(f) {
             const a = rot + sq * P / 4 + i * P / 2;
             p.push(Math.cos(a) * (sr - 2), 8 + Math.sin(a) * (ry - 1));
         }
-        S.path('w', ...p, p[0], p[1]);
+        S.path('ffffffcc', ...p, p[0], p[1]);
     }
-    // Spiraling spirit motes rising
-    for (let i = 0; i < 5; i++) {
-        const a = i * TAU / 5 + f * 0.55;
-        S.star(Math.cos(a) * (sr * 0.72), 8 - f * 4 - (i % 3) * 5, 2, 'ffffffdd', 'w');
+    for (let i = 0; i < 4; i++) {
+        const a = i * TAU / 4 + f * 0.55;
+        S.star(Math.cos(a) * (sr * 0.72), 8 - f * 4 - (i % 2) * 6, 1, 'ffffffcc', 'w');
     }
 
-    // Row 37: StarLance — Blinding celestial beam slamming down + giant 8-point star flare
+    // Row 37: StarLance — Slender piercing sky lance + crisp 4-point star + hollow impact ring
     center(37, f);
-    const lw = f < 2 ? 7 : Math.max(2, 9 - f);
-    // Vertical sky-to-ground beam
-    if (f < 6) {
-        S.box(-lw, -32, lw * 2, 42, 'ffffff55');
-        S.box(-Math.max(1, Math.floor(lw * 0.5)), -32, Math.max(2, lw), 42, 'w');
+    const lw = f < 2 ? 4 : Math.max(1, 5 - Math.floor(f * .7));
+    if (f < 5) {
+        S.box(-lw, -32, lw * 2, 40, 'ffffff36');
+        S.box(-1, -32, 2, 40, 'w');
     }
-    // Giant 8-point celestial star flare at impact (0, 8)
-    const flare = Math.round(10 + 19 * easeOut);
-    if (f < 4) S.disc(0, 8, 12 - f * 2, 12 - f * 2, 'w');
-    S.thickLine(-flare, 8, flare, 8, f < 4 ? 3 : 1, 'w');
-    S.thickLine(0, 8 - flare, 0, Math.min(30, 8 + flare * 0.7), f < 4 ? 3 : 1, 'w');
-    const diag = Math.round(flare * 0.68);
-    S.thickLine(-diag, 8 - diag, diag, Math.min(30, 8 + diag), f < 3 ? 2 : 1, 'ffffffdd');
-    S.thickLine(-diag, Math.min(30, 8 + diag), diag, 8 - diag, f < 3 ? 2 : 1, 'ffffffdd');
-    // Ground impact ring
+    const flare = Math.round(9 + 18 * easeOut);
+    S.thickLine(-flare, 8, flare, 8, f < 3 ? 2 : 1, 'w');
+    S.thickLine(0, 8 - flare, 0, Math.min(29, 8 + flare * 0.65), f < 3 ? 2 : 1, 'w');
+    const diag = Math.round(flare * 0.58);
+    S.line(-diag, 8 - diag, diag, Math.min(29, 8 + diag), 'ffffffbb');
+    S.line(-diag, Math.min(29, 8 + diag), diag, 8 - diag, 'ffffffbb');
     S.arc(0, 10, flare, Math.round(flare * 0.44), 'w');
-    S.arc(0, 10, Math.max(3, flare - 3), Math.max(2, Math.round((flare - 3) * 0.44)), 'ffffffaa');
+    S.arc(0, 10, Math.max(3, flare - 3), Math.max(2, Math.round((flare - 3) * 0.44)), 'ffffff77');
 
-    // Row 38: FrostNova — Crisp 6-pointed ice snowflake mandala + 12 radial frost needles
+    // Row 38: FrostNova — Delicate hollow crystalline snowflake ring (completely clear center!)
     center(38, f);
-    const fr = Math.round(9 + 21 * easeOut);
-    S.disc(0, 0, fr, fr, f < 4 ? 'ffffff16' : 'ffffff0c');
+    const fr = Math.round(10 + 20 * easeOut);
     S.arc(0, 0, fr, fr, 'w');
-    S.arc(0, 0, Math.max(3, fr - 2), Math.max(3, fr - 2), 'ffffffaa');
-    // 6-pointed crystalline snowflake arms with chevron branches
+    S.arc(0, 0, Math.max(3, fr - 2), Math.max(3, fr - 2), 'ffffff88');
+    S.arc(0, 0, Math.max(3, Math.round(fr * 0.48)), Math.max(3, Math.round(fr * 0.48)), 'ffffff55');
     const fRot = f * 0.06;
     for (let i = 0; i < 6; i++) {
         const a = fRot + i * TAU / 6;
         const c = Math.cos(a), s = Math.sin(a);
         const px = -s, py = c;
-        S.thickLine(0, 0, fr * c, fr * s, f < 4 ? 2 : 1, 'w');
-        // Chevron ice barbs
-        const b1 = fr * 0.52, b2 = fr * 0.78;
-        S.line(b1 * c, b1 * s, b2 * c + px * 6, b2 * s + py * 6, 'w');
-        S.line(b1 * c, b1 * s, b2 * c - px * 6, b2 * s - py * 6, 'w');
-        S.star(fr * c, fr * s, f < 5 ? 3 : 2, 'ffffffdd', 'w');
-    }
-    // Secondary frost needles between arms
-    for (let i = 0; i < 6; i++) {
-        const a = fRot + (i + 0.5) * TAU / 6;
-        const c = Math.cos(a), s = Math.sin(a);
-        const r1 = fr * 0.45, r2 = Math.min(31, fr * 0.96);
-        S.line(r1 * c, r1 * s, r2 * c, r2 * s, 'ffffffdd');
+        const inner = Math.round(fr * 0.34);
+        S.line(inner * c, inner * s, fr * c, fr * s, 'w');
+        const b1 = fr * 0.56, b2 = fr * 0.80;
+        S.line(b1 * c, b1 * s, b2 * c + px * 5, b2 * s + py * 5, 'ffffffdd');
+        S.line(b1 * c, b1 * s, b2 * c - px * 5, b2 * s - py * 5, 'ffffffdd');
+        S.star(fr * c, fr * s, f < 5 ? 2 : 1, 'ffffffcc', 'w');
     }
 
-    // Row 39: GoldAura — Radiant golden treasure vortex + spinning star-halo + rising glints
+    // Row 39: GoldAura — Airy hollow golden vortex ring + orbiting diamond glints
     center(39, f);
-    const gr2 = Math.round(12 + 17 * easeOut);
-    S.disc(0, 0, gr2, gr2, f < 5 ? 'ffffff18' : 'ffffff0c');
+    const gr2 = Math.round(13 + 16 * easeOut);
     S.arc(0, 0, gr2, gr2, 'w');
-    S.arc(0, 0, Math.max(3, gr2 - 3), Math.max(3, gr2 - 3), 'ffffffcc');
-    // Sweeping vortex arcs
+    S.arc(0, 0, Math.max(3, gr2 - 2), Math.max(3, gr2 - 2), 'ffffff88');
     for (let i = 0; i < 4; i++) {
         const a = i * P / 2 + f * 0.35;
-        S.arc(0, 0, Math.round(gr2 * 0.72), Math.round(gr2 * 0.72), 'w', a, a + 0.95);
-        S.star(Math.cos(a + 0.95) * gr2 * 0.85, Math.sin(a + 0.95) * gr2 * 0.85, 3, 'ffffffdd', 'w');
+        S.arc(0, 0, Math.round(gr2 * 0.76), Math.round(gr2 * 0.76), 'ffffffcc', a, a + 0.85);
+        S.star(Math.cos(a + 0.85) * gr2 * 0.86, Math.sin(a + 0.85) * gr2 * 0.86, 2, 'ffffffcc', 'w');
     }
     for (let i = 0; i < 6; i++) {
         const a = i * TAU / 6 - f * 0.25;
-        S.star(Math.cos(a) * gr2, Math.sin(a) * gr2, 2, 'ffffffcc', 'w');
+        S.star(Math.cos(a) * gr2, Math.sin(a) * gr2, 1, 'ffffffaa', 'w');
     }
 }
 

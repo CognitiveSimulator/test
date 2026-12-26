@@ -2,21 +2,21 @@ import {Surface,reset,rnd,pick,mix,out} from './ink.mjs'
 const W=1600, H=960, CX=800, CY=480;
 const S=new Surface(W,H,'11152c'),P=Math.PI,T=2*P,sin=Math.sin,cos=Math.cos;
 reset(51256);
-const N='1c2039', M='252d4a', B='333d59', H1='41516b', G='826d68', L='526784';
+const N='191e35', M='212842', B='2c354f', H1='394761', G='725f5c', L='475b76';
 
-// 1. Flagstone masonry covering full 1600x960 expanse
+// 1. Flagstone masonry covering full 1600x960 expanse (calm, cohesive value range for figure-ground clarity)
 for(let j=0;j<H/16+1;j++)for(let i=-1;i<=W/16;i++){
     const x=i*16+(j%2)*8, y=j*16;
     S.at(x,y);
-    let v=pick(['28314c','2a344f','27314a','2c3652','2b3550','2d3854']);
-    S.box(0,0,16,16,'1e2640');
+    let v=pick(['222b44','242d47','212a42','262f4a','252e48','27314c']);
+    S.box(0,0,16,16,'1a2238');
     S.box(0,0,15,15,v);
-    S.line(1,0,13,0,mix(v,'88a4bd',.11));
-    S.line(0,1,0,13,mix(v,'88a4bd',.06));
-    S.dot(0,0,'1e2640'); S.dot(14,14,'1e2640');
-    if(rnd(0,10)===0) S.path('212a44',1,0,5,4,5,6,8,9);
-    if(rnd(0,6)===0) S.box(rnd(1,9),rnd(4,12),rnd(2,6),1,'37425d');
-    if(rnd(0,13)===0) S.path('3a4460',5,7,7,5,9,7,7,9,5,7);
+    S.line(1,0,13,0,mix(v,'7c98b3',.07));
+    S.line(0,1,0,13,mix(v,'7c98b3',.04));
+    S.dot(0,0,'1a2238'); S.dot(14,14,'1a2238');
+    if(rnd(0,12)===0) S.path('1c243c',1,0,5,4,5,6,8,9);
+    if(rnd(0,8)===0) S.box(rnd(1,9),rnd(4,12),rnd(2,6),1,'2f3954');
+    if(rnd(0,16)===0) S.path('323c56',5,7,7,5,9,7,7,9,5,7);
 }
 
 // 2. Organic moss & weathered stone patches across outer aisles
@@ -200,10 +200,10 @@ for(const [x,y] of [[CX-230,CY-150],[CX+230,CY-150],[CX-230,CY+155],[CX+230,CY+1
 S.at(0,0);
 S.png(out('Arena.png'));
 
-// Dusk (stage 6-10) & Jade (stage 11-15) chapters
+// Dusk (stage 6-10) & Jade (stage 11-15) chapters (calibrated low-glare tones)
 for (const [name,tones,glow] of [
-    ['Dusk',['161329','392b49','71526b','bc826e','fcc88d'],'fabc70'],
-    ['Jade',['09182c','173447','31706d','63b69c','b7ffe0'],'7cf0db']
+    ['Dusk',['141124','302440','5a415b','8f6460','c99b78'],'e8ad6a'],
+    ['Jade',['091626','142c3e','265859','488e7c','8ad6bc'],'6de0cc']
 ]) {
     let floor=new Surface(W,H);
     for(let i=0;i<S.pixels.length;i++){

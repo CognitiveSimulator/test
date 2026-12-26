@@ -5,12 +5,12 @@ namespace Astral
 {
     internal static class VoxelLandscape
     {
-        const int Dark=0x121932, Stone=0x354365, Edge=0x697ea0, Bronze=0xa56b42;
-        const int Gold=0xe8b15b, Hot=0xffe89e, Turquoise=0x61f5f4, Lapis=0x2166ae;
-        static readonly int[] Basalt={0x202d49,0x2a3556,0x313e66,0x33486b,0x25344e};
-        static readonly int[] Tile={0x384d68,0x354967,0x364966,0x334761,0x394b66,0x34465e};
-        static readonly int[] TileDusk={0x423557,0x3d3050,0x46385c,0x3b2e4d,0x493b5e};
-        static readonly int[] TileJade={0x254b58,0x224652,0x29525e,0x20424e,0x2b5763};
+        const int Dark=0x161f36, Stone=0x2c3b59, Edge=0x5e7597, Bronze=0x9c6742;
+        const int Gold=0xe2ad59, Hot=0xffe89e, Turquoise=0x5ceae9, Lapis=0x2166ae;
+        static readonly int[] Basalt={0x1c2842,0x243150,0x2a385b,0x2c4061,0x212f49};
+        static readonly int[] Tile={0x273750,0x25354d,0x2a3a54,0x24334b,0x2b3c56,0x26364e};
+        static readonly int[] TileDusk={0x312742,0x2d233d,0x352a47,0x2b223a,0x372c4a};
+        static readonly int[] TileJade={0x1b3844,0x193440,0x1e3e4b,0x17313c,0x204250};
         static readonly int[] Turf={0x28757c,0x22677c,0x33698e,0x2a8b8b};
         static readonly int[] Stems={0x307788,0x3eabac,0x267a89,0x499aa8};
         static readonly int[] StemsAlt={0x594d92,0x806ec5,0xa385e4,0x6457ac};
@@ -76,18 +76,18 @@ namespace Astral
                 v.frame=Matrix4x4.Rotate(rot);
                 if(i%18>=2 && i%18<=16)
                 {
-                    v.Box(0,94,0,8.4f,3.3f,3,0x8f6348);
-                    v.Box(0,95,-1.8f,8.3f,.8f,1,0xffdb92,.69f);
-                    v.Box(0,89,0,7.9f,.64f,1.2f,0x62abc2,.64f);
+                    v.Box(0,94,0,8.14f,3.3f,3,0x8f6348);
+                    v.Box(0,95,-1.85f,8.05f,.8f,1,0xffdb92,.69f);
+                    v.Box(0,89,0,7.65f,.64f,1.2f,0x62abc2,.64f);
                 }
                 if(i%3==0)v.Box(0,101,0,.72f,i%6==0?8:3,1,0xe5ba72,.67f);
-                if(i%6==3)v.Tilt(0,93.2f,-2,3.6f,3.6f,2,45,0x53dadd,1);
+                if(i%6==3)v.Tilt(0,93.2f,-2.1f,3.6f,3.6f,2,45,0x53dadd,1);
                 if(i%18==0)
                 {
                     v.Tilt(0,94,0,13,13,5,45,Bronze);
-                    v.Tilt(0,94,-3,10,10,3.5f,45,Gold);
-                    v.Tilt(0,94,-5.1f,7,7,3,45,0x194271);
-                    v.Star(0,94,-7,5,Turquoise);
+                    v.Tilt(0,94,-3.1f,10,10,3.5f,45,Gold);
+                    v.Tilt(0,94,-5.2f,7,7,3,45,0x194271);
+                    v.Star(0,94,-7.1f,5,Turquoise);
                     v.Tilt(0,110,0,4.5f,4.5f,2,45,Hot,.85f);
                 }
             }
@@ -103,10 +103,11 @@ namespace Astral
                 if(r>1.05f+random.Next(-9,9)*.01f) continue;
                 float x=i*15,z=j*18;
                 float depth=21+random.Next(35)+Mathf.Max(0,1-r)*55;
-                float top=r>.6f ? random.Next(-6,2) : -1;
-                v.Box(x,top-depth*.5f,z,15.1f,depth,18.1f,Choose(Basalt,random));
-                v.Box(x,top-5,z,15.3f,5.4f,18.3f,Stone);
-                v.Box(x,top,z,15.4f,5.5f,18.3f,r>.66f?Choose(Turf,random):Choose(Tile,random));
+                float micro=(((i*7+j*13)&3)-1.5f)*.06f;
+                float top=(r>.6f ? random.Next(-6,2) : -1)+micro;
+                v.Box(x,top-depth*.5f-.1f,z,14.92f,depth,17.92f,Choose(Basalt,random));
+                v.Box(x,top-5,z,14.96f,5.2f,17.96f,Stone);
+                v.Box(x,top,z,14.98f,5.4f,17.98f,r>.66f?Choose(Turf,random):Choose(Tile,random));
                 if(r>.59f && random.Next(4)!=0)
                     Flowers(v,random,x,top+2,z,random.Next(7,17)*.1f,i<0);
                 if(r>.55f && j<0 && random.Next(3)!=0)
@@ -123,23 +124,24 @@ namespace Astral
             {
                 float baseY=3+step*3;
                 float radius=80-6*step;
+                float rowDepth=radius/6.5f;
                 for(int row=-6;row<=6;row++)
                 {
                     int cut=Mathf.Max(Mathf.Abs(row)-3,0);
                     float half=radius*(1-.135f*cut);
-                    v.Box(0,baseY,row*radius/6.5f,2*half,3.3f,radius/6.5f+.08f,
-                          step==0 ? Dark : step==1?Gold:step==2?Edge:0x3d5878);
+                    v.Box(0,baseY+(row&1)*.03f,row*rowDepth,2*half,3.26f,rowDepth-.02f,
+                          step==0 ? Dark : step==1?Gold:step==2?Edge:0x334d6c);
                 }
             }
             for(int i=0;i<32;i++)
             {
                 v.frame=Place(0,13.85f,0,i*11.25f);
-                v.Box(0,0,52,9.8f,.6f,1.4f,i%4==0?Hot:Gold,.58f);
-                v.Box(0,0,44,8.8f,.5f,.63f,0x7bd1de,.6f);
+                v.Box(0,0,52,9.7f,.58f,1.4f,i%4==0?Hot:Gold,.58f);
+                v.Box(0,.02f,44,8.45f,.48f,.63f,0x7bd1de,.6f);
                 if(i%4==0)
                 {
-                    v.Box(0,.3f,47,2.6f,.7f,8,Turquoise,1);
-                    v.Box(0,.3f,46,6,.75f,2,Turquoise,1);
+                    v.Box(0,.3f,47,2.55f,.62f,7.9f,Turquoise,1);
+                    v.Box(0,.34f,46,5.9f,.62f,1.95f,Turquoise,1);
                 }
             }
             v.frame=Matrix4x4.identity;
@@ -179,48 +181,53 @@ namespace Astral
         public static Mesh Arena(int chapter)
         {
             var v=new VoxelCraft();var r=new Rnd(887+chapter);
-            int rune=chapter%3==1?0xb597ff:chapter%3==2?0xffbb78:0x50c3ce;
+            int rune=chapter%3==1?0xb597ff:chapter%3==2?0x68f0cf:0x54cedb;
+            int grout=chapter%3==1?0x221b30:chapter%3==2?0x132731:0x1b273d;
+            int accentTrim=chapter%3==1?0x4c3b64:chapter%3==2?0x2d5a66:0x394d6c;
             int[] floorPal=chapter%3==1?TileDusk:chapter%3==2?TileJade:Tile;
             const float step=44f;
-            // Solid dark foundation slab underneath all tiles
-            v.Box(0,-3.4f,0,1760,4,1720,Dark);
+            // Cohesive low-contrast foundation slab so stone joints don't form harsh grid lines
+            v.Box(0,-3.4f,0,1760,4,1720,grout);
             for(int z=-18;z<=18;z++)for(int x=-19;x<=19;x++)
             {
                 float cx=x*step,cz=z*step;
                 bool border=Mathf.Abs(x)>=18 || Mathf.Abs(z)>=16;
-                v.Box(cx,-1.1f,cz,step-.9f,2.2f,step-.9f,Choose(floorPal,r));
-                if(!border && r.Next(6)==0)
-                    v.Box(cx+r.Next(-14,14),.1f,cz+r.Next(-14,14),r.Next(3,8),.26f,2.4f,0x496082);
+                bool avenue=!border && (Mathf.Abs(x)<=1 || Mathf.Abs(z)<=1);
+                float hJitter=border ? 0 : (((x*3+z*5)&3)-1.5f)*.05f;
+                int col=avenue ? accentTrim : Choose(floorPal,r);
+                v.Box(cx,-1.1f+hJitter,cz,step-.42f,2.2f,step-.42f,col);
+                if(!border && !avenue && r.Next(8)==0)
+                    v.Box(cx+r.Next(-12,12),.08f+hJitter,cz+r.Next(-12,12),r.Next(4,9),.22f,2.4f,accentTrim);
                 if(border)
                 {
                     float height=r.Next(6,16);
                     v.Box(cx,height*.5f,cz,step-.8f,height,step-.8f,Choose(Basalt,r));
-                    v.Box(cx,height,cz,step-.4f,1.4f,step-.4f,0x4c6e89);
+                    v.Box(cx,height,cz,step-.4f,1.4f,step-.4f,accentTrim);
                     if(r.Next(2)==0) Flowers(v,r,cx,height+1,cz,1.15f,chapter%3==1);
                 }
                 else if((Mathf.Abs(x)==17 || Mathf.Abs(z)==15) && r.Next(5)==0)
                     Flowers(v,r,cx,0,cz,.68f,chapter%3!=0);
             }
-            // Grand Central Celestial Astrolabe Rings at (0,0)
+            // Grand Central Celestial Astrolabe Rings at (0,0) — calm low-contrast stone inlays
             for(int i=0;i<64;i++)
             {
-                v.frame=Place(0,.3f,0,i*5.625f);
-                v.Box(0,0,92,8.8f,.32f,1.4f,0x587394);
-                if(i%8<5) v.Box(0,0,85,7.8f,.3f,1.8f,0x4e6483);
+                v.frame=Place(0,.28f,0,i*5.625f);
+                v.Box(0,0,92,8.7f,.3f,1.5f,accentTrim);
+                if(i%8<5) v.Box(0,0,85,7.6f,.26f,1.6f,0x354a66);
                 if(i%8==0)
                 {
-                    v.Box(0,0,72,2.8f,.35f,22,0x6483a3);
-                    v.Box(0,.28f,88,6.2f,.42f,6.2f,rune,.62f);
+                    v.Box(0,0,72,2.6f,.32f,21,0x455f7e);
+                    v.Box(0,.24f,88,5.6f,.38f,5.6f,rune,.48f);
                 }
             }
             // Cardinal avenues running N/S/E/W across the big map
             v.frame=Matrix4x4.identity;
             for(int s=-1;s<=1;s+=2)
             {
-                v.Box(s*430,.2f,-32,640,.3f,2.4f,0x4a6180);
-                v.Box(s*430,.2f,32,640,.3f,2.4f,0x4a6180);
-                v.Box(-32,.2f,s*390,2.4f,.3f,560,0x4a6180);
-                v.Box(32,.2f,s*390,2.4f,.3f,560,0x4a6180);
+                v.Box(s*430,.18f,-32,640,.28f,2.2f,accentTrim);
+                v.Box(s*430,.18f,32,640,.28f,2.2f,accentTrim);
+                v.Box(-32,.18f,s*390,2.2f,.28f,560,accentTrim);
+                v.Box(32,.18f,s*390,2.2f,.28f,560,accentTrim);
             }
             // Four outer sanctuary sub-plazas at (+-420, +-355)
             foreach(int sx in Signs)foreach(int sz in Signs)
@@ -228,12 +235,12 @@ namespace Astral
                 float px=420*sx, pz=355*sz;
                 for(int i=0;i<24;i++)
                 {
-                    v.frame=Place(px,.3f,pz,i*15);
-                    v.Box(0,0,58,14,.3f,2.2f,i%3==0?Bronze:0x546b89);
-                    if(i%6==0) v.Box(0,.35f,58,5.5f,.45f,5.5f,rune,.75f);
+                    v.frame=Place(px,.28f,pz,i*15);
+                    v.Box(0,0,58,13.8f,.28f,2.1f,i%3==0?Bronze:accentTrim);
+                    if(i%6==0) v.Box(0,.32f,58,5.2f,.4f,5.2f,rune,.55f);
                 }
                 v.frame=Matrix4x4.identity;
-                v.Tilt(px,.45f,pz,12,12,1.2f,45,rune,.7f);
+                v.Tilt(px,.42f,pz,11,11,1.1f,45,rune,.52f);
                 Obelisk(v,px-78*sx,pz-68*sz,.72f,rune);
                 Geode(v,px+76*sx,pz+62*sz,.95f,chapter%3==1);
             }
@@ -243,13 +250,13 @@ namespace Astral
             {
                 for(int x=-16;x<=16;x++)
                 {
-                    v.Box(x*44,1.2f,690*s,42,2.6f,5,0x223551);
-                    v.Box(x*44,2.8f,690*s,42,.9f,1.8f,x%3==0?rune:0x647790,x%3==0?.72f:0);
+                    v.Box(x*44,1.2f,690*s,42,2.6f,5,grout);
+                    v.Box(x*44,2.8f,690*s,42,.9f,1.8f,x%3==0?rune:accentTrim,x%3==0?.58f:0);
                 }
                 for(int z=-15;z<=15;z++)
                 {
-                    v.Box(s*764,1.2f,z*44,5,2.4f,42,0x21324c);
-                    v.Box(s*764,2.6f,z*44,1.8f,1,42,z%3==0?rune:0x647790,z%3==0?.72f:0);
+                    v.Box(s*764,1.2f,z*44,5,2.4f,42,grout);
+                    v.Box(s*764,2.6f,z*44,1.8f,1,42,z%3==0?rune:accentTrim,z%3==0?.58f:0);
                 }
                 for(int k=-2;k<=2;k++)
                 {
@@ -271,13 +278,13 @@ namespace Astral
             for(int i=0;i<24;i++)
             {
                 v.frame=Place(0,.5f,0,i*15);
-                v.Box(0,0,25,6.8f,1.2f,6,0x22304b);
-                v.Box(0,.84f,25,6.1f,1.1f,4,i%3==0?Bronze:0x485b76);
-                v.Box(0,1.57f,25,3,.63f,1.1f,rune,index==0?.2f:1);
-                v.Box(0,.62f,19,5.1f,.54f,1.2f,rune,index==0?.2f:1);
+                v.Box(0,0,25,6.46f,1.2f,6,0x22304b);
+                v.Box(0,.84f,25,5.96f,1.1f,4,i%3==0?Bronze:0x485b76);
+                v.Box(0,1.57f,25,2.95f,.63f,1.1f,rune,index==0?.2f:1);
+                v.Box(0,.62f,19,4.90f,.54f,1.2f,rune,index==0?.2f:1);
                 if(i%6==0)
                 {
-                    v.Box(0,1,29,7.5f,2,7.5f,0x4c5265);
+                    v.Box(0,1,29,7.4f,2,7.4f,0x4c5265);
                     v.Box(0,2.3f,29,5,1.1f,5,index==0?Edge:Gold);
                     v.Box(0,3.1f,29,3.5f,.75f,3.5f,rune,.93f);
                     v.Box(0,.37f,9,1.8f,.5f,14,rune,index==0?.2f:.93f);

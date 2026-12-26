@@ -19,7 +19,7 @@ namespace Astral
         // Pet (7):       0=SpiritOwlBody, 1=LeftWing, 2=RightWing, 3=EmberLantern
         public static Mesh Make(Shape k, int part=0)
         {
-            var v=new VoxelCraft();
+            var v=new VoxelCraft{antiZFight=0.004f};
             switch(k)
             {
                 case Shape.Astra: Archer(v,part);break;
@@ -31,9 +31,9 @@ namespace Astral
                 case Shape.Boss: StarWarden(v,part);break;
                 case Shape.Pet: Familiar(v,part);break;
                 case Shape.Coin:
-                    v.Box(0,0,0,5.2f,3.2f,1.8f,Gold);v.Box(0,0,0,3.2f,5.2f,1.8f,Gold);
-                    v.Box(0,0,-1f,3.2f,3.2f,.55f,Honey,1);v.Box(0,0,-1.3f,.9f,2f,.35f,Brass);
-                    v.Box(-1,1.2f,-1.35f,1.6f,.7f,.45f,Ice,1);break;
+                    v.Box(0,0,0,5.2f,3.2f,1.86f,Gold);v.Box(0,0,0,3.2f,5.2f,1.72f,Gold);
+                    v.Box(0,0,-1.04f,3.2f,3.2f,.55f,Honey,1);v.Box(0,0,-1.36f,.9f,2f,.35f,Brass);
+                    v.Box(-1,1.2f,-1.44f,1.6f,.7f,.45f,Ice,1);break;
                 case Shape.Arrow:
                     v.Box(-1.5f,0,0,12,1,1,Honey,1);
                     v.Tilt(5,0,0,4,4,2.2f,45,Cyan,1);
@@ -55,10 +55,10 @@ namespace Astral
         {
             v.Box(3.2f*s,5.4f,.25f,4.2f,6,5.2f,pants);
             v.Box(3.2f*s,2.8f,0,4.9f,4.2f,5.8f,Night);
-            v.Box(3.2f*s,1.5f,-1.1f,5.2f,2.6f,7.8f,Iron);
-            v.Box(3.2f*s,4.8f,-.2f,5.4f,1.4f,6.2f,trim);
-            v.Box(3.2f*s,.6f,-1,5.4f,1.2f,8f,Ink);
-            v.Box(3.2f*s,2.5f,-4.7f,3.6f,1,1,trim);
+            v.Box(3.2f*s,1.55f,-1.05f,5.16f,2.55f,7.7f,Iron);
+            v.Box(3.2f*s,4.8f,-.16f,5.44f,1.4f,6.36f,trim);
+            v.Box(3.2f*s,.62f,-1.06f,5.48f,1.22f,8.14f,Ink);
+            v.Box(3.2f*s,2.5f,-4.78f,3.6f,1,1,trim);
         }
         static void Mantle(VoxelCraft v,int dark,int mid,int edge)
         {
@@ -80,19 +80,19 @@ namespace Astral
             if(part==2){ SingleBoot(v,1,Gold,0x2a4486);return; }
             if(part==3)
             {
-                // Ornate Starlight Longbow + glowing nocked arrow
-                v.Box(9.2f,12,-5.4f,1.9f,6.2f,2,Brass);
+                // Ornate Starlight Longbow + glowing nocked arrow (staggered depths prevent Z-fighting)
+                v.Box(9.2f,12,-5.4f,1.95f,6.2f,2.28f,Brass);
                 foreach(int s in Side)
                 {
-                    v.Tilt(10.6f,12+s*4.4f,-5.35f,2,5.2f,2.1f,-36*s,Gold);
-                    v.Tilt(11.6f,12+s*8f,-5.35f,1.75f,4.2f,1.9f,15*s,Honey);
-                    v.Tilt(10f,12+s*10.8f,-5.35f,1.65f,4,2.1f,48*s,Gold);
-                    v.Tilt(8.2f,12+s*12.6f,-5.35f,1.5f,2.8f,1.6f,-15*s,Cyan,1);
-                    v.Tilt(7.3f,12+s*6.3f,-5.4f,.35f,12.2f,.45f,-9*s,0xd8fcff,.96f);
-                    v.Tilt(12.6f,12+s*6.5f,-5.7f,1.8f,1.8f,1.6f,45,Cyan,1);
+                    v.Tilt(10.6f,12+s*4.4f,-5.36f,2,5.2f,2.04f,-36*s,Gold);
+                    v.Tilt(11.6f,12+s*8f,-5.34f,1.75f,4.2f,1.86f,15*s,Honey);
+                    v.Tilt(10f,12+s*10.8f,-5.36f,1.65f,4,1.94f,48*s,Gold);
+                    v.Tilt(8.2f,12+s*12.6f,-5.38f,1.5f,2.8f,1.66f,-15*s,Cyan,1);
+                    v.Tilt(7.3f,12+s*6.35f,-5.4f+s*.08f,.35f,11.6f,.42f,-9*s,0xd8fcff,.96f);
+                    v.Tilt(12.6f,12+s*6.5f,-5.74f,1.8f,1.8f,1.55f,45,Cyan,1);
                 }
-                v.Tilt(9.8f,12,-6.6f,2.7f,2.7f,1.4f,45,Honey);
-                v.Tilt(9.8f,12,-7.4f,1.7f,1.7f,.9f,45,Cyan,1);
+                v.Tilt(9.8f,12,-6.65f,2.7f,2.7f,1.35f,45,Honey);
+                v.Tilt(9.8f,12,-7.48f,1.7f,1.7f,.88f,45,Cyan,1);
                 // Nocked astral arrow
                 v.Box(11.5f,12,-6.2f,10.5f,.8f,.8f,Ice,1);
                 v.Tilt(16.5f,12,-6.2f,2.6f,2.6f,1.3f,45,Cyan,1);
@@ -101,57 +101,59 @@ namespace Astral
             Mantle(v,0x192f72,0x216ece,Cyan);
             // Quiver of starlight arrows on back
             v.Tilt(-4.5f,14,5.8f,3.2f,9.5f,2.8f,-18,Brass);
-            v.Tilt(-5.8f,19,5.8f,1.2f,3.4f,1.2f,-18,Cyan,1);
-            v.Tilt(-4.2f,19.4f,5.8f,1.2f,3.4f,1.2f,-18,Ice,1);
+            v.Tilt(-5.8f,19,5.7f,1.2f,3.4f,1.2f,-18,Cyan,1);
+            v.Tilt(-4.2f,19.4f,5.9f,1.2f,3.4f,1.2f,-18,Ice,1);
             // Layered tunic & armor bodice
             v.Box(0,12,0,9.4f,10.2f,7,0x2153a5);
-            v.Box(0,12.4f,-3.7f,6.2f,7.2f,1.1f,Ice);
-            v.Box(0,10,-.4f,10.4f,2,8,Brass);
-            v.Box(0,10,-4.6f,4,2.2f,1.1f,Gold);
-            v.Tilt(0,10,-5.2f,1.6f,1.6f,.8f,45,Cyan,1);
-            v.Box(0,7.8f,0,12.4f,2.8f,8.2f,0x285dab);
-            v.Box(0,6.4f,-.3f,12.6f,1.1f,8.4f,Honey);
-            v.Box(0,16.2f,-.5f,12.4f,3,8.2f,Azure);
-            v.Tilt(0,14.8f,-4.9f,3.3f,3.3f,1.4f,45,Gold);
-            v.Tilt(0,14.8f,-5.6f,2,2,.7f,45,Cyan,1);
+            v.Box(0,12.4f,-3.75f,6.2f,7.2f,1.1f,Ice);
+            v.Box(0,10,-.32f,10.5f,2,8.16f,Brass);
+            v.Box(0,10,-4.65f,4,2.2f,1.15f,Gold);
+            v.Tilt(0,10,-5.32f,1.6f,1.6f,.8f,45,Cyan,1);
+            v.Box(0,7.8f,.04f,12.25f,2.8f,8.1f,0x285dab);
+            v.Box(0,6.4f,-.26f,12.65f,1.15f,8.46f,Honey);
+            v.Box(0,16.2f,-.48f,12.55f,3,8.32f,Azure);
+            v.Tilt(0,14.8f,-4.95f,3.3f,3.3f,1.4f,45,Gold);
+            v.Tilt(0,14.8f,-5.72f,2,2,.7f,45,Cyan,1);
             foreach(int s in Side)
             {
-                v.Box(s*5.7f,13.8f,-.4f,3.4f,5.6f,6,0x306ac1);
-                v.Box(s*6.4f,15.7f,-.2f,4.6f,2.2f,6.4f,Gold);
-                v.Box(s*6.3f,16.9f,-.2f,3.4f,1.4f,5.2f,Honey);
+                v.Box(s*5.7f,13.8f,-.36f,3.4f,5.6f,5.9f,0x306ac1);
+                v.Box(s*6.4f,15.7f,-.26f,4.65f,2.25f,6.56f,Gold);
+                v.Box(s*6.3f,16.95f,-.24f,3.45f,1.4f,5.25f,Honey);
                 v.Tilt(s*7.5f,17.2f,-.2f,1.8f,3,1.8f,-s*28,Cyan,.9f);
                 v.Box(s*6.9f,12,-2,3.2f,3.8f,4.2f,Night);
-                v.Box(s*6.9f,11.2f,-3.9f,3.4f,1.2f,3.2f,Gold);
-                v.Box(s*7.1f,10.3f,-4.2f,3.1f,2.2f,2.7f,Skin);
+                v.Box(s*6.9f,11.2f,-3.95f,3.45f,1.2f,3.25f,Gold);
+                v.Box(s*7.1f,10.3f,-4.25f,3.1f,2.2f,2.7f,Skin);
             }
             // Sculpted Head, expressive eyes, split bangs, diadem & twin braided ponytail
-            v.Box(0,22.9f,.9f,15.4f,13.2f,11.8f,0x4684bc);
+            v.Box(0,22.9f,.95f,15.4f,13.2f,11.8f,0x4684bc);
             v.Box(0,22.1f,-1.45f,13.2f,10.2f,9.6f,Skin);
-            v.Box(0,19.8f,-1.9f,11,5.6f,9.1f,Skin);
+            v.Box(0,19.8f,-1.92f,11,5.6f,9.1f,Skin);
             foreach(int s in Side)
             {
-                v.Box(3.15f*s,21.7f,-6.5f,2.45f,3.6f,.7f,Ink);
-                v.Box(3.15f*s,21.1f,-6.9f,1.65f,1.7f,.5f,Azure,.65f);
-                v.Box(3.15f*s-.45f,22.7f,-6.98f,1.05f,1.05f,.5f,Ice,1);
-                v.Box(4.6f*s,19.7f,-6.58f,1.6f,1.05f,.52f,0xf09383);
-                v.Box(7.2f*s,22.8f,-3.8f,2.2f,8.2f,4.8f,0x8fd7f6);
-                v.Box(7.6f*s,18.4f,-3f,1.7f,3.4f,3.4f,0x5bb9e6);
-                v.Box(7.7f*s,19f,-4.8f,1.35f,2.8f,1.35f,Honey,.45f);
+                v.Box(3.15f*s,21.7f,-6.56f,2.45f,3.6f,.72f,Ink);
+                v.Box(3.15f*s,21.1f,-6.98f,1.65f,1.7f,.52f,Azure,.65f);
+                v.Box(3.15f*s-.45f,22.7f,-7.08f,1.05f,1.05f,.52f,Ice,1);
+                v.Box(4.6f*s,19.7f,-6.62f,1.6f,1.05f,.52f,0xf09383);
+                v.Box(7.25f*s,22.8f,-3.8f,2.25f,8.2f,4.8f,0x8fd7f6);
+                v.Box(7.65f*s,18.4f,-3f,1.75f,3.4f,3.4f,0x5bb9e6);
+                v.Box(7.75f*s,19f,-4.85f,1.35f,2.8f,1.35f,Honey,.45f);
                 v.Box(8.4f*s,23.4f,-.6f,2.9f,2.8f,3.8f,Tan);
                 v.Tilt(9.7f*s,24.8f,-1.2f,4.8f,1.9f,2.5f,s*30,Skin);
-                v.Box(6.5f*s,25.1f,.4f,3.8f,5.6f,10,0xabe6ff);
+                v.Box(6.55f*s,25.1f,.45f,3.85f,5.6f,10,0xabe6ff);
             }
-            v.Box(0,27.4f,-.1f,14.4f,5.6f,13.2f,0xbceaff);
-            v.Box(-.5f,30,.3f,11.6f,2.2f,11.2f,Ice);
+            v.Box(0,27.4f,-.05f,14.4f,5.6f,13.15f,0xbceaff);
+            v.Box(-.5f,30.05f,.3f,11.6f,2.2f,11.2f,Ice);
+            // Staggered bangs (strictly distinct Z and depth per lock -> zero Z-fighting)
             for(int i=0;i<5;i++)
             {
-                float x=-5.6f+i*2.65f;
+                float x=-5.4f+i*2.7f;
                 float h=i==1 ? 5.2f : i==4 ? 4.5f : 2.9f;
-                v.Box(x,27.5f-h*.5f,-6.58f,2.9f,h,1.45f,i%2==0?0xa7dbf6:Ice);
+                float zOff=(i%2==0)?0f:-.18f;
+                v.Box(x,27.48f-h*.5f+(i%2)*.06f,-6.58f+zOff,2.62f,h,1.38f+(i%2)*.14f,i%2==0?0xa7dbf6:Ice);
             }
-            v.Box(-.2f,27,-7.3f,13.8f,1.1f,1.1f,Gold);
-            v.Tilt(0,27.6f,-8.05f,3.9f,3.9f,1.1f,45,Honey);
-            v.Tilt(0,27.6f,-8.7f,2.3f,2.3f,.9f,45,Cyan,1);
+            v.Box(-.2f,27,-7.42f,13.9f,1.1f,1.1f,Gold);
+            v.Tilt(0,27.6f,-8.15f,3.9f,3.9f,1.1f,45,Honey);
+            v.Tilt(0,27.6f,-8.82f,2.3f,2.3f,.9f,45,Cyan,1);
             // Braided side ponytail + ribbon crest
             v.Box(-7.2f,27.3f,4.6f,5.2f,4.8f,5.2f,Gold);
             v.Box(-10.2f,26.1f,5.5f,5,6.2f,5.6f,Ice);
@@ -207,10 +209,10 @@ namespace Astral
             v.Box(0,24,-6.8f,14.4f,1.9f,1.2f,Brass);
             foreach(int s in Side)
             {
-                v.Box(3.5f*s,23,-7.3f,5.8f,5.2f,2.8f,Gold);v.Box(3.5f*s,23,-9f,4.4f,3.8f,1.3f,0x127f76);
-                v.Box(3.5f*s,23.3f,-9.65f,3.1f,2.5f,.65f,Jade,1);v.Box(3.5f*s-.7f,24,-10.1f,1.2f,1,.45f,Ice,1);
-                v.Box(7.6f*s,23,-1,2.8f,7.8f,8.2f,0x673ba1);
-                v.Box(7.9f*s,18.8f,-2,2.5f,2.1f,4.6f,Gold);
+                v.Box(3.5f*s,23,-7.38f,5.8f,5.2f,2.8f,Gold);v.Box(3.5f*s,23,-9.1f,4.4f,3.8f,1.3f,0x127f76);
+                v.Box(3.5f*s,23.3f,-9.8f,3.1f,2.5f,.65f,Jade,1);v.Box(3.5f*s-.7f,24,-10.25f,1.2f,1,.45f,Ice,1);
+                v.Box(7.65f*s,23,-.9f,2.85f,7.8f,8.45f,0x673ba1);
+                v.Box(7.95f*s,18.8f,-2,2.55f,2.1f,4.6f,Gold);
             }
             v.Box(0,20.4f,-7.9f,5,3.8f,5.2f,Steel);
             v.Box(0,19.5f,-10.7f,4,3.1f,3.8f,Ice);v.Box(0,18.7f,-12.7f,2.5f,2.2f,1.9f,Steel);
@@ -226,32 +228,32 @@ namespace Astral
                 // Towering Chiseled Rift Greatsword with molten rune channel
                 v.frame=Matrix4x4.TRS(new Vector3(9.8f,10.5f,-6.2f),Quaternion.Euler(0,0,-14),Vector3.one);
                 v.Box(0,0,0,2.1f,9.5f,2.1f,Brass);v.Box(0,-4.4f,0,3.8f,2.3f,3.2f,Gold);
-                v.Box(0,4.2f,0,11.2f,2.8f,3.2f,Gold);
-                foreach(int s in Side) v.Tilt(5.2f*s,4.8f,0,2.6f,2.2f,2.8f,-s*28,Honey);
+                v.Box(0,4.2f,0,11.2f,2.8f,3.3f,Gold);
+                foreach(int s in Side) v.Tilt(5.2f*s,4.8f,0,2.6f,2.2f,2.7f,-s*28,Honey);
                 v.Box(0,12,0,6.6f,14,2.6f,Steel);
-                v.Box(-3f,12,-.1f,1.3f,14,2.8f,Ice);
-                v.Box(0,12,-1.5f,2.6f,11.5f,1,Iron);
-                v.Box(0,12,-2.1f,1.1f,10.5f,.6f,Ember,1);
-                v.Box(0,19.5f,0,4.4f,2.4f,2.2f,Steel);v.Box(0,21.2f,0,2.2f,1.8f,1.6f,Ice);
+                v.Box(-3.05f,12,-.12f,1.3f,13.65f,2.86f,Ice);
+                v.Box(0,12,-1.55f,2.6f,11.5f,1.05f,Iron);
+                v.Box(0,12,-2.18f,1.1f,10.5f,.62f,Ember,1);
+                v.Box(0,19.55f,0,4.4f,2.35f,2.25f,Steel);v.Box(0,21.25f,0,2.2f,1.8f,1.65f,Ice);
                 return;
             }
             Mantle(v,0x782634,Red,Gold);
-            v.Box(0,11,0,14.6f,10.4f,9.4f,Iron);v.Box(0,14.2f,-2,14.6f,5.2f,6.4f,Steel);
-            v.Box(0,8,0,15.4f,2.6f,10.4f,Brass);v.Box(0,8,-5.2f,4.6f,3.2f,1.5f,Honey);
-            v.Box(0,13,-6,6.4f,6.4f,2.2f,Brass);v.Tilt(0,13,-7.3f,3.9f,3.9f,1.1f,45,Ember,1);
-            v.Tilt(0,13,-8,2.2f,2.2f,.6f,45,Honey,1);
+            v.Box(0,11,0,14.5f,10.4f,9.4f,Iron);v.Box(0,14.2f,-2.05f,14.95f,5.2f,6.5f,Steel);
+            v.Box(0,8,.06f,15.5f,2.6f,10.55f,Brass);v.Box(0,8,-5.35f,4.6f,3.2f,1.5f,Honey);
+            v.Box(0,13,-6.05f,6.4f,6.4f,2.2f,Brass);v.Tilt(0,13,-7.38f,3.9f,3.9f,1.1f,45,Ember,1);
+            v.Tilt(0,13,-8.12f,2.2f,2.2f,.62f,45,Honey,1);
             foreach(int s in Side)
             {
-                v.Box(8.6f*s,12,-.5f,5.2f,7.2f,6.2f,Iron);v.Box(8.7f*s,10,-2,5.3f,4.8f,6.2f,Brass);
-                v.Box(8.7f*s,9,-3.6f,5.5f,3.1f,5.2f,Gold);v.Box(8.7f*s,15.6f,0,6.4f,4.8f,10.4f,0xbb6028);
-                v.Box(8.7f*s,18.2f,0,5.6f,1.5f,8.4f,Gold);v.Box(8.7f*s,14.6f,-5.2f,4.2f,1.5f,1.1f,Honey);
+                v.Box(8.6f*s,12,-.45f,5.15f,7.2f,6.1f,Iron);v.Box(8.75f*s,10,-2,5.38f,4.8f,6.32f,Brass);
+                v.Box(8.8f*s,9,-3.65f,5.6f,3.1f,5.25f,Gold);v.Box(8.7f*s,15.6f,.08f,6.5f,4.8f,10.25f,0xbb6028);
+                v.Box(8.7f*s,18.25f,.08f,5.65f,1.55f,8.45f,Gold);v.Box(8.7f*s,14.6f,-5.32f,4.2f,1.5f,1.15f,Honey);
             }
             // Horned Forge Helm + Crimson Crest Plume + Braided Beard
             v.Box(0,22,0,15.4f,12.2f,12.4f,0x59394b);v.Box(0,22,-3,13.4f,8.8f,7.8f,Tan);
-            v.Box(0,18,-4,11.4f,5.2f,8.2f,0x963c27);v.Box(0,15.6f,-5.2f,7.4f,3.2f,6.2f,0xb64824);
-            v.Box(0,15.1f,-8.1f,3.2f,3.2f,1.6f,Gold);
-            v.Box(0,26.6f,.2f,16.4f,6.2f,14,Iron);v.Box(0,29.4f,.2f,12.4f,3.2f,11.4f,Steel);
-            v.Box(0,26.2f,-.4f,3.2f,10,14.4f,Gold);v.Box(0,24.8f,-6.8f,16.4f,2.2f,2.2f,Gold);
+            v.Box(0,18,-4,11.4f,5.2f,8.2f,0x963c27);v.Box(0,15.6f,-5.25f,7.4f,3.2f,6.2f,0xb64824);
+            v.Box(0,15.1f,-8.2f,3.2f,3.2f,1.6f,Gold);
+            v.Box(0,26.6f,.25f,16.35f,6.2f,13.9f,Iron);v.Box(0,29.45f,.25f,12.4f,3.2f,11.4f,Steel);
+            v.Box(0,26.25f,-.45f,3.25f,10.15f,14.55f,Gold);v.Box(0,24.8f,-6.92f,16.8f,2.25f,2.25f,Gold);
             // Sweeping crimson plume atop helmet
             v.Box(0,31.6f,1.5f,2.8f,3.6f,9,Red);
             v.Box(0,30.2f,6.8f,2.4f,4.5f,4.5f,Crimson);

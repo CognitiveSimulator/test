@@ -62,7 +62,7 @@ namespace Astral {
                         b.ttl=0;break;
                     }
                 }
-                if(b.ttl<=0 || b.p.x<0 || b.p.x>640 || b.p.y<0 || b.p.y>360)bolts.RemoveAt(i);
+                if(b.ttl<=0 || b.p.x<0 || b.p.x>MapWidth || b.p.y<0 || b.p.y>MapHeight)bolts.RemoveAt(i);
             }
         }
         static bool Segment(V a,V b,V p,float r) {
@@ -86,33 +86,112 @@ namespace Astral {
             slots.RemoveAt(ready);slots.Insert(0,active);chime=2;
             Cast(spellId,p);
         }
-        void Ward(float value){
-            shield=Mathf.Min(ShieldCap,shield+value*(Aegis>=3?1.25f:1));Burst(pos,20,ice);
+        void Ward(float value,Color? tint=null,float radius=36f){
+            shield=Mathf.Min(ShieldCap,shield+value*(Aegis>=3?1.25f:1));
+            Color c=tint ?? ice;
+            Effect(Shape.ShieldDome,pos,V.zero,radius,c,.62f);
+            Shock(pos,radius*.95f,c,.42f);
         }
-        void Area(V point,float radius,int limit,float amount,int status=0){
-            Burst(point,radius,status>0?green:ice);
+        void Area(V point,float radius,int limit,float amount,int status=0,bool emitDefaultFx=true){
+            if(emitDefaultFx) Shock(point,Mathf.Max(radius*1.25f,34f),status==2?ice:status>0?green:gold,.48f);
             foreach(var m in mobs) {
                 if(m.hp<=0 || (m.p-point).sqrMagnitude>radius*radius)continue;
                 if(status>0){m.dot=3;m.dotTick=.5f;}if(status==2)m.chill=2.4f;
                 Hit(m,amount,status>0?green:ice);if(--limit==0)break;
             }
         }
-        void Cast(int card,V p) {
+        public void Cast(int card,V p) {
+            V delta=p-pos;
+            V dir=delta.sqrMagnitude>1f?delta.normalized:facing;
             switch(card) {
-                case 0: Hit(Closest(p,26),1.2f*attack,ice);Burst(p,13,ice);break;
-                case 1: Ward(8);break;
-                case 2: Area(p,32,4,(shield>=8?1.4f:.9f)*spell);break;
-                case 3: run.health=Mathf.Min(run.MaxHp,run.health+10);healBuff=4;Burst(pos,25,green);break;
-                case 4: Ward(12);break;
-                case 5: Pet(card,8);Area(p,38,5,spell*.25f,1);break;
-                case 6: foreach(var s in slots)if(s.index!=lastSlot)s.energy=Mathf.Min(s.Cost,s.energy+(shield>=20?6:4));Ward(4);break;
-                case 7: Area(p,41,6,1.25f*spell+.16f*shield);break;
-                case 8: Area(p,32,5,.55f*attack);Pet(card,8);Pet(card,8);break;
-                case 9: Area(p,37,5,.18f*spell,1);for(int i=0;i<3;i++)Pet(card,6);break;
-                case 10: Hit(Closest(p,18),.55f*attack,green);Area(p,40,6,1.2f*attack,1);break;
-                case 11: Area(p,28,3,.8f*attack,1);break;
-                case 12: Area(p,47,8,.9f*attack,2);break;
-                case 13: goldBuff=7;Burst(pos,26,gold);break;
+                case 0: // 普通攻击：星辉追击光矛 + 爆裂星芒
+                    var target0=Closest(p,26);
+                    V hit0=target0!=null?target0.p:p;
+                    Hit(target0,1.2f*attack,ice);
+                    Effect(Shape.Beam,pos,hit0-pos,4.5f,ice,.32f);
+                    Effect(Shape.StarLance,hit0,dir,36,ice,.48f);
+                    Burst(hit0,26,gold,.36f);
+                    break;
+                case 1: // 普通防御：星盾六角光幕
+                    Ward(8,ice,36);
+                    break;
+                case 2: // 折光印：折射圣光柱 + 双环震爆
+                    bool boosted=shield>=8;
+                    Color c2=boosted?gold:ice;
+                    Effect(Shape.Beam,pos,p-pos,boosted?6f:4.5f,c2,.36f);
+                    Effect(Shape.StarLance,p,dir,boosted?52:42,c2,.54f);
+                    Shock(p,boosted?56:44,c2,.52f);
+                    Area(p,32,4,(boosted?1.4f:.9f)*spell,0,false);
+                    if(boosted) shake=Mathf.Max(shake,.22f);
+                    break;
+                case 3: // 回光泉：翠金圣泉光柱 + 恢复法阵
+                    run.health=Mathf.Min(run.MaxHp,run.health+10);healBuff=4;
+                    Effect(Shape.HealPillar,pos,V.zero,44,green,.72f);
+                    Shock(pos,38,green,.48f);
+                    break;
+                case 4: // 星砂甲：鎏金星砂护罩
+                    Ward(12,gold,44);
+                    Effect(Shape.GoldAura,pos,V.zero,40,gold,.55f);
+                    break;
+                case 5: // 烬心灯：烈焰召唤法阵 + 灼烧火环
+                    Pet(card,8);
+                    Effect(Shape.SummonCircle,pos,V.zero,40,ember,.66f);
+                    Shock(p,50,ember,.56f);
+                    Burst(p,38,gold,.44f);
+                    Area(p,38,5,spell*.25f,1,false);
+                    shake=Mathf.Max(shake,.24f);
+                    break;
+                case 6: // 分辉：充能光环 + 耀金折射波
+                    foreach(var s in slots)if(s.index!=lastSlot)s.energy=Mathf.Min(s.Cost,s.energy+(shield>=20?6:4));
+                    Ward(4,gold,38);
+                    Effect(Shape.StarLance,pos,V.up,46,gold,.56f);
+                    break;
+                case 7: // 镜面震爆：超强棱镜双环震爆 + 震屏
+                    float r7=48+Mathf.Min(26,shield*.35f);
+                    Shock(p,r7,ice,.62f);
+                    Effect(Shape.StarLance,p,dir,r7*.95f,gold,.54f);
+                    Burst(p,r7*.75f,ice,.44f);
+                    Area(p,41,6,1.25f*spell+.16f*shield,0,false);
+                    shake=Mathf.Max(shake,.42f);
+                    break;
+                case 8: // 灰月双猎：银月双召唤阵 + 月牙爪斩
+                    Effect(Shape.SummonCircle,pos,V.zero,42,green,.64f);
+                    Effect(Shape.ClawCross,p,dir,44,ice,.5f);
+                    Shock(p,40,green,.46f);
+                    Area(p,32,5,.55f*attack,0,false);
+                    Pet(card,8);Pet(card,8);
+                    break;
+                case 9: // 翡翠针巢：蚀毒法阵 + 毒雾星爆
+                    Effect(Shape.SummonCircle,pos,V.zero,44,violet,.66f);
+                    Shock(p,48,green,.56f);
+                    Burst(p,36,violet,.45f);
+                    Area(p,37,5,.18f*spell,1,false);
+                    for(int i=0;i<3;i++)Pet(card,6);
+                    break;
+                case 10: // 裂隙扑袭：裂隙突刺光轨 + 猩红交叉撕裂 + 震爆
+                    Hit(Closest(p,18),.55f*attack,green);
+                    Effect(Shape.Beam,pos,p-pos,6.5f,violet,.34f);
+                    Effect(Shape.ClawCross,p,dir,54,red,.56f);
+                    Shock(p,50,violet,.52f);
+                    Area(p,40,6,1.2f*attack,1,false);
+                    shake=Mathf.Max(shake,.34f);
+                    break;
+                case 11: // 星痕短爪：迅疾星痕三爪裂斩
+                    Effect(Shape.ClawCross,p,dir,44,gold,.48f);
+                    Burst(p,32,red,.36f);
+                    Area(p,28,3,.8f*attack,1,false);
+                    break;
+                case 12: // 霜翅针阵：巨型冰晶雪花法阵 + 冰霜冲击
+                    Effect(Shape.FrostNova,p,dir,60,ice,.68f);
+                    Shock(p,56,ice,.56f);
+                    Area(p,47,8,.9f*attack,2,false);
+                    shake=Mathf.Max(shake,.28f);
+                    break;
+                case 13: // 沿途拾金：鎏金聚宝光环 + 闪耀金币涡流
+                    goldBuff=7;
+                    Effect(Shape.GoldAura,pos,V.zero,48,gold,.74f);
+                    Shock(pos,44,gold,.5f);
+                    break;
             }
         }
         void Pet(int kind,float ttl) {

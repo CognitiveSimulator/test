@@ -77,7 +77,8 @@ namespace Astral {
         public Figure figure; public float total, left;
     }
     public sealed partial class Battle {
-        public static readonly V Center = new V(320,175);
+        public const float MapWidth = WorldFrame.WorldWidth, MapHeight = WorldFrame.WorldHeight;
+        public static readonly V Center = new V(MapWidth * .5f, MapHeight * .5f);
         public readonly Expedition run;
         public readonly List<Mob> mobs=new List<Mob>();
         public readonly List<Bolt> bolts=new List<Bolt>();
@@ -92,10 +93,13 @@ namespace Astral {
         readonly List<float> cooldown=new List<float>();
         readonly System.Random rand;
         public int count, gate, gained, stageDamage, chime;
-        public float time, shield, immunity, healBuff, goldBuff;
+        public float time, shield, immunity, healBuff, goldBuff, shake;
         public V pos=Center, facing=V.right;
         public bool dead, exited;
-        public bool Near => V.Distance(pos,Center)<43;
+        public bool Near => V.Distance(pos,Center)<48;
+        public V CameraPos => new V(
+            Mathf.Clamp(pos.x - WorldFrame.ViewWidth * .5f, 0f, MapWidth - WorldFrame.ViewWidth),
+            Mathf.Clamp(pos.y - WorldFrame.ViewHeight * .5f, 0f, MapHeight - WorldFrame.ViewHeight));
         public Mob boss;
         public int ShieldCap => Mathf.RoundToInt(run.MaxHp*.65f);
         public int HitCharge => run.Talent(1)?4:3;
@@ -114,8 +118,8 @@ namespace Astral {
         public readonly float attack, spell, haste;
         int next=100;
         float spawn, coinRemainder;
-        static readonly Color ice=new Color32(107,229,255,255), gold=new Color32(255,210,101,255), green=new Color32(107,253,184,255), red=new Color32(255,99,105,255);
-        static V Clamp(V p) => new V(Mathf.Clamp(p.x,20,620),Mathf.Clamp(p.y,47,302));
+        static readonly Color ice=new Color32(107,229,255,255), gold=new Color32(255,210,101,255), green=new Color32(107,253,184,255), red=new Color32(255,99,105,255), violet=new Color32(201,148,255,255), ember=new Color32(255,154,76,255);
+        static V Clamp(V p) => new V(Mathf.Clamp(p.x,44,MapWidth-44),Mathf.Clamp(p.y,56,MapHeight-56));
         float Range(float a,float b) => a+(b-a)*(float)rand.NextDouble();
         static V Unit(float a) => new V(Mathf.Cos(a),Mathf.Sin(a));
         public Battle(Expedition data) {
@@ -135,8 +139,9 @@ namespace Astral {
         }
         void Spawn(bool chief) {
             float a=Range(0,6.283185f);
-            V p=Clamp(Center+new V(292*Mathf.Cos(a),121*Mathf.Sin(a)));
-            if(V.Distance(pos,p)<95) p=Center*2-p;
+            float rx=Range(240,370), ry=Range(155,235);
+            V p=Clamp(pos+new V(rx*Mathf.Cos(a),ry*Mathf.Sin(a)));
+            if(V.Distance(pos,p)<150) p=Clamp(pos+new V(-rx*Mathf.Cos(a),-ry*Mathf.Sin(a)));
             float roll=Range(0,1);
             Shape k=chief?Shape.Boss:roll<.30f?Shape.Archer:roll<.44f?Shape.Brute:Shape.Grunt;
             float diff=1+run.difficulty*.23f, rank=1+.15f*(run.stage-1)+.00045f*run.elapsed;
@@ -147,7 +152,7 @@ namespace Astral {
         }
         public void Interact() {
             if(!Near || dead || exited) return;
-            if(gate==2) {gate=3; Spawn(true); Burst(Center,49,red); return;}
+            if(gate==2) {gate=3; Spawn(true); Shock(Center,68,red,.55f); shake=Mathf.Max(shake,.45f); return;}
             if(gate!=1) return;
             exited=true; run.health=Mathf.Max(1,run.health);
             Collect(coins.Count); coins.Clear();
@@ -161,17 +166,19 @@ namespace Astral {
                 if(d<80) vector+=away.normalized*(80-d)*(m.warn>0?2:.85f);
             }
             foreach(var b in bolts) if(b.hostile && (b.p-pos).sqrMagnitude<42*42) vector+=(pos-b.p).normalized*34;
-            var nearby=Closest(pos,650);
+            var nearby=Closest(pos,1800);
             if(nearby!=null && !arms.Contains(0) && !arms.Contains(1) && (pos-nearby.p).magnitude>34) vector+=(nearby.p-pos).normalized*52;
+            else if(nearby!=null && (pos-nearby.p).magnitude>185) vector+=(nearby.p-pos).normalized*28;
             V home=Center-pos;
-            vector+=home*.19f + new V(-home.y,home.x).normalized*20 + Unit(time*.85f)*9;
-            if(pos.x<72) vector.x+=65; if(pos.x>568) vector.x-=65;
-            if(pos.y<78) vector.y+=65; if(pos.y>274) vector.y-=65;
+            vector+=V.ClampMagnitude(home,260)*.14f + new V(-home.y,home.x).normalized*18 + Unit(time*.85f)*12;
+            if(pos.x<120) vector.x+=70; if(pos.x>MapWidth-120) vector.x-=70;
+            if(pos.y<120) vector.y+=70; if(pos.y>MapHeight-120) vector.y-=70;
             return V.ClampMagnitude(vector/64,1);
         }
         public void Step(float dt,V move,bool automatic) {
             if(dead || exited) return;
             run.elapsed+=dt; time+=dt; spawn-=dt; immunity-=dt; healBuff-=dt; goldBuff-=dt;
+            shake=Mathf.Max(0,shake-dt*2.4f);
             if(move.sqrMagnitude<.01f && automatic) move=Pilot();
             if(move.sqrMagnitude>.01f) facing=move.normalized;
             pos=Clamp(pos+V.ClampMagnitude(move,1)*dt*104*(1+run.pack.Speed-(run.Talent(2)?.08f:0)));
@@ -249,15 +256,19 @@ namespace Astral {
             if(coinRemainder>=1){coins.Add(m.p+V.right*3);coinRemainder--;}
             if(run.pack.Leech>0) run.health=Mathf.Min(run.MaxHp,run.health+amount*run.pack.Leech);
             if(m==boss) { boss=null;gate=1;Collect(24);chime=4; }
-            if(count>=run.Goal && gate==0) {gate=run.IsBoss?2:1;chime=4;Burst(Center,56,green);}
+            if(count>=run.Goal && gate==0) {gate=run.IsBoss?2:1;chime=4;Shock(Center,72,green,.6f);}
         }
         void Number(V p,string s,Color c) {if(numbers.Count<50) numbers.Add(new Floater{p=p+new V(Range(-5,5),-9),text=s,tint=c,duration=.66f});}
         void Effect(Shape kind,V p,V dir,float size,Color c,float seconds) {
             fx.Add(new Trail{figure=new Figure(kind,next++,p,dir,size,color:c),total=seconds,left=seconds});
         }
-        void Burst(V p,float r,Color c) => Effect(Shape.Burst,p,V.zero,r,c,.29f);
+        void Burst(V p,float r,Color c,float sec=.38f) => Effect(Shape.Burst,p,V.zero,r,c,sec);
+        void Shock(V p,float r,Color c,float sec=.52f) => Effect(Shape.Shockwave,p,V.zero,r,c,sec);
         public void Render(WorldFrame frame) {
             frame.lobby=false;frame.actors.Clear();frame.gate=gate;frame.time=time;frame.stage=run.stage;frame.hero=run.hero;
+            frame.camera=CameraPos;frame.playerPos=pos;frame.shake=shake;
+            frame.shieldRatio=ShieldCap>0?Mathf.Clamp01(shield/ShieldCap):0;
+            frame.healActive=healBuff>0;frame.goldActive=goldBuff>0;
             int c=0;foreach(V coin in coins)frame.actors.Add(new Figure(Shape.Coin,-1000-c++,coin,V.zero));
             foreach(var m in mobs) {
                 if(m.warn>0){

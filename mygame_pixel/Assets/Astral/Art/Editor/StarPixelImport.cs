@@ -10,6 +10,7 @@ namespace Astral.Editor {
             var texture = (TextureImporter)assetImporter;
             texture.textureType = TextureImporterType.Default;
             texture.npotScale = TextureImporterNPOTScale.None;
+            texture.maxTextureSize = 2048;
             texture.filterMode = FilterMode.Point;
             texture.textureCompression = TextureImporterCompression.Uncompressed;
             texture.mipmapEnabled = false;

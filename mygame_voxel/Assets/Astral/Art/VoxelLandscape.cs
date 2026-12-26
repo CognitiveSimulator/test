@@ -9,6 +9,8 @@ namespace Astral
         const int Gold=0xe8b15b, Hot=0xffe89e, Turquoise=0x61f5f4, Lapis=0x2166ae;
         static readonly int[] Basalt={0x202d49,0x2a3556,0x313e66,0x33486b,0x25344e};
         static readonly int[] Tile={0x384d68,0x354967,0x364966,0x334761,0x394b66,0x34465e};
+        static readonly int[] TileDusk={0x423557,0x3d3050,0x46385c,0x3b2e4d,0x493b5e};
+        static readonly int[] TileJade={0x254b58,0x224652,0x29525e,0x20424e,0x2b5763};
         static readonly int[] Turf={0x28757c,0x22677c,0x33698e,0x2a8b8b};
         static readonly int[] Stems={0x307788,0x3eabac,0x267a89,0x499aa8};
         static readonly int[] StemsAlt={0x594d92,0x806ec5,0xa385e4,0x6457ac};
@@ -95,7 +97,6 @@ namespace Astral
         public static Mesh Lobby()
         {
             var v=new VoxelCraft();var random=new Rnd(771);
-            // Staggered broken strata form the tapered underside of a floating shrine.
             for(int i=-9;i<=9;i++)for(int j=-6;j<=6;j++)
             {
                 float r=i*i/85f + j*j/38f;
@@ -118,7 +119,6 @@ namespace Astral
                 if(r>.7f && random.Next(4)==0)
                     v.Box(x-1,top-depth-7,z,8,8,9,Choose(Basalt,random));
             }
-            // Concentric stepped octagons, with one-piece runs to keep the mesh small.
             for(int step=0;step<4;step++)
             {
                 float baseY=3+step*3;
@@ -152,7 +152,6 @@ namespace Astral
         public static Mesh Distance()
         {
             var v=new VoxelCraft(); var rnd=new Rnd(187);
-            // Distant pillars recede into blue haze beyond the island.
             foreach(var a in new []{new Vector3(280,161,.47f),new Vector3(335,94,.23f),
                 new Vector3(605,186,.64f),new Vector3(574,110,.29f),new Vector3(262,267,.91f),
                 new Vector3(633,301,1.25f),new Vector3(394,302,.38f),new Vector3(532,270,.25f)})
@@ -175,63 +174,92 @@ namespace Astral
             }
             return v.Finish("Far citadels");
         }
+
+        // Full 1600x960 sanctuary expanse (x in [-800,800], z in [-780,780] for 38-deg pitch)
         public static Mesh Arena(int chapter)
         {
             var v=new VoxelCraft();var r=new Rnd(887+chapter);
             int rune=chapter%3==1?0xb597ff:chapter%3==2?0xffbb78:0x50c3ce;
-            for(int z=-10;z<=10;z++)for(int x=-15;x<=15;x++)
+            int[] floorPal=chapter%3==1?TileDusk:chapter%3==2?TileJade:Tile;
+            const float step=44f;
+            // Solid dark foundation slab underneath all tiles
+            v.Box(0,-3.4f,0,1760,4,1720,Dark);
+            for(int z=-18;z<=18;z++)for(int x=-19;x<=19;x++)
             {
-                float cx=x*22,cz=z*22;
-                v.Box(cx,-3.8f,cz,22.1f,4,22.1f,Dark);
-                v.Box(cx,-1.2f,cz,21.62f,2.4f,21.62f,Choose(Tile,r));
-                if(r.Next(5)==0)
+                float cx=x*step,cz=z*step;
+                bool border=Mathf.Abs(x)>=18 || Mathf.Abs(z)>=16;
+                v.Box(cx,-1.1f,cz,step-.9f,2.2f,step-.9f,Choose(floorPal,r));
+                if(!border && r.Next(6)==0)
+                    v.Box(cx+r.Next(-14,14),.1f,cz+r.Next(-14,14),r.Next(3,8),.26f,2.4f,0x496082);
+                if(border)
                 {
-                    int chips=r.Next(2,5);
-                    for(int j=0;j<chips;j++)v.Box(cx+r.Next(-9,8),.1f,cz+r.Next(-9,8),r.Next(1,4),.24f,1.3f,0x445776);
+                    float height=r.Next(6,16);
+                    v.Box(cx,height*.5f,cz,step-.8f,height,step-.8f,Choose(Basalt,r));
+                    v.Box(cx,height,cz,step-.4f,1.4f,step-.4f,0x4c6e89);
+                    if(r.Next(2)==0) Flowers(v,r,cx,height+1,cz,1.15f,chapter%3==1);
                 }
-                if(Mathf.Abs(x)>13||Mathf.Abs(z)>8)
-                {
-                    var height=r.Next(2,10);
-                    v.Box(cx,height*.5f,cz,21.8f,height,21.8f,Choose(Basalt,r));
-                    v.Box(cx,height,cz,21.94f,1,21.94f,0x4a6982);
-                }
-                if((Mathf.Abs(x)>13||Mathf.Abs(z)>8)&&r.Next(2)==0)
-                    Flowers(v,r,cx,7,cz,1.1f,chapter%3==1);
-                if((Mathf.Abs(x)==13 || Mathf.Abs(z)==8)&&r.Next(6)==0)
-                    Flowers(v,r,cx,0,cz,.52f,chapter%3!=0);
+                else if((Mathf.Abs(x)==17 || Mathf.Abs(z)==15) && r.Next(5)==0)
+                    Flowers(v,r,cx,0,cz,.68f,chapter%3!=0);
             }
+            // Grand Central Celestial Astrolabe Rings at (0,0)
             for(int i=0;i<64;i++)
             {
                 v.frame=Place(0,.3f,0,i*5.625f);
-                v.Box(0,0,62,6.15f,.27f,.91f,0x526986);
-                if(i%8<5)v.Box(0,0,58,5.77f,.27f,1.37f,0x4f627f);
+                v.Box(0,0,92,8.8f,.32f,1.4f,0x587394);
+                if(i%8<5) v.Box(0,0,85,7.8f,.3f,1.8f,0x4e6483);
                 if(i%8==0)
                 {
-                    v.Box(0,0,51,2,.26f,14,0x54728f);
-                    v.Box(0,.21f,59,5,.3f,5,0x65809a);
+                    v.Box(0,0,72,2.8f,.35f,22,0x6483a3);
+                    v.Box(0,.28f,88,6.2f,.42f,6.2f,rune,.62f);
                 }
             }
+            // Cardinal avenues running N/S/E/W across the big map
+            v.frame=Matrix4x4.identity;
+            for(int s=-1;s<=1;s+=2)
+            {
+                v.Box(s*430,.2f,-32,640,.3f,2.4f,0x4a6180);
+                v.Box(s*430,.2f,32,640,.3f,2.4f,0x4a6180);
+                v.Box(-32,.2f,s*390,2.4f,.3f,560,0x4a6180);
+                v.Box(32,.2f,s*390,2.4f,.3f,560,0x4a6180);
+            }
+            // Four outer sanctuary sub-plazas at (+-420, +-355)
+            foreach(int sx in Signs)foreach(int sz in Signs)
+            {
+                float px=420*sx, pz=355*sz;
+                for(int i=0;i<24;i++)
+                {
+                    v.frame=Place(px,.3f,pz,i*15);
+                    v.Box(0,0,58,14,.3f,2.2f,i%3==0?Bronze:0x546b89);
+                    if(i%6==0) v.Box(0,.35f,58,5.5f,.45f,5.5f,rune,.75f);
+                }
+                v.frame=Matrix4x4.identity;
+                v.Tilt(px,.45f,pz,12,12,1.2f,45,rune,.7f);
+                Obelisk(v,px-78*sx,pz-68*sz,.72f,rune);
+                Geode(v,px+76*sx,pz+62*sz,.95f,chapter%3==1);
+            }
+            // Perimeter curbing, rhythmic sentinel obelisks & crystal clusters
             v.frame=Matrix4x4.identity;
             foreach(int s in Signs)
             {
-                foreach(int t in Signs)
+                for(int x=-16;x<=16;x++)
                 {
-                    Geode(v,301*s,171*t,.95f,chapter%3==1);
-                    Geode(v,316*s,52*t,.82f);
-                    Geode(v,169*s,202*t,1,chapter%3==1);
-                    Obelisk(v,242*s,199*t,.74f,rune);
-                    Obelisk(v,312*s,104*t,.58f,rune);
-                    for(int i=0;i<5;i++)Flowers(v,r,(271+r.Next(43))*s,2,158*t+r.Next(-15,15),.73f,false);
+                    v.Box(x*44,1.2f,690*s,42,2.6f,5,0x223551);
+                    v.Box(x*44,2.8f,690*s,42,.9f,1.8f,x%3==0?rune:0x647790,x%3==0?.72f:0);
                 }
-                for(int x=-10;x<=10;x++)
+                for(int z=-15;z<=15;z++)
                 {
-                    v.Box(x*22,1,186*s,21,2.2f,4,0x223551);
-                    v.Box(x*22,2.45f,186*s,21,.8f,1.4f,x%4==0?rune:0x647790,x%4==0?.69f:0);
+                    v.Box(s*764,1.2f,z*44,5,2.4f,42,0x21324c);
+                    v.Box(s*764,2.6f,z*44,1.8f,1,42,z%3==0?rune:0x647790,z%3==0?.72f:0);
                 }
-                for(int z=-8;z<9;z++)
+                for(int k=-2;k<=2;k++)
                 {
-                    v.Box(s*296,1,22*z,4,1.9f,21,0x21324c);
-                    v.Box(s*296,2.2f,22*z,1.4f,1,21,z%4==0?rune:0x647790,z%4==0?.7f:0);
+                    Obelisk(v,k*310,722*s,.76f,rune);
+                    Geode(v,k*310+145,716*s,.92f,(k&1)==0);
+                }
+                for(int k=-1;k<=1;k++)
+                {
+                    Obelisk(v,788*s,k*410,.72f,rune);
+                    Geode(v,786*s,k*410+195,.88f,chapter%3==1);
                 }
             }
             return v.Finish("Starfall · expanse "+chapter);

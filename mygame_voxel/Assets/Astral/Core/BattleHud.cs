@@ -3,16 +3,33 @@ namespace Astral {
     public sealed partial class VaultGame {
         void Hud(){
             var b=battle;var p=run.pack;
+            var cam=b.CameraPos;
             foreach(var m in b.mobs){
                 if(m.hp>=m.max || m.hp<=0)continue;
-                Bar((int)m.p.x-9,(int)m.p.y-(m==b.boss?29:16),18,3,m.hp/m.max,pink);
+                float sx=m.p.x-cam.x, sy=m.p.y-cam.y;
+                if(sx<-24 || sx>664 || sy<-24 || sy>384) continue;
+                Bar((int)sx-9,(int)sy-(m==b.boss?32:18),18,3,m.hp/m.max,pink);
             }
-            if(b.shield>0)Bar((int)b.pos.x-12,(int)b.pos.y+16,24,3,b.shield/b.ShieldCap,aqua);
+            float px=b.pos.x-cam.x, py=b.pos.y-cam.y;
+            if(b.shield>0)Bar((int)px-12,(int)py+18,24,3,b.shield/b.ShieldCap,aqua);
             foreach(var n in b.numbers){
+                float sx=n.p.x-cam.x, sy=n.p.y-cam.y;
+                if(sx<-30 || sx>670 || sy<-20 || sy>380) continue;
                 float alpha=Mathf.Clamp01(n.duration*4);
                 var c=n.tint;c.a=alpha;
-                Txt(n.p.x-19,n.p.y-11,40,14,n.text,9,C(0x0b0e22,alpha),true);
-                Txt(n.p.x-20,n.p.y-12,40,14,n.text,9,c,true);
+                Txt(sx-19,sy-11,40,14,n.text,9,C(0x0b0e22,alpha),true);
+                Txt(sx-20,sy-12,40,14,n.text,9,c,true);
+            }
+            float sinceCast=b.time-b.castTime;
+            if(b.lastCard>=0 && sinceCast>=0 && sinceCast<.82f){
+                float u=sinceCast/.82f;
+                float alpha=Mathf.Clamp01((1-u)*2.4f);
+                Color ct=b.lastCard<2?aqua:b.lastCard>=8?C(0x76ffcb):gold;
+                ct.a=alpha;
+                float rise=u*14;
+                string tag="✦ "+Expedition.Cards[b.lastCard];
+                Txt(px-49,py-29-rise,100,14,tag,8.5f,C(0x080c1e,alpha*.92f),true);
+                Txt(px-50,py-30-rise,100,14,tag,8.5f,ct,true);
             }
             Panel(9,9,157,36,shade,edge);Icon(30,15,14,14);
             Left(33,12,75,14,Expedition.Heroes[run.hero]+"   "+Mathf.CeilToInt(run.health)+" / "+run.MaxHp,8.5f,snow,true);
@@ -28,6 +45,7 @@ namespace Astral {
             if(Button(546,9,39,23,"×"+rate,false,10))rate=rate%3+1;
             if(Button(590,9,40,23,"暂停",false,9))pause=true;
             Txt(480,35,148,14,Clock(run.elapsed)+"     DPS  "+Mathf.RoundToInt(b.stageDamage/Mathf.Max(1,b.time)),8,snow,true,TextAnchor.MiddleRight);
+            DrawMinimap(564,51,66,40,b,cam);
             if(Button(9,319,69,28,"      背包",false,9))showBag=true;
             Icon(24,15,324,17);
             if(Button(554,319,76,28,pilot?"自动走位  T":"手动走位  T",pilot,8.5f))SwitchPilot();
@@ -39,7 +57,7 @@ namespace Astral {
                 }
                 if(!b.Near){
                     var d=(Battle.Center-b.pos).normalized;
-                    for(int k=3;k<7;k++){var point=b.pos+d*(k*8);Gem(point.x,point.y,2,summon?pink:aqua);}
+                    for(int k=3;k<7;k++){var point=b.pos-cam+d*(k*8);Gem(point.x,point.y,2,summon?pink:aqua);}
                 }
             }else if(b.time<4) {
                 Panel(235,48,170,18,shade,edge);Txt(236,48,168,18,"WASD 移动    ·    T 切换自动走位",8.2f,fog);
@@ -58,11 +76,40 @@ namespace Astral {
                 Bar(x+5,y+33,60,6,s.energy/s.Cost,full?gold:C(0x65d8ef));
                 if(Over(x,y,70,43))Tip(Expedition.Effects[s.card]);
             }
-            float since=b.time-b.castTime;
-            if(b.lastCard>=0 && since<.62f){
-                float u=since/.62f;float x=Mathf.Lerp(start+34,start+b.slots.Count*74+20,u);
-                Icon(cardArt[b.lastCard],x,295-Mathf.Sin(u*Mathf.PI)*20,13);
+            if(b.lastCard>=0 && sinceCast>=0 && sinceCast<.82f){
+                float u=Mathf.Clamp01(sinceCast/.62f);
+                float fx=Mathf.Lerp(start+34,start+b.slots.Count*74+20,u);
+                if(sinceCast<.62f) Icon(cardArt[b.lastCard],fx,295-Mathf.Sin(u*Mathf.PI)*20,13);
+                float ba=Mathf.Clamp01((.82f-sinceCast)*2.6f);
+                Color bc=b.lastCard<2?aqua:b.lastCard>=8?C(0x6ff8c8):gold;
+                Panel(260,283,120,19,C(0x0b152a,.92f*ba),C(bc.r>.9f?0xffd788:0x69e5d5,ba),1);
+                Icon(cardArt[b.lastCard],265,286,13);
+                Left(281,283,95,19,"释放  "+Expedition.Cards[b.lastCard],8.2f,new Color(bc.r,bc.g,bc.b,ba),true);
             }
+        }
+        void DrawMinimap(float x,float y,float w,float h,Battle b,Vector2 cam){
+            Panel(x,y,w,h,C(0x081022,.82f),edge,1);
+            float ix=x+3,iy=y+3,iw=w-6,ih=h-6;
+            float sx=iw/Battle.MapWidth, sy=ih/Battle.MapHeight;
+            // Viewport rectangle inside the full world map
+            float vx=ix+cam.x*sx, vy=iy+cam.y*sy, vw=WorldFrame.ViewWidth*sx, vh=WorldFrame.ViewHeight*sy;
+            Fill(vx,vy,vw,1,C(0x69e5d5,.55f));Fill(vx,vy+vh-1,vw,1,C(0x69e5d5,.55f));
+            Fill(vx,vy,1,vh,C(0x69e5d5,.55f));Fill(vx+vw-1,vy,1,vh,C(0x69e5d5,.55f));
+            // Center star-gate marker
+            float gx=ix+Battle.Center.x*sx, gy=iy+Battle.Center.y*sy;
+            Color gc=b.gate==1?aqua:b.gate==2?gold:b.gate==3?pink:C(0x6882a8,.7f);
+            Fill(gx-1.5f,gy-1.5f,3,3,gc);
+            // Enemies
+            int step=b.mobs.Count>90?b.mobs.Count/90:1;
+            for(int i=0;i<b.mobs.Count;i+=step){
+                var m=b.mobs[i];
+                float mx=ix+m.p.x*sx, my=iy+m.p.y*sy;
+                if(m==b.boss) Fill(mx-2,my-2,4,4,pink);
+                else Fill(mx-.5f,my-.5f,1.5f,1.5f,C(0xff6b72,.85f));
+            }
+            // Player
+            float px=ix+b.pos.x*sx, py=iy+b.pos.y*sy;
+            Fill(px-1.5f,py-1.5f,3,3,snow);
         }
         void Stack(float x,int n,string name,Color c){
             Panel(x+2,316,40,32,ink,edge);Panel(x,313,40,32,shade,c);

@@ -169,7 +169,10 @@ namespace Astral {
         }
         void Sync(){
             if(battle==null || mode==ScreenMode.Hall){
-                visual.lobby=true;visual.hero=selected;visual.time=clock;visual.gate=0;visual.actors.Clear();
+                visual.lobby=true;visual.hero=selected;visual.time=clock;visual.gate=0;
+                visual.camera=V.zero;visual.playerPos=new V(445,178);visual.shake=0;
+                visual.shieldRatio=0;visual.healActive=false;visual.goldActive=false;
+                visual.actors.Clear();
                 visual.actors.Add(new Figure((Shape)selected,1,new V(445,178),V.left,4));
             }else battle.Render(visual);
             float s=Mathf.Min(Screen.width/640f,Screen.height/360f);
@@ -234,9 +237,32 @@ namespace Astral {
             selected=1;yield return Snap("02-alchemist");selected=2;yield return Snap("03-smith");
             selected=0;help=true;yield return Snap("09-guide");help=false;
             run=new Expedition(0,0,0,10,712);Next();
+            bool combatSnapped=false;
             for(int i=0;i<60*130 && battle.gate==0 && !battle.dead;i++) {
                 battle.Step(Step,V.zero,true);
-                if(i==368)yield return Snap("04-combat");
+                if(!combatSnapped && i>=280 && (battle.time-battle.castTime)<.18f && battle.lastCard>=0){
+                    yield return Snap("04-combat");combatSnapped=true;
+                }
+                if(!combatSnapped && i==480){
+                    battle.Cast(7,battle.pos+new V(56,-14));
+                    battle.lastCard=7;battle.castTime=battle.time;
+                    yield return Snap("04-combat");combatSnapped=true;
+                }
+            }
+            // Capture a dedicated showcase of map-edge clamping + skill VFX.
+            {
+                var edgeRun=new Expedition(0,0,0,10,712);
+                var savedBattle=battle;
+                var savedRun=run;
+                run=edgeRun;battle=new Battle(edgeRun);
+                battle.pos=new V(120,120);
+                battle.Step(Step,new V(-1,-1),false);
+                battle.Cast(12,battle.pos+new V(62,18));
+                battle.Cast(4,battle.pos);
+                battle.lastCard=12;battle.castTime=battle.time;
+                battle.Step(Step*4,V.zero,false);
+                yield return Snap("15-edge-skill");
+                run=savedRun;battle=savedBattle;
             }
             for(int i=0;i<900 && !battle.Near && !battle.dead;i++)battle.Step(Step,V.zero,true);
             AssertCapture(battle.gate==1 && battle.Near && !battle.dead,"Portal unreachable in stage 1");

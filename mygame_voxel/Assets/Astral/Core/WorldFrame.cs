@@ -2,7 +2,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace Astral {
-    public enum Shape { Astra, Vick, Baal, Grunt, Archer, Brute, Boss, Pet, Arrow, Orb, Hazard, Coin, Burst, Slash, Warning, Beam, Spark }
+    public enum Shape {
+        Astra, Vick, Baal, Grunt, Archer, Brute, Boss, Pet,
+        Arrow, Orb, Hazard, Coin,
+        Burst, Slash, Warning, Beam, Spark,
+        Shockwave, ShieldDome, HealPillar, ClawCross, SummonCircle, StarLance, FrostNova, GoldAura
+    }
     public struct Figure {
         public Shape kind;
         public int id;
@@ -15,10 +20,14 @@ namespace Astral {
         }
     }
     public sealed class WorldFrame {
+        public const float ViewWidth = 640f, ViewHeight = 360f;
+        public const float WorldWidth = 1600f, WorldHeight = 960f;
         public bool lobby;
         public int hero, stage, gate;
-        public float time;
-        public readonly List<Figure> actors = new List<Figure>(220);
+        public float time, shake, shieldRatio;
+        public bool healActive, goldActive;
+        public Vector2 camera, playerPos;
+        public readonly List<Figure> actors = new List<Figure>(260);
     }
     // Both art implementations define public sealed class StageView in this namespace.
     // public StageView(Camera camera), public void Draw(WorldFrame f) called once per Update,

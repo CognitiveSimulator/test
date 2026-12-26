@@ -15,6 +15,8 @@ public static class VaultChecks
 
     public static void Verify()
     {
+        CheckMapAndCamera();
+        CheckSkillVfx();
         CheckInventory();
         CheckCharge();
         CheckMobCapOverride();
@@ -22,7 +24,56 @@ public static class VaultChecks
         for (int hero = 0; hero < 3; hero++) FirstWave(hero);
         Campaign(2, 10);
         Campaign(0, 15);
-        Debug.Log("STARVAULT_CHECKS_OK heroes=3 campaigns=10,15 inventory=ok charge=ok mobcap=ok ratio=7:3 saves=ok draft=ok bosses=ok");
+        Debug.Log("STARVAULT_CHECKS_OK map=1600x960 camera=clamped vfx=14 heroes=3 campaigns=10,15 inventory=ok charge=ok mobcap=ok ratio=7:3 saves=ok draft=ok bosses=ok");
+    }
+
+    static void CheckMapAndCamera()
+    {
+        Require(WorldFrame.WorldWidth > WorldFrame.ViewWidth * 2f && WorldFrame.WorldHeight > WorldFrame.ViewHeight * 2f,
+            "world map must be substantially larger than one screen");
+        var run = new Expedition(0, 0, 0, 10, 712);
+        var b = new Battle(run);
+        var centerScreen = b.pos - b.CameraPos;
+        Require(Vector2.Distance(centerScreen, new Vector2(320, 180)) < .01f,
+            "player starts centered on screen");
+        // Moving inside interior keeps player at exact screen center
+        b.pos = new Vector2(540, 420);
+        Require(Vector2.Distance(b.pos - b.CameraPos, new Vector2(320, 180)) < .01f,
+            "interior movement keeps player centered on screen");
+        // Moving to top-left edge clamps camera to (0, 0)
+        b.pos = new Vector2(60, 70);
+        Require(b.CameraPos == Vector2.zero && Vector2.Distance(b.pos - b.CameraPos, new Vector2(60, 70)) < .01f,
+            "top-left edge clamps camera to (0,0)");
+        // Moving to bottom-right edge clamps camera to (MapWidth - 640, MapHeight - 360)
+        b.pos = new Vector2(Battle.MapWidth - 60, Battle.MapHeight - 70);
+        var maxCam = new Vector2(Battle.MapWidth - 640, Battle.MapHeight - 360);
+        Require(Vector2.Distance(b.CameraPos, maxCam) < .01f,
+            "bottom-right edge clamps camera to map max");
+        var frame = new WorldFrame();
+        b.Render(frame);
+        Require(Vector2.Distance(frame.camera, maxCam) < .01f, "WorldFrame exports clamped camera");
+    }
+
+    static void CheckSkillVfx()
+    {
+        var run = new Expedition(0, 0, 0, 10, 712);
+        var b = new Battle(run);
+        var seen = new System.Collections.Generic.HashSet<Shape>();
+        for (int card = 0; card < Expedition.Cards.Length; card++)
+        {
+            b.fx.Clear();
+            b.Cast(card, b.pos + new Vector2(48, 0));
+            Require(b.fx.Count > 0, $"card {card} must emit visible VFX");
+            foreach (var trail in b.fx)
+            {
+                Require(trail.total >= .30f, $"card {card} VFX lifetime too short: {trail.total}");
+                seen.Add(trail.figure.kind);
+            }
+        }
+        Require(seen.Contains(Shape.Shockwave) && seen.Contains(Shape.ShieldDome) && seen.Contains(Shape.HealPillar)
+            && seen.Contains(Shape.ClawCross) && seen.Contains(Shape.SummonCircle) && seen.Contains(Shape.StarLance)
+            && seen.Contains(Shape.FrostNova) && seen.Contains(Shape.GoldAura),
+            "all 8 new signature skill VFX shapes must be emitted across cards");
     }
 
     static void CheckMobCapOverride()

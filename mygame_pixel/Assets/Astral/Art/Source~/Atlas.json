@@ -1,7 +1,9 @@
 {
-  "columns": 8,
+  "columns": 16,
+  "rowsCount": 20,
+  "layout": "two-banks-of-20",
   "origin": "top-left",
-  "cell": 48,
+  "cell": 64,
   "rows": [
     "Astra",
     "Vick",
@@ -34,6 +36,14 @@
     "PetHit",
     "EnragedBoss",
     "SummonPortal",
-    "GoldPet"
+    "GoldPet",
+    "Shockwave",
+    "ShieldDome",
+    "HealPillar",
+    "ClawCross",
+    "SummonCircle",
+    "StarLance",
+    "FrostNova",
+    "GoldAura"
   ]
 }

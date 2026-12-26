@@ -26,7 +26,7 @@ namespace Astral {
                 int k=arms[i]; var aim=Closest(pos,ranges[k]); if(aim==null) continue;
                 var item=weapons[i];
                 cooldown[i]=intervals[k]/Mathf.Max(.25f,haste+run.pack.HasteFor(item));
-                V dir=(aim.p-pos).normalized; facing=dir;
+                V dir=(aim.p-pos).normalized; facing=dir; aimLock=.26f;
                 if(k<2){
                     bolts.Add(new Bolt{id=next++,p=pos,v=dir*(k==0?285:252),ttl=k==0?.87f:1.36f,
                         damage=k==0?attack*.7f:spell*.6f,pierce=(k==0?2:0)+run.pack.Pierce(item),bounces=k==1?3:0,magic=k==1});
@@ -102,6 +102,7 @@ namespace Astral {
         public void Cast(int card,V p) {
             V delta=p-pos;
             V dir=delta.sqrMagnitude>1f?delta.normalized:facing;
+            if(delta.sqrMagnitude>1f){facing=dir;aimLock=Mathf.Max(aimLock,.22f);}
             switch(card) {
                 case 0: // 普通攻击：星辉追击光矛（精炼单主轴，不堆叠多余光环）
                     var target0=Closest(p,26);
@@ -118,7 +119,7 @@ namespace Astral {
                     Color c2=boosted?gold:ice;
                     Effect(Shape.Beam,pos,p-pos,boosted?5.2f:4f,c2,.34f);
                     Effect(Shape.StarLance,p,dir,boosted?46:38,c2,.50f);
-                    if(boosted){ Shock(p,50,c2,.48f); shake=Mathf.Max(shake,.20f); }
+                    if(boosted){ Shock(p,50,c2,.48f); shake=Mathf.Max(shake,.22f); hitStop=Mathf.Max(hitStop,.026f); }
                     Area(p,32,4,(boosted?1.4f:.9f)*spell,0,false);
                     break;
                 case 3: // 回光泉：翠金圣泉光柱
@@ -134,7 +135,7 @@ namespace Astral {
                     Effect(Shape.SummonCircle,pos,V.zero,38,ember,.60f);
                     Burst(p,36,ember,.42f);
                     Area(p,38,5,spell*.25f,1,false);
-                    shake=Mathf.Max(shake,.20f);
+                    shake=Mathf.Max(shake,.22f); hitStop=Mathf.Max(hitStop,.026f);
                     break;
                 case 6: // 分辉：充能光环 + 耀金光矛
                     foreach(var s in slots)if(s.index!=lastSlot)s.energy=Mathf.Min(s.Cost,s.energy+(shield>=20?6:4));
@@ -146,7 +147,7 @@ namespace Astral {
                     Shock(p,r7,ice,.58f);
                     Effect(Shape.StarLance,p,dir,r7*.84f,gold,.48f);
                     Area(p,41,6,1.25f*spell+.16f*shield,0,false);
-                    shake=Mathf.Max(shake,.36f);
+                    shake=Mathf.Max(shake,.36f); hitStop=Mathf.Max(hitStop,.038f);
                     break;
                 case 8: // 灰月双猎：银月召唤阵 + 月牙爪斩
                     Effect(Shape.SummonCircle,pos,V.zero,38,green,.58f);
@@ -165,7 +166,7 @@ namespace Astral {
                     Effect(Shape.Beam,pos,p-pos,5.5f,violet,.32f);
                     Effect(Shape.ClawCross,p,dir,48,red,.52f);
                     Area(p,40,6,1.2f*attack,1,false);
-                    shake=Mathf.Max(shake,.30f);
+                    shake=Mathf.Max(shake,.32f); hitStop=Mathf.Max(hitStop,.034f);
                     break;
                 case 11: // 星痕短爪：迅疾星痕裂斩
                     Effect(Shape.ClawCross,p,dir,40,gold,.46f);
@@ -174,7 +175,7 @@ namespace Astral {
                 case 12: // 霜翅针阵：巨型冰晶雪花法阵（清晰独一轮廓）
                     Effect(Shape.FrostNova,p,dir,56,ice,.64f);
                     Area(p,47,8,.9f*attack,2,false);
-                    shake=Mathf.Max(shake,.24f);
+                    shake=Mathf.Max(shake,.28f); hitStop=Mathf.Max(hitStop,.032f);
                     break;
                 case 13: // 沿途拾金：鎏金聚宝光环
                     goldBuff=7;
@@ -192,10 +193,14 @@ namespace Astral {
                 if(pet.ttl<=0){pets.RemoveAt(i);continue;}
                 var m=Closest(pet.p,200);
                 V destination=pet.kind==8 && m!=null?m.p+Unit(pet.id)*10:pos+Unit(pet.id*2.4f+time*1.9f)*22;
+                V moveDelta=destination-pet.p;
+                if(moveDelta.sqrMagnitude>1f) pet.dir=moveDelta.normalized;
                 pet.p=V.MoveTowards(pet.p,destination,dt*136);
                 if(m==null || pet.cd>0 || V.Distance(pet.p,m.p)>(pet.kind==8?75:138))continue;
                 pet.cd=pet.kind==8?1:1.25f;
-                Effect(Shape.Beam,pet.p,m.p-pet.p,2,green,.14f);
+                V shot=m.p-pet.p;
+                if(shot.sqrMagnitude>1f) pet.dir=shot.normalized;
+                Effect(Shape.Beam,pet.p,shot,2,green,.14f);
                 Hit(m,(pet.kind==8?.22f*attack:pet.kind==5?.3f*spell:.15f*spell)*(run.Talent(2)?1.25f:1)*(Spirit>=3?1.35f:1),green);
             }
         }

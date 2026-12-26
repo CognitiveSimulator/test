@@ -23,8 +23,8 @@ namespace Astral {
         public const float ViewWidth = 640f, ViewHeight = 360f;
         public const float WorldWidth = 1600f, WorldHeight = 960f;
         public bool lobby;
-        public int hero, stage, gate;
-        public float time, shake, shieldRatio;
+        public int battleId, hero, stage, gate;
+        public float time, shake, hitStop, shieldRatio;
         public bool healActive, goldActive;
         public Vector2 camera, playerPos;
         public readonly List<Figure> actors = new List<Figure>(260);

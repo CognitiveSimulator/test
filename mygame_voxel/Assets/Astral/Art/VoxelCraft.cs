@@ -49,12 +49,12 @@ namespace Astral
             uv.Add(u);uv.Add(v);uv.Add(w);uv.Add(t);
             for(int i=0;i<4;i++){colors.Add(color);normals.Add(Vector3.up);}
         }
-        void Face(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Vector3 normal,Color32 color,bool side)
+        void Face(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Vector3 normal,Color32 color,bool side,float glow)
         {
             Triangles();
             points.Add(a); points.Add(b); points.Add(c); points.Add(d);
             float bottom=side ? .76f : 1f;
-            uv.Add(new Vector2(bottom,0));uv.Add(Vector2.right);uv.Add(Vector2.right);uv.Add(new Vector2(bottom,0));
+            uv.Add(new Vector2(bottom,glow));uv.Add(new Vector2(1f,glow));uv.Add(new Vector2(1f,glow));uv.Add(new Vector2(bottom,glow));
             for(int i=0;i<4;i++){normals.Add(normal); colors.Add(color);}
         }
         public void Box(float x,float y,float z,float w,float h,float depth,int rgb,float glow=0)
@@ -72,9 +72,10 @@ namespace Astral
             var a=mid-dx-dy-dz;var b0=a+dy*2;var c=b0+dx*2;var d=a+dx*2;
             var e=a+dz*2;var f=b0+dz*2;var g=c+dz*2;var l=d+dz*2;
             var color=Swatch(rgb,glow);
-            Face(a,b0,c,d,-k,color,true);Face(l,g,f,e,k,color,true);
-            Face(e,f,b0,a,-i,color,true);Face(d,c,g,l,i,color,true);
-            Face(b0,f,g,c,j,color,false);Face(e,a,d,l,-j,color,false);
+            float gClamped=Mathf.Clamp01(glow);
+            Face(a,b0,c,d,-k,color,true,gClamped);Face(l,g,f,e,k,color,true,gClamped);
+            Face(e,f,b0,a,-i,color,true,gClamped);Face(d,c,g,l,i,color,true,gClamped);
+            Face(b0,f,g,c,j,color,false,gClamped);Face(e,a,d,l,-j,color,false,gClamped);
         }
         public void Tilt(float x,float y,float z,float w,float h,float depth,float degrees,int rgb,float glow=0)
         {

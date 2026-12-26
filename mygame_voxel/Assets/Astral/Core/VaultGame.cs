@@ -12,7 +12,7 @@ namespace Astral {
         Battle battle;
         Expedition run;
         const float Step=1f/60;
-        float clock, accumulator, noticeUntil, fpsTimer;
+        float clock, accumulator, noticeUntil, fpsTimer, hitStopTimer;
         int fps=60, fpsFrames;
         int selected, links, difficulty, length=10, rate=1;
         bool pilot=true, pause, showBag, help, overwrite, muted, pixel;
@@ -169,8 +169,8 @@ namespace Astral {
         }
         void Sync(){
             if(battle==null || mode==ScreenMode.Hall){
-                visual.lobby=true;visual.hero=selected;visual.time=clock;visual.gate=0;
-                visual.camera=V.zero;visual.playerPos=new V(445,178);visual.shake=0;
+                visual.lobby=true;visual.battleId=0;visual.hero=selected;visual.time=clock;visual.gate=0;
+                visual.camera=V.zero;visual.playerPos=new V(445,178);visual.shake=0;visual.hitStop=0;
                 visual.shieldRatio=0;visual.healActive=false;visual.goldActive=false;
                 visual.actors.Clear();
                 visual.actors.Add(new Figure((Shape)selected,1,new V(445,178),V.left,4));
@@ -212,6 +212,14 @@ namespace Astral {
             if(Key(KeyCode.T))SwitchPilot();
             if(Key(KeyCode.X))rate=rate%3+1;
             if(Key(KeyCode.F)){battle.Interact();Resolve();if(mode!=ScreenMode.Play)return;}
+            if(battle.hitStop>0){
+                if(rate==1 && capture==null) hitStopTimer=Mathf.Max(hitStopTimer,Mathf.Min(.048f,battle.hitStop));
+                battle.hitStop=0;
+            }
+            if(hitStopTimer>0){
+                hitStopTimer=Mathf.Max(0,hitStopTimer-Time.unscaledDeltaTime);
+                return;
+            }
             V move=new V(Input.GetAxisRaw("Horizontal"),-Input.GetAxisRaw("Vertical"));
             accumulator+=Mathf.Min(.1f,Time.unscaledDeltaTime)*rate;
             while(accumulator>=Step && !battle.dead && !battle.exited){battle.Step(Step,move,pilot);accumulator-=Step;}

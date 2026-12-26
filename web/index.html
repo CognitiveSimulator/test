@@ -81,6 +81,52 @@
       line-height: 1.8;
     }
     .notes strong { color: var(--text); }
+    .exhibit-head {
+      margin-top: 28px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .exhibit-head h3 {
+      font-size: 17px;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .exhibit-head h3 span {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      background: rgba(255, 215, 136, 0.14);
+      border: 1px solid rgba(255, 215, 136, 0.35);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+    .exhibit-head p { color: var(--muted); font-size: 13px; }
+    .card.exhibit {
+      background: rgba(13, 22, 44, 0.86);
+      padding: 20px 22px;
+    }
+    .card.exhibit h2 { font-size: 20px; margin-bottom: 8px; }
+    .card.exhibit p { font-size: 13.5px; margin-bottom: 16px; }
+    .btn.outline-gold {
+      background: rgba(255, 215, 136, 0.12);
+      border: 1px solid rgba(255, 215, 136, 0.55);
+      color: var(--gold);
+    }
+    .btn.outline-gold:hover { background: var(--gold); color: #0b1022; filter: none; }
+    .btn.outline-aqua {
+      background: rgba(105, 229, 213, 0.12);
+      border: 1px solid rgba(105, 229, 213, 0.55);
+      color: var(--aqua);
+    }
+    .btn.outline-aqua:hover { background: var(--aqua); color: #0b1022; filter: none; }
   </style>
 </head>
 <body>
@@ -106,6 +152,31 @@
           <p>真实 3D 体素浮岛大厅与立柱石阶战场、分层动作体素角色与怪物、青辉立体光影与粒子反馈。</p>
         </div>
         <a class="btn" href="./voxel/">启动 3D 体素版 ›</a>
+      </article>
+    </section>
+
+    <div class="exhibit-head">
+      <h3>项目美术与特效资产展览馆 <span>ASSET EXHIBITION</span></h3>
+      <p>无需启动 WebGL 游戏，直接在线检视全部角色、怪物、道具图标、场景贴图、3D 体素模型与实机技能特效。</p>
+    </div>
+
+    <section class="grid">
+      <article class="card pixel exhibit">
+        <div>
+          <div class="badge">2D PIXEL ASSET GALLERY</div>
+          <h2>2D 像素全资产展览馆</h2>
+          <p>完整收录 76 行 608 帧精灵图集（三视角 + 受击白闪）、13 套实机技能特效交互演练、32 枚 16×16 道具图标、4 张像素场景与 36 色主调色板。</p>
+        </div>
+        <a class="btn outline-gold" href="./vfx/pixel_vfx_lab.html">进入 2D 像素资产展览 ›</a>
+      </article>
+
+      <article class="card voxel exhibit">
+        <div>
+          <div class="badge">3D VOXEL ASSET GALLERY</div>
+          <h2>3D 体素全资产展览馆</h2>
+          <p>WebGL 实时 360° 检视全部 17 套 Blender 体素模型与 3 章竞技场沙盘（含分部件拆解、自发光与 8 路动态点光特效演练场）。</p>
+        </div>
+        <a class="btn outline-aqua" href="./vfx/voxel_meteor_vfx.html">进入 3D 体素资产展览 ›</a>
       </article>
     </section>
 

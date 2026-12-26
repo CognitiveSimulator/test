@@ -63,7 +63,7 @@ namespace Astral {
         public readonly HashSet<int> hit = new HashSet<int>();
     }
     public sealed class Companion {
-        public V p; public float ttl, cd; public int id, kind;
+        public V p, dir = V.right; public float ttl, cd; public int id, kind;
     }
     public sealed class Slot {
         public int card, index;
@@ -92,8 +92,10 @@ namespace Astral {
         readonly List<int> arms=new List<int>();
         readonly List<float> cooldown=new List<float>();
         readonly System.Random rand;
+        static int nextBattleId=1;
+        public readonly int battleId;
         public int count, gate, gained, stageDamage, chime;
-        public float time, shield, immunity, healBuff, goldBuff, shake;
+        public float time, shield, immunity, healBuff, goldBuff, shake, hitStop, aimLock;
         public V pos=Center, facing=V.right;
         public bool dead, exited;
         public bool Near => V.Distance(pos,Center)<48;
@@ -123,6 +125,7 @@ namespace Astral {
         float Range(float a,float b) => a+(b-a)*(float)rand.NextDouble();
         static V Unit(float a) => new V(Mathf.Cos(a),Mathf.Sin(a));
         public Battle(Expedition data) {
+            battleId=nextBattleId++;
             run=data; run.stage++; rand=new System.Random(unchecked(run.seed+run.stage*3457));
             var pack=run.pack;
             run.health=Mathf.Min(run.health,run.MaxHp);
@@ -152,7 +155,7 @@ namespace Astral {
         }
         public void Interact() {
             if(!Near || dead || exited) return;
-            if(gate==2) {gate=3; Spawn(true); Shock(Center,68,red,.55f); shake=Mathf.Max(shake,.45f); return;}
+            if(gate==2) {gate=3; Spawn(true); Shock(Center,68,red,.55f); shake=Mathf.Max(shake,.45f); hitStop=Mathf.Max(hitStop,.042f); return;}
             if(gate!=1) return;
             exited=true; run.health=Mathf.Max(1,run.health);
             Collect(coins.Count); coins.Clear();
@@ -177,10 +180,10 @@ namespace Astral {
         }
         public void Step(float dt,V move,bool automatic) {
             if(dead || exited) return;
-            run.elapsed+=dt; time+=dt; spawn-=dt; immunity-=dt; healBuff-=dt; goldBuff-=dt;
+            run.elapsed+=dt; time+=dt; spawn-=dt; immunity-=dt; healBuff-=dt; goldBuff-=dt; aimLock=Mathf.Max(0,aimLock-dt);
             shake=Mathf.Max(0,shake-dt*2.4f);
             if(move.sqrMagnitude<.01f && automatic) move=Pilot();
-            if(move.sqrMagnitude>.01f) facing=move.normalized;
+            if(move.sqrMagnitude>.01f && aimLock<=0) facing=move.normalized;
             pos=Clamp(pos+V.ClampMagnitude(move,1)*dt*104*(1+run.pack.Speed-(run.Talent(2)?.08f:0)));
             int cap=MobCap;
             if(spawn<=0 && mobs.Count<cap+(boss!=null?1:0)) {
@@ -209,6 +212,7 @@ namespace Astral {
                 V delta=pos-m.p;float d=delta.magnitude;
                 float power=(6+run.stage*.75f)*(1+run.difficulty*.25f)*(m==boss?1.8f:1);
                 if(m.warn>0) {
+                    m.dir=m.aim.sqrMagnitude>.01f?m.aim.normalized:m.dir;
                     m.warn-=dt;
                     if(m.warn<=0){
                         if(m.Ranged){
@@ -255,7 +259,7 @@ namespace Astral {
             coins.Add(m.p); coinRemainder+=goldBuff>0?.2f:0;
             if(coinRemainder>=1){coins.Add(m.p+V.right*3);coinRemainder--;}
             if(run.pack.Leech>0) run.health=Mathf.Min(run.MaxHp,run.health+amount*run.pack.Leech);
-            if(m==boss) { boss=null;gate=1;Collect(24);chime=4; }
+            if(m==boss) { boss=null;gate=1;Collect(24);chime=4;Shock(m.p,76,gold,.62f);shake=Mathf.Max(shake,.55f);hitStop=Mathf.Max(hitStop,.048f); }
             if(count>=run.Goal && gate==0) {gate=run.IsBoss?2:1;chime=4;Shock(Center,72,green,.6f);}
         }
         void Number(V p,string s,Color c) {
@@ -296,8 +300,8 @@ namespace Astral {
         void Burst(V p,float r,Color c,float sec=.38f) => Effect(Shape.Burst,p,V.zero,r,c,sec);
         void Shock(V p,float r,Color c,float sec=.52f) => Effect(Shape.Shockwave,p,V.zero,r,c,sec);
         public void Render(WorldFrame frame) {
-            frame.lobby=false;frame.actors.Clear();frame.gate=gate;frame.time=time;frame.stage=run.stage;frame.hero=run.hero;
-            frame.camera=CameraPos;frame.playerPos=pos;frame.shake=shake;
+            frame.lobby=false;frame.battleId=battleId;frame.actors.Clear();frame.gate=gate;frame.time=time;frame.stage=run.stage;frame.hero=run.hero;
+            frame.camera=CameraPos;frame.playerPos=pos;frame.shake=shake;frame.hitStop=hitStop;
             frame.shieldRatio=ShieldCap>0?Mathf.Clamp01(shield/ShieldCap):0;
             frame.healActive=healBuff>0;frame.goldActive=goldBuff>0;
             int c=0;foreach(V coin in coins)frame.actors.Add(new Figure(Shape.Coin,-1000-c++,coin,V.zero));
@@ -312,7 +316,7 @@ namespace Astral {
                 }
                 frame.actors.Add(new Figure(m.kind,m.id,m.p,m.dir,1,1,m.hit,m.hp/m.max));
             }
-            foreach(var pet in pets)frame.actors.Add(new Figure(Shape.Pet,pet.id,pet.p,facing,1,color:pet.kind==5?gold:green));
+            foreach(var pet in pets)frame.actors.Add(new Figure(Shape.Pet,pet.id,pet.p,pet.dir,1,color:pet.kind==5?gold:green));
             frame.actors.Add(new Figure((Shape)run.hero,1,pos,facing,1,1,Mathf.Clamp01((immunity-.21f)*4)));
             foreach(var b in bolts)frame.actors.Add(new Figure(b.hostile?Shape.Hazard:b.magic?Shape.Orb:Shape.Arrow,b.id,b.p,b.v.normalized));
             foreach(var f in fx){var item=f.figure;item.life=f.left/f.total;frame.actors.Add(item);}

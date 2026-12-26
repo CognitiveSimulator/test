@@ -15,6 +15,7 @@ public static class VaultChecks
 
     public static void Verify()
     {
+        CheckBlenderAssets();
         CheckMapAndCamera();
         CheckSkillVfx();
         CheckInventory();
@@ -25,6 +26,33 @@ public static class VaultChecks
         Campaign(2, 10);
         Campaign(0, 15);
         Debug.Log("STARVAULT_CHECKS_OK map=1600x960 camera=clamped vfx=14 heroes=3 campaigns=10,15 inventory=ok charge=ok mobcap=ok ratio=7:3 saves=ok draft=ok bosses=ok");
+    }
+
+    static void CheckBlenderAssets()
+    {
+        string[] required = {
+            "Astra", "Vick", "Baal", "Grunt", "Archer", "Brute", "Boss", "Pet",
+            "Arrow", "Orb", "Hazard", "Coin", "Gates", "LobbyHalo", "LobbyIsland", "LobbyDistance", "VfxProps"
+        };
+        foreach (var name in required)
+        {
+            var meshes = Resources.LoadAll<Mesh>("VoxelModels/" + name);
+            Require(meshes != null && meshes.Length > 0, "missing Blender FBX mesh: " + name);
+            int totalVerts = 0;
+            foreach (var m in meshes)
+            {
+                if (m == null) continue;
+                totalVerts += m.vertexCount;
+                Require(m.colors32 != null && m.colors32.Length == m.vertexCount, "missing vertex colors in FBX: " + name);
+                Require(m.uv != null && m.uv.Length == m.vertexCount, "missing UV0 AO/emission in FBX: " + name);
+            }
+            Require(totalVerts > 0, "empty Blender FBX mesh: " + name);
+        }
+        // Validate Astra bounds align cleanly with Unity Y-up coordinate space (~32 units tall)
+        var astraMeshes = Resources.LoadAll<Mesh>("VoxelModels/Astra");
+        var torso = Array.Find(astraMeshes, m => m != null && m.name.EndsWith("_0"));
+        Require(torso != null && torso.bounds.max.y > 26f && torso.bounds.max.y < 38f,
+            "Astra Blender FBX Y-up bounds mismatch: " + (torso != null ? torso.bounds.ToString() : "null"));
     }
 
     static void CheckMapAndCamera()

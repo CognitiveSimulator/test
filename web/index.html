@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>星界秘匣 · Astral Vault Web 远程测试</title>
+  <style>
+    :root {
+      --bg: #080d1d;
+      --card: #101a32;
+      --border: #2c3f62;
+      --text: #f5f2e8;
+      --muted: #b6cae0;
+      --gold: #ffd788;
+      --aqua: #69e5d5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 18%, #17274c 0%, var(--bg) 68%);
+      color: var(--text);
+      font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+    }
+    .wrap { width: 100%; max-width: 900px; }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      color: var(--aqua);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    h1 { font-size: 40px; letter-spacing: 0.06em; margin-bottom: 10px; }
+    h1 span { color: var(--gold); }
+    .sub { color: var(--muted); font-size: 15px; line-height: 1.7; margin-bottom: 28px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+    .card {
+      background: rgba(16, 26, 50, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,.38); }
+    .card.pixel:hover { border-color: var(--gold); }
+    .card.voxel:hover { border-color: var(--aqua); }
+    .badge { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; margin-bottom: 8px; }
+    .pixel .badge { color: var(--gold); }
+    .voxel .badge { color: var(--aqua); }
+    .card h2 { font-size: 24px; margin-bottom: 10px; }
+    .card p { color: var(--muted); font-size: 14px; line-height: 1.65; margin-bottom: 20px; }
+    .btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      color: #0b1022;
+      transition: filter .15s ease;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .pixel .btn { background: var(--gold); }
+    .voxel .btn { background: var(--aqua); }
+    .notes {
+      margin-top: 24px;
+      background: rgba(12, 20, 38, 0.8);
+      border: 1px solid rgba(75, 96, 130, 0.55);
+      border-radius: 10px;
+      padding: 16px 20px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .notes strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="tag">ASTRAL VAULT · WEBGL TEST BUILD</div>
+    <h1>星界<span>秘匣</span> · 网页远程测试</h1>
+    <p class="sub">两个版本共用完整核心玩法与数值，分别采用原生 2D 像素美术与 3D 体素建模；均已内置实时帧率（FPS）显示、近战/远程 7:3 刷怪比例，以及测试期无上限小怪数量调节。</p>
+
+    <section class="grid">
+      <article class="card pixel">
+        <div>
+          <div class="badge">2D PIXEL EDITION</div>
+          <h2>2D 像素风版本</h2>
+          <p>手绘月夜浮城大厅、三套主题像素竞技场、逐帧角色与怪物精灵、暖金复古街机 UI 体系。</p>
+        </div>
+        <a class="btn" href="./pixel/">启动 2D 像素版 ›</a>
+      </article>
+
+      <article class="card voxel">
+        <div>
+          <div class="badge">3D VOXEL EDITION</div>
+          <h2>3D 体素风版本</h2>
+          <p>真实 3D 体素浮岛大厅与立柱石阶战场、分层动作体素角色与怪物、青辉立体光影与粒子反馈。</p>
+        </div>
+        <a class="btn" href="./voxel/">启动 3D 体素版 ›</a>
+      </article>
+    </section>
+
+    <section class="notes">
+      <div><strong>操作说明：</strong>WASD / 方向键移动（武器自动索敌） · <strong>T</strong> 自动走位 · <strong>X</strong> 倍速切换 · <strong>F</strong> 进门 / 召唤首领 · <strong>Tab</strong> 背包 / 战利品 · <strong>Esc / 空格</strong> 暂停</div>
+      <div><strong>测试功能：</strong>选角大厅左下角与暂停菜单底部提供 <strong>测试·小怪上限</strong>（-10 / - / 默认 / + / +10 / +50，无上限，点击中间数值恢复默认），正式上线构建时自动隐藏。</div>
+    </section>
+  </main>
+</body>
+</html>

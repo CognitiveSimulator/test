@@ -1,0 +1,321 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using V=UnityEngine.Vector2;
+using P=UnityEngine.Vector3;
+using Q=UnityEngine.Quaternion;
+using M=UnityEngine.Matrix4x4;
+using Object=UnityEngine.Object;
+
+namespace Astral
+{
+    // Stage and figures are true 3-D meshes. Each static location is assembled once,
+    // then submitted as a single draw, irrespective of the number of stone blocks.
+    public sealed class StageView : IDisposable
+    {
+        readonly Camera camera;
+        readonly Light key;
+        readonly Material stone,sky,mist;
+        readonly Mesh landscape,halo,background,skyQuad;
+        readonly Mesh[,] models=new Mesh[12,3];
+        readonly Mesh[] gates=new Mesh[4];
+        readonly List<Object> owned=new List<Object>();
+        readonly Mesh particles;
+        readonly VoxelCraft fx=new VoxelCraft();
+        readonly MaterialPropertyBlock props=new MaterialPropertyBlock();
+        readonly int flashProperty=Shader.PropertyToID("_Flash");
+        Mesh arena;
+        int arenaChapter=-1;
+        float tiltSine,tiltCosine,time;
+        Q rotation;
+        P cameraForward;
+        const int Gold=0xffdf95,Cyan=0x69eafa,Red=0xff4b50;
+        static readonly V MinusOne=new V(-1,-1),UpLeft=new V(-1,1),DownRight=new V(1,-1);
+
+        T Track<T>(T o) where T:Object { owned.Add(o);return o; }
+        Material MaterialFor(string resource)
+        {
+            var shader=Resources.Load<Shader>(resource);
+            if(shader==null)throw new InvalidOperationException("Missing shader resource: "+resource);
+            return Track(new Material(shader){name=resource});
+        }
+
+        public StageView(Camera camera)
+        {
+            this.camera=camera;
+            camera.orthographic=true;
+            camera.orthographicSize=180;
+            camera.nearClipPlane=.1f;camera.farClipPlane=2400;
+            camera.clearFlags=CameraClearFlags.SolidColor;
+            camera.backgroundColor=new Color(.037f,.053f,.118f);
+            camera.allowMSAA=true;
+            camera.useOcclusionCulling=false;
+            var lamp=Track(new GameObject("Dawn · main light"));
+            key=lamp.AddComponent<Light>();key.type=LightType.Directional;
+            key.color=new Color(1,.92f,.84f);key.intensity=1.15f;
+            key.shadows=LightShadows.None;
+            key.transform.rotation=Q.LookRotation(new P(.54f,-.84f,.46f));
+            stone=MaterialFor("AstralStone");sky=MaterialFor("AstralSky");mist=MaterialFor("AstralMist");
+            var quad=new VoxelCraft();
+            quad.Quad(new P(-321,-181,0),new P(-321,181,0),new P(321,181,0),new P(321,-181,0),
+                Color.white,V.zero,V.up,V.one,V.right);
+            skyQuad=Track(quad.Finish("Twilight sky"));
+            particles=Track(new Mesh{name="Pooled motes and contact shadows",indexFormat=IndexFormat.UInt32});particles.MarkDynamic();
+            landscape=Track(VoxelLandscape.Lobby());halo=Track(VoxelLandscape.Halo());
+            background=Track(VoxelLandscape.Distance());
+            for(int i=0;i<=11;i++)
+                for(int j=0;j<(i<3?3:1);j++) models[i,j]=Track(VoxelFigures.Make((Shape)i,j));
+            for(int i=0;i<4;i++)gates[i]=Track(VoxelLandscape.Gate(i));
+        }
+
+        void Submit(Mesh m,M transform,Material material=null,float hit=0)
+        {
+            var rp=new RenderParams(material??stone)
+            {
+                camera=camera,
+                shadowCastingMode=ShadowCastingMode.Off,
+                receiveShadows=false,
+                lightProbeUsage=LightProbeUsage.Off
+            };
+            if(hit>0){props.SetFloat(flashProperty,hit);rp.matProps=props;}
+            Graphics.RenderMesh(rp,m,0,transform);
+        }
+
+        // Project gameplay coordinates onto the floor while preserving their exact
+        // screen-space positions for combat, UI labels, hit tests and pickup radii.
+        P Ground(float x,float y,float h=0)=>new P(x-320,h,(180-y-h*tiltCosine)/tiltSine);
+        P ScreenPoint(V p,float depth=-460)=>rotation*new P(p.x-320,180-p.y,depth);
+        static M At(P p,Q rot,float s=1)=>M.TRS(p,rot,P.one*s);
+        static V Angle(float radians)=>new V(Mathf.Cos(radians),Mathf.Sin(radians));
+        static int Hex(Color c)=>(Mathf.RoundToInt(c.r*255)<<16)|(Mathf.RoundToInt(c.g*255)<<8)|Mathf.RoundToInt(c.b*255);
+
+        public void Draw(WorldFrame frame)
+        {
+            time=frame.time;
+            float pitch=frame.lobby?22:38;
+            rotation=Q.Euler(pitch,0,0);
+            cameraForward=rotation*P.forward;
+            camera.transform.SetPositionAndRotation(-cameraForward*1000,rotation);
+            camera.aspect=640f/360f;
+            tiltSine=Mathf.Sin(pitch*Mathf.Deg2Rad);tiltCosine=Mathf.Cos(pitch*Mathf.Deg2Rad);
+            fx.Clear();
+            sky.SetFloat("_TimeOfDay",time);
+            Submit(skyQuad,At(cameraForward*760,rotation),sky);
+            if(frame.lobby) DrawLobby();
+            else DrawArena(frame);
+            foreach(var p in frame.actors)
+            {
+                if((int)p.kind<8) DrawActor(p,frame.lobby);
+                else if((int)p.kind<12) DrawMissile(p);
+                else DrawEffect(p);
+            }
+            fx.Upload(particles);
+            if(particles.vertexCount>0) Submit(particles,M.identity,mist);
+        }
+
+        void DrawLobby()
+        {
+            Submit(background,At(cameraForward*468,rotation));
+            Submit(halo,At(ScreenPoint(new V(445,150),170),rotation*Q.Euler(0,0,time*2.2f)));
+            // The baked terrace already climbs 14 units above its local origin.
+            // Anchor its top at the hero's feet, keeping the boot soles visible.
+            Submit(landscape,At(Ground(445,236,14)-P.up*14,Q.identity));
+            Glow(new V(445,150),107,101,0x4ad4ef,.19f,136);
+            Glow(new V(445,150),84,83,0x8d75f6,.14f,135);
+            Glow(new V(545,172),54,47,0x17bbff,.31f);
+            Glow(new V(344,182),52,41,0x9552f8,.31f);
+            for(int i=0;i<55;i++)
+            {
+                float t=time*(5+i%5)+i*52f;
+                float y=245-Mathf.Repeat(t,232);
+                float x=445+Mathf.Sin(i*38.4f)*151+Mathf.Sin(time+i)*3;
+                var p=new V(x,y);
+                float a=.59f+.4f*Mathf.Sin(time*1.8f+i*24);
+                int color=i%3==0?Cyan:Gold;
+                float s=.5f+(i%4)*.23f;
+                Dot(p,s,color,a,.7854f);
+                if(i%5==0)
+                {
+                    Glow(p,5,5,color,.16f*a);
+                    Line(p-V.up*s*3,p+V.up*s*3,.62f,color,a);
+                    Line(p-V.right*s*2,p+V.right*s*2,.62f,color,a);
+                }
+            }
+            for(int i=0;i<4;i++)
+            {
+                float theta=time*.26f+i*Mathf.PI*.5f;
+                var p=new V(445,150)+Angle(theta)*112;
+                Glow(p,10,10,Gold,.34f);
+                Dot(p,2.2f,Gold,.9f,.7854f);Dot(p,1.15f,0xfffced,1,.7854f);
+            }
+        }
+
+        void DrawArena(WorldFrame f)
+        {
+            int chapter=Mathf.Max(0,f.stage-1)/3;
+            if(arenaChapter!=chapter)
+            {
+                if(arena!=null) Object.Destroy(arena);
+                arena=VoxelLandscape.Arena(chapter);arenaChapter=chapter;
+            }
+            var center=new V(320,175);
+            Submit(arena,At(Ground(320,175),Q.identity));
+            int gate=Mathf.Clamp(f.gate,0,3);
+            Submit(gates[gate],At(Ground(320,175),Q.Euler(0,gate==0?0:time*16,0)));
+            if(gate>0)
+            {
+                int color=gate==1?0x4dffb7:gate==2?Gold:Red;
+                Glow(center,35,20,color,.46f+.08f*Mathf.Sin(time*4));
+                for(int i=0;i<15;i++)
+                {
+                    float k=Mathf.Repeat(i*.397f+time*.6f,1);
+                    var pt=center+new V(Mathf.Sin(i*5.82f+time)*15,4-k*34);
+                    Dot(pt,.7f+.65f*(1-k),color,(1-k)*.9f,.785f);
+                }
+            }
+            foreach(int s in Sides)
+            {
+                Glow(new V(320+242*s,31),42,24,chapter%3==0?Cyan:Gold,.23f);
+                Glow(new V(320+241*s,284),38,26,chapter%3==0?Cyan:Gold,.19f);
+                Glow(new V(320+304*s,58),40,30,0x4fa8ff,.25f);
+            }
+        }
+        static readonly int[] Sides={-1,1};
+
+        void DrawActor(Figure p,bool lobby)
+        {
+            int kind=(int)p.kind;
+            bool hero=kind<3;
+            float scale=p.size;
+            float height=hero?32:kind==3?15:kind==4?18:kind==5?24:kind==6?51:10;
+            float foot=p.pos.y+height*scale*tiltCosine*.49f;
+            float floor=lobby?14:0;
+            var basePos=Ground(p.pos.x,foot,floor);
+            float phase=time*(lobby?2.1f:kind==6?4:8)+p.id*.72f;
+            float rise=Mathf.Sin(phase);
+            float yaw=lobby?16+3.4f*Mathf.Sin(time*.87f):-24*p.dir.x;
+            var rot=Q.Euler(0,yaw,lobby?0:rise*(hero?.9f:2.7f));
+            float lift=(kind==7?4:kind==4?2:0)+(hero?0:.85f+.83f*rise);
+            float size=(hero?13:kind==6?31:kind==5?17:kind==7?7:11)*scale;
+            Shadow(basePos,size,lobby?1:0);
+            float bounce=hero?(lobby?.53f:.31f)*scale*rise:lift;
+            P at=basePos+P.up*bounce;
+            Submit(models[kind,0],At(at,rot,scale),null,p.flash);
+            if(hero)
+            {
+                Submit(models[kind,1],At(basePos,rot,scale),null,p.flash);
+                P hand=at+P.up*(scale*Mathf.Sin(phase+.85f)*.52f);
+                Submit(models[kind,2],At(hand,rot,scale),null,p.flash);
+                if(!lobby)
+                {
+                    var mark=new V(p.pos.x,foot+1.5f);
+                    Arc(mark,12.5f,0x50ffe6,.72f,-.2f,2*Mathf.PI,.84f,.43f);
+                    Dot(new V(p.pos.x,p.pos.y-19),1.9f,Gold,.96f,.7854f);
+                }
+            }
+            else if(kind==7)Glow(p.pos,12,10,Hex(p.tint),.15f);
+            else if(kind==6)Glow(p.pos,27,22,0xff664f,.13f);
+        }
+
+        void DrawMissile(Figure p)
+        {
+            bool coin=p.kind==Shape.Coin;
+            float r=Mathf.Atan2(-p.dir.y,p.dir.x)*Mathf.Rad2Deg;
+            Q rot=coin ? Q.Euler(-14,Mathf.Sin(time*3+p.id)*56,0) : rotation*Q.Euler(0,0,r);
+            P position=Ground(p.pos.x,p.pos.y,coin?5:15);
+            if(coin) position+=P.up*Mathf.Sin(time*4+p.id)*.65f;
+            Submit(models[(int)p.kind,0],At(position,rot,p.size));
+            int color=coin?0xffc347:p.kind==Shape.Arrow?Cyan:p.kind==Shape.Hazard?Red:0x70ef97;
+            Glow(p.pos,coin?6:10,coin?6:10,color,coin?.23f:.28f);
+            if(!coin)
+            {
+                var d=p.dir.normalized;
+                for(int n=0;n<3;n++)Line(p.pos-d*(5+n*5),p.pos-d*(10+n*5),2.7f-n*.75f,color,.47f-n*.13f);
+            }
+        }
+
+        void DrawEffect(Figure p)
+        {
+            float t=1-p.life,r=Mathf.Max(1,p.size);
+            int color=Hex(p.tint);
+            switch(p.kind)
+            {
+                case Shape.Warning:
+                    Glow(p.pos,r,r,Red,.24f+.27f*t);
+                    Arc(p.pos,r,Red,.92f,0,Mathf.PI*2,1.25f);
+                    Arc(p.pos,r*.89f,Gold,.76f,-Mathf.PI*.5f,Mathf.PI*2*t,1.1f);
+                    break;
+                case Shape.Slash:
+                    float mid=Mathf.Atan2(p.dir.y,p.dir.x);
+                    Arc(p.pos,r*(.65f+.35f*t),color,p.life,mid-1.03f,2.06f,5*p.life+1);
+                    Arc(p.pos,r*(.74f+.35f*t),0xffffdb,p.life,mid-.97f,1.94f,1.15f);
+                    break;
+                case Shape.Beam:
+                    float fade=r>1?.87f*p.life:.26f+.52f*t;
+                    Line(p.pos,p.pos+p.dir,4.8f,color,fade*.42f);
+                    Line(p.pos,p.pos+p.dir,r,color,fade);
+                    break;
+                default:
+                    float a=p.life;
+                    bool spark=p.kind==Shape.Spark;
+                    if(!spark)Arc(p.pos,r*(.55f+.45f*t),color,a*.81f,0,2*Mathf.PI,1+a);
+                    Glow(p.pos,r,r,color,a*.42f);
+                    for(int i=0;i<10;i++)
+                    {
+                        var pt=p.pos+Angle(i*.6283f+p.id)*r*(.25f+.75f*t)*(1-.12f*(i%3));
+                        Dot(pt,(.75f+a)*(spark?.7f:1.1f),i%3==0?0xffedaf:color,a,time*4+i);
+                    }
+                    break;
+            }
+        }
+
+        void Shadow(P ground,float radius,float lobby)
+        {
+            // Ground-aligned quads participate in the scene depth test, so they never
+            // wash over the tops of boots, obelisks or steps in front of the character.
+            var center=ground+P.up*(.48f+lobby*.9f);
+            var x=P.right*radius*1.17f;var y=P.forward*radius*.89f;
+            fx.Quad(center-x-y,center-x+y,center+x+y,center+x-y,VoxelCraft.Swatch(0x070f28,.87f),MinusOne,UpLeft,V.one,DownRight);
+            center+=P.right*radius*.28f+P.forward*radius*.4f;
+            fx.Quad(center-x-y,center-x+y,center+x+y,center+x-y,VoxelCraft.Swatch(0x10102a,.42f),MinusOne,UpLeft,V.one,DownRight);
+        }
+        void Glow(V center,float rx,float ry,int color,float alpha,float z=-460)
+        {
+            var x=P.right*rx;var y=rotation*P.up*ry;var p=ScreenPoint(center,z);
+            fx.Quad(p-x-y,p-x+y,p+x+y,p+x-y,VoxelCraft.Swatch(color,alpha),MinusOne,UpLeft,V.one,DownRight);
+        }
+        void Solid(V a,V b,V c,V d,int color,float alpha)
+        {
+            fx.Quad(ScreenPoint(a),ScreenPoint(b),ScreenPoint(c),ScreenPoint(d),VoxelCraft.Swatch(color,alpha),V.zero,V.zero,V.zero,V.zero);
+        }
+        void Dot(V center,float r,int color,float alpha,float angle)
+        {
+            var x=Angle(angle)*r;var y=new V(-x.y,x.x);
+            Solid(center-x-y,center-x+y,center+x+y,center+x-y,color,alpha);
+        }
+        void Line(V a,V b,float width,int color,float alpha)
+        {
+            var d=(b-a).normalized;var n=new V(-d.y,d.x)*(.5f*width);
+            Solid(a-n,a+n,b+n,b-n,color,alpha);
+        }
+        void Arc(V p,float r,int color,float alpha,float from,float length,float width,float aspect=1)
+        {
+            int n=Mathf.Clamp(Mathf.CeilToInt(Mathf.Abs(r*length)*.34f),10,72);
+            var v=Angle(from);v.y*=aspect;
+            for(int j=1;j<=n;j++)
+            {
+                var u=Angle(from+j*length/n);u.y*=aspect;
+                Solid(p+v*r,p+u*r,p+u*(r-width),p+v*(r-width),color,alpha);
+                v=u;
+            }
+        }
+        public void Paint(WorldFrame frame){ }
+        public void Dispose()
+        {
+            if(arena!=null)Object.Destroy(arena);
+            foreach(var o in owned)if(o!=null)Object.Destroy(o);
+            owned.Clear();
+        }
+    }
+}

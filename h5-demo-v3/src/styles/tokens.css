@@ -1,0 +1,41 @@
+/* Frozen Design Tokens: Astral Brass & Velvet Grimoire */
+:root {
+  --bg-deep: #090c16;
+  --bg-arena: #0c101d;
+  --bg-panel: #121829;
+  --bg-panel-2: #19223a;
+  --bg-glass: rgba(14, 20, 36, 0.88);
+  --border-subtle: #2a3656;
+  --border-brass: #c8a45d;
+  --border-brass-bright: #f6d98b;
+
+  --text-main: #f5efe4;
+  --text-muted: #9aa8c7;
+  --text-dim: #64748b;
+
+  --accent-gold: #fbbf24;
+  --accent-cyan: #38bdf8;
+  --accent-mint: #2dd4bf;
+  --accent-violet: #a78bfa;
+  --accent-orange: #fb923c;
+  --accent-red: #f43f5e;
+  --accent-green: #34d399;
+
+  --rarity-white: #e2e8f0;
+  --rarity-green: #34d399;
+  --rarity-red: #fb7185;
+
+  --card-attack: #fb923c;
+  --card-skill: #38bdf8;
+  --card-power: #fbbf24;
+  --card-status: #f87171;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.48);
+  --shadow-brass: 0 0 0 1px rgba(216, 180, 103, 0.35), 0 10px 30px rgba(0, 0, 0, 0.55);
+
+  --font-display: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", monospace;
+}

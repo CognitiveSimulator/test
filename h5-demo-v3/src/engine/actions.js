@@ -237,7 +237,21 @@ export function dealDamage(W, enemy, opts) {
   run.report.damageDealt += dmg;
   if (dmg > run.report.highestHit) run.report.highestHit = Math.round(dmg);
   if (W.state.settings.showDamageNumbers !== false && dmg >= 1) {
-    W.pushVfx({ kind: 'damage', x: enemy.x, y: enemy.y - (enemy.r || 12), amount: Math.round(dmg), crit, track, source: kind });
+    W.pushVfx({
+      kind: 'damage',
+      x: enemy.x,
+      y: enemy.y - (enemy.r || 12),
+      enemyX: enemy.x,
+      enemyY: enemy.y,
+      enemyR: enemy.r || 14,
+      fromX: opts.fromX,
+      fromY: opts.fromY,
+      amount: Math.round(dmg),
+      crit,
+      track,
+      source: kind,
+      sourceCardId: opts.sourceCardId || opts.source,
+    });
   }
 
   if (crit && !opts.noTriggers) W.fire('onCrit', { target: enemy, damage: dmg, kind });
@@ -257,7 +271,17 @@ export function killEnemy(W, enemy, opts = {}) {
   const run = W.state.run;
   run.report.kills += 1;
   if (enemy.elite) run.report.elitesKilled += 1;
-  W.pushVfx({ kind: 'enemy_death', x: enemy.x, y: enemy.y, elite: !!enemy.elite, boss: !!enemy.isBoss, r: enemy.r });
+  W.pushVfx({
+    kind: 'enemy_death',
+    x: enemy.x,
+    y: enemy.y,
+    elite: !!enemy.elite,
+    boss: !!enemy.isBoss,
+    r: enemy.r,
+    color: enemy.color,
+    behavior: enemy.behavior,
+    sourceCardId: opts.sourceCardId || opts.source,
+  });
 
   if (enemy.isBoss) {
     run.report.bossesKilled += 1;
@@ -444,15 +468,17 @@ export function commandAllSummons(W, bonusCoeff = 1.0, source = 'commandSummons'
   const p = c.player;
   const mult = bonusCoeff > 0 ? bonusCoeff : 1.0;
   let acted = 0;
+  const constructPoints = [];
   for (const k of c.constructs.slice()) {
     if (!c.active) break;
     const dmg = getStat(W, k.scaleStat || 'spellPower') * (k.coeff || 0.9) * mult;
     if (k.kind === 'hunter') {
       const t = findNearestEnemy(W, k.x, k.y, (k.rangePx || 260) + 260) || findNearestEnemy(W, p.x, p.y, 680);
       if (t) {
-        dealDamage(W, t, { amount: dmg, track: 'physical', kind: 'summon', source: k.sourceCardId || source, sourceCardUid: k.sourceCardUid, sourceCardId: k.sourceCardId });
-        W.pushVfx({ kind: 'summon_hit', x: t.x, y: t.y, summonKind: 'hunter' });
+        dealDamage(W, t, { amount: dmg, track: 'physical', kind: 'summon', source: k.sourceCardId || source, sourceCardUid: k.sourceCardUid, sourceCardId: k.sourceCardId, fromX: k.x, fromY: k.y });
+        W.pushVfx({ kind: 'summon_hit', x: t.x, y: t.y, fromX: k.x, fromY: k.y, summonKind: 'hunter' });
         W.fire('onSummonHit', { target: t, constructKind: 'hunter' });
+        constructPoints.push({ x: k.x, y: k.y, tx: t.x, ty: t.y, kind: k.kind });
         acted += 1;
       }
     } else if (k.kind === 'turret') {
@@ -481,6 +507,7 @@ export function commandAllSummons(W, bonusCoeff = 1.0, source = 'commandSummons'
           sourceCardId: k.sourceCardId || source,
           sourceCardUid: k.sourceCardUid || null,
         });
+        constructPoints.push({ x: k.x, y: k.y, tx: t.x, ty: t.y, kind: k.kind });
         acted += 1;
       }
     } else if (k.kind === 'orbit_blade') {
@@ -491,20 +518,22 @@ export function commandAllSummons(W, bonusCoeff = 1.0, source = 'commandSummons'
       })();
       if (targets.length) {
         for (const t of targets) {
-          dealDamage(W, t, { amount: dmg, track: 'physical', kind: 'summon', source: k.sourceCardId || source, sourceCardUid: k.sourceCardUid, sourceCardId: k.sourceCardId });
+          dealDamage(W, t, { amount: dmg, track: 'physical', kind: 'summon', source: k.sourceCardId || source, sourceCardUid: k.sourceCardUid, sourceCardId: k.sourceCardId, fromX: k.x, fromY: k.y });
           W.fire('onSummonHit', { target: t, constructKind: 'orbit_blade' });
           if (!c.active) break;
         }
+        constructPoints.push({ x: k.x, y: k.y, kind: k.kind });
         acted += 1;
       }
     } else if (k.kind === 'orbit_shield') {
       k.blockCount = Math.min(6, (k.blockCount || 0) + 1);
       addShield(W, 4 * mult, { source });
+      constructPoints.push({ x: k.x, y: k.y, kind: k.kind });
       acted += 1;
     }
   }
   if (acted > 0) {
-    W.pushVfx({ kind: 'aoe', x: p.x, y: p.y, r: 120, color: '#2DD4BF', source });
+    W.pushVfx({ kind: 'command_summons', x: p.x, y: p.y, r: 120, color: '#2DD4BF', source, constructPoints });
     if (W.emitPulse) {
       W.emitPulse({ sourceKind: 'card', sourceId: source, name: '构装号令', label: `号令 ${acted} 个构装体追加攻击`, event: 'commandSummons' });
     }

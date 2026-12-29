@@ -14,6 +14,8 @@ import {
   INTERACTABLE_BASE_COSTS,
   PORTAL_STATES,
   computeDifficultyCoeff,
+  computeEnemyCap,
+  computeSpawnParams,
   computeInteractablePrice,
   computeEffectiveCooldown,
 } from '../core/contracts.js';
@@ -47,7 +49,7 @@ import { tickTriggerCooldowns } from './triggers.js';
 const PLAYER_RADIUS = 14;
 const PLAYER_START = Object.freeze({ x: PORTAL_POS.x, y: PORTAL_POS.y + 230 });
 const RESPAWN_INTERVAL = 0.5;
-const MAX_VFX_PER_FRAME = 160;
+const MAX_VFX_PER_FRAME = 240;
 // Global tuning knobs (applied on top of data templates × STAGE_TABLE × DIFFICULTY_PRESETS)
 const ENEMY_HP_GLOBAL = 2.2;
 const BOSS_HP_GLOBAL = 2.0;
@@ -311,6 +313,10 @@ function placeInteractables(W, cfg) {
 export function createCombatForStage(W, stage) {
   const run = W.state.run;
   const cfg = stageConfigFor(stage, run.maxStages);
+  const diff = difficultyPreset(run.difficulty);
+  const D = currentDifficultyCoeff(W);
+  const liveCap = computeEnemyCap(cfg.cap, run.difficulty, D);
+  const scaledKillGoal = Math.max(cfg.killGoal, Math.round(cfg.killGoal * (diff.killGoalMult || 1)));
   const prev = W.state.combat || {};
   const c = {
     active: true,
@@ -321,8 +327,9 @@ export function createCombatForStage(W, stage) {
     arenaH: ARENA_HEIGHT,
     stage,
     stageConfig: cfg,
+    enemyCap: liveCap,
     time: 0,
-    difficultyCoeff: currentDifficultyCoeff(W),
+    difficultyCoeff: D,
     player: {
       x: PLAYER_START.x,
       y: PLAYER_START.y,
@@ -355,7 +362,7 @@ export function createCombatForStage(W, stage) {
     synergyPulses: [],
     pendingPauseChoice: null,
     killsThisStage: 0,
-    killGoal: cfg.killGoal,
+    killGoal: scaledKillGoal,
     bossSpawned: false,
     bossDead: false,
     bossId: cfg.boss || null,
@@ -382,8 +389,8 @@ export function createCombatForStage(W, stage) {
   c.interactables = placeInteractables(W, cfg);
   updatePrices(W);
   initDeckForStage(W);
-  // initial wave
-  const initial = Math.min(cfg.cap, 4 + Math.floor(stage / 2));
+  // initial wave scales with difficulty & stage
+  const initial = Math.min(liveCap, Math.round((5 + Math.floor(stage / 2)) * (diff.enemyCountMult || 1)));
   for (let i = 0; i < initial; i += 1) spawnNormalEnemy(W);
   W.fire('onStageStart', { stage });
   processHand(W);
@@ -529,10 +536,17 @@ function pickNormalTemplate(W) {
   return W.rng.combat.weighted(list.map((e) => ({ value: e.id, weight: e.weight || 10 }))) || 'melee_grunt';
 }
 
-function spawnNormalEnemy(W) {
+function spawnNormalEnemy(W, anchorPos = null) {
   const sc = enemyScaling(W);
   const elite = W.rng.combat.chance(sc.eliteChance);
-  return spawnEnemy(W, pickNormalTemplate(W), { elite });
+  let opts = { elite };
+  if (anchorPos) {
+    const ang = W.rng.combat.range(0, Math.PI * 2);
+    const dist = W.rng.combat.range(24, 64);
+    opts.x = clamp(anchorPos.x + Math.cos(ang) * dist, 30, ARENA_WIDTH - 30);
+    opts.y = clamp(anchorPos.y + Math.sin(ang) * dist, 30, ARENA_HEIGHT - 30);
+  }
+  return spawnEnemy(W, pickNormalTemplate(W), opts);
 }
 
 function normalAliveCount(c) {
@@ -543,18 +557,28 @@ function normalAliveCount(c) {
 
 function updateSpawning(W, dt) {
   const c = W.state.combat;
-  let cap = c.stageConfig.cap;
-  if (c.portal.state === PORTAL_STATES.BOSS_ACTIVE) cap = Math.ceil(cap * 0.4);
-  if (c.portal.state === PORTAL_STATES.PORTAL_OPEN) cap = Math.ceil(cap * 0.6);
-  if (normalAliveCount(c) >= cap) {
-    c.spawnTimer = Math.min(c.spawnTimer, RESPAWN_INTERVAL);
+  const run = W.state.run;
+  const D = currentDifficultyCoeff(W);
+  let cap = computeEnemyCap(c.stageConfig.cap, run.difficulty, D);
+  if (c.portal.state === PORTAL_STATES.BOSS_ACTIVE) cap = Math.ceil(cap * 0.45);
+  if (c.portal.state === PORTAL_STATES.PORTAL_OPEN) cap = Math.ceil(cap * 0.65);
+  c.enemyCap = cap;
+  const { intervalSec, batchSize } = computeSpawnParams(run.difficulty, D);
+  const alive = normalAliveCount(c);
+  if (alive >= cap) {
+    c.spawnTimer = Math.min(c.spawnTimer, intervalSec);
     return;
   }
   c.spawnTimer -= dt;
   if (c.spawnTimer <= 0) {
-    c.spawnTimer += RESPAWN_INTERVAL;
+    c.spawnTimer += intervalSec;
     if (c.spawnTimer < 0) c.spawnTimer = 0;
-    spawnNormalEnemy(W);
+    const toSpawn = Math.min(batchSize, cap - alive);
+    const first = spawnNormalEnemy(W);
+    const anchor = first ? { x: first.x, y: first.y } : null;
+    for (let i = 1; i < toSpawn; i += 1) {
+      spawnNormalEnemy(W, anchor);
+    }
   }
 }
 
@@ -1097,12 +1121,12 @@ function currentWeapon(W) {
 /** Weapon hit: damage + attackCharge to all hand slots + onWeaponHit/onCrit triggers. */
 export function weaponHit(W, e, amount, w, chargeFactor = 1, from = null) {
   const c = W.state.combat;
-  const res = dealDamage(W, e, { amount, track: w.damageTrack || 'physical', kind: 'weapon', source: w.id });
+  const fx = from ? from.x : c.player.x;
+  const fy = from ? from.y : c.player.y;
+  const res = dealDamage(W, e, { amount, track: w.damageTrack || 'physical', kind: 'weapon', source: w.id, fromX: fx, fromY: fy });
   W.rt.lastHitTargetId = e.dead ? W.rt.lastHitTargetId : e.id;
   // knockback
   if (!e.dead && w.knockbackPx) {
-    const fx = from ? from.x : c.player.x;
-    const fy = from ? from.y : c.player.y;
     const dx = e.x - fx;
     const dy = e.y - fy;
     const d = Math.sqrt(dx * dx + dy * dy) || 1;

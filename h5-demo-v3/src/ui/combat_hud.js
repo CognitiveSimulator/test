@@ -6,6 +6,7 @@ import {
   computeCardDynamicPreview, cardKillGrowthText, formatBuffSummary,
 } from './util.js';
 import { computeDifficultyCoeff } from '../core/contracts.js';
+import { getSkillVfxSpec } from '../render/skill_vfx.js';
 
 const SPEEDS = [1, 1.5, 2];
 const num = (...v) => { for (const x of v) if (typeof x === 'number' && isFinite(x)) return x; return 0; };
@@ -80,6 +81,7 @@ export function createCombatHud(root) {
   let lastLevel = null;
   let lastFlightId = -1;
   let lastPulseId = -1;
+  let lastAudioVfxId = -1;
   let shuffleAt = 0;
   let heroKey = '';
   let powerSig = '';
@@ -311,9 +313,10 @@ export function createCombatHud(root) {
       lastItems = Object.fromEntries(items.map((i) => [i.id, i.n]));
     }
 
-    // Live temporary buffs + Synergy pulses & stage counters
+    // Live temporary buffs + Synergy pulses & stage counters + Combat SFX
     updateBuffs(c);
     updateSynergy(c, ds);
+    playCombatVfxAudio(c);
 
     for (const t of st.toasts || []) {
       if (!t || /item|level/i.test(t.kind || '')) continue;
@@ -329,6 +332,39 @@ export function createCombatHud(root) {
     }
 
     updateHand(c, ds, run);
+  }
+
+  function playCombatVfxAudio(c) {
+    const list = Array.isArray(c.vfxEvents) ? c.vfxEvents : [];
+    if (!list.length) return;
+    let maxId = lastAudioVfxId;
+    for (let i = 0; i < list.length; i++) {
+      const ev = list[i];
+      if (!ev || ev.id == null || ev.id <= lastAudioVfxId) continue;
+      if (ev.id > maxId) maxId = ev.id;
+      const k = String(ev.kind || ev.type || '').toLowerCase();
+      if (k === 'card_cast' || k === 'card_aoe' || k === 'card_hit' || k === 'status_catalyst') {
+        const spec = getSkillVfxSpec(ev.cardId, { archetype: ev.archetype, radius: ev.r || ev.radius });
+        sfx(spec.sfx || 'card_cast', { cardType: ev.cardType });
+      } else if (k === 'enemy_death') {
+        sfx('enemy_kill', { elite: ev.elite, boss: ev.boss });
+      } else if (k === 'damage' && ev.source !== 'dot') {
+        sfx('weapon_hit', { crit: ev.crit });
+      } else if (k === 'coin_pickup') {
+        sfx('coin_pickup');
+      } else if (k === 'player_hit') {
+        sfx('player_hit');
+      } else if (k === 'portal_open') {
+        sfx('portal_open');
+      } else if (k === 'boss_summon') {
+        sfx('boss_summon');
+      } else if (k === 'chain' || k === 'chain_lightning') {
+        sfx('skill_lightning');
+      } else if (k === 'melee_arc') {
+        sfx('skill_slash');
+      }
+    }
+    lastAudioVfxId = maxId;
   }
 
   function updateBuffs(c) {
@@ -538,7 +574,7 @@ export function createCombatHud(root) {
       r.exhaustCd.textContent = '';
       r.exhaustCd.classList.add('hidden');
     }
-    prevSlots = []; prevCounts = null; lastItems = null; lastLevel = null; lastFlightId = -1; lastPulseId = -1;
+    prevSlots = []; prevCounts = null; lastItems = null; lastLevel = null; lastFlightId = -1; lastPulseId = -1; lastAudioVfxId = -1;
     itemSig = ''; powerSig = ''; heroKey = ''; buffSig = ''; counterSig = '';
     recentPulses.length = 0;
     for (const k of Object.keys(cache)) delete cache[k];

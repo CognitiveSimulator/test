@@ -20,6 +20,8 @@ export function createAudioEngine(initialOpts = {}) {
   let lastCastMs = 0;
   let coinComboStep = 0;
   let lastCoinMs = 0;
+  let killStreakStep = 0;
+  let lastKillMs = 0;
 
   function clamp01(v) {
     const n = Number(v);
@@ -445,6 +447,106 @@ export function createAudioEngine(initialOpts = {}) {
       case 'ui_click': {
         if (throttle('ui_click', 25)) return;
         tone({ type: 'triangle', freq: 840, endFreq: 540, duration: 0.032, gain: 0.11, attack: 0.002 });
+        break;
+      }
+
+      case 'skill_slash': {
+        if (throttle('skill_slash', 45)) return;
+        const j = 0.92 + Math.random() * 0.16;
+        noise({ duration: 0.095, gain: 0.16, filterType: 'bandpass', freq: 2400 * j, endFreq: 900, q: 1.8 });
+        tone({ type: 'sawtooth', freq: 520 * j, endFreq: 190, duration: 0.085, gain: 0.11, attack: 0.003 });
+        tone({ type: 'sine', freq: 1480 * j, endFreq: 980, duration: 0.07, gain: 0.07, attack: 0.002 });
+        break;
+      }
+
+      case 'skill_slam': {
+        if (throttle('skill_slam', 65)) return;
+        const j = 0.94 + Math.random() * 0.12;
+        tone({ type: 'triangle', freq: 145 * j, endFreq: 42, duration: 0.22, gain: 0.28, attack: 0.003 });
+        tone({ type: 'sine', freq: 92 * j, endFreq: 36, duration: 0.26, gain: 0.22, attack: 0.003 });
+        noise({ duration: 0.13, gain: 0.19, filterType: 'lowpass', freq: 1100, endFreq: 220, q: 1.2 });
+        break;
+      }
+
+      case 'skill_lightning': {
+        if (throttle('skill_lightning', 60)) return;
+        const j = 0.92 + Math.random() * 0.16;
+        noise({ duration: 0.14, gain: 0.18, filterType: 'highpass', freq: 2200 * j, endFreq: 4800, q: 1.5 });
+        tone({ type: 'sawtooth', freq: 980 * j, endFreq: 180, duration: 0.12, gain: 0.13, attack: 0.002 });
+        tone({ type: 'triangle', freq: 160, endFreq: 55, startOffset: 0.02, duration: 0.18, gain: 0.16 });
+        break;
+      }
+
+      case 'skill_magic': {
+        if (throttle('skill_magic', 55)) return;
+        const j = 0.95 + Math.random() * 0.1;
+        tone({ type: 'sine', freq: 523.25 * j, endFreq: 783.99 * j, duration: 0.18, gain: 0.16, attack: 0.005 });
+        tone({ type: 'triangle', freq: 659.25 * j, endFreq: 1046.5 * j, startOffset: 0.025, duration: 0.2, gain: 0.12 });
+        noise({ duration: 0.1, gain: 0.09, filterType: 'bandpass', freq: 1800, endFreq: 3200, q: 2.2 });
+        break;
+      }
+
+      case 'skill_ultimate': {
+        if (throttle('skill_ultimate', 120)) return;
+        tone({ type: 'triangle', freq: 165, endFreq: 38, duration: 0.36, gain: 0.32, attack: 0.004 });
+        tone({ type: 'sawtooth', freq: 220, endFreq: 110, duration: 0.28, gain: 0.15, attack: 0.005 });
+        noise({ duration: 0.22, gain: 0.22, filterType: 'bandpass', freq: 1400, endFreq: 260, q: 1.1 });
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          tone({ type: 'sine', freq: f, startOffset: 0.03 + idx * 0.035, duration: 0.28, gain: 0.12, attack: 0.004 });
+        });
+        break;
+      }
+
+      case 'skill_summon': {
+        if (throttle('skill_summon', 65)) return;
+        [587.33, 880, 1174.66].forEach((f, idx) => {
+          tone({ type: 'sine', freq: f, startOffset: idx * 0.035, duration: 0.18, gain: 0.13, attack: 0.004 });
+        });
+        break;
+      }
+
+      case 'skill_shield': {
+        if (throttle('skill_shield', 55)) return;
+        tone({ type: 'sine', freq: 523.25, endFreq: 659.25, duration: 0.16, gain: 0.15, attack: 0.003 });
+        tone({ type: 'triangle', freq: 1046.5, duration: 0.14, gain: 0.09, startOffset: 0.015 });
+        break;
+      }
+
+      case 'skill_buff': {
+        if (throttle('skill_buff', 65)) return;
+        tone({ type: 'triangle', freq: 392, endFreq: 784, duration: 0.18, gain: 0.15, attack: 0.006 });
+        tone({ type: 'sine', freq: 587.33, endFreq: 1174.66, startOffset: 0.03, duration: 0.18, gain: 0.11 });
+        break;
+      }
+
+      case 'skill_power': {
+        if (throttle('skill_power', 110)) return;
+        [329.63, 440, 659.25, 880].forEach((f, idx) => {
+          tone({ type: idx < 2 ? 'triangle' : 'sine', freq: f, startOffset: idx * 0.048, duration: 0.34, gain: 0.15, attack: 0.008 });
+        });
+        break;
+      }
+
+      case 'enemy_kill': {
+        if (throttle('enemy_kill', 38)) return;
+        const t = nowMs();
+        if (t - lastKillMs < 750) {
+          killStreakStep = Math.min(PENTATONIC_SEMITONES.length - 1, killStreakStep + 1);
+        } else {
+          killStreakStep = 0;
+        }
+        lastKillMs = t;
+        const lift = semiToRatio(PENTATONIC_SEMITONES[killStreakStep]);
+        const big = Boolean(opts.elite || opts.boss);
+        // Punchy pop + ascending pentatonic kill chime for 割草 momentum
+        tone({ type: 'triangle', freq: (big ? 160 : 220) * (0.95 + Math.random() * 0.1), endFreq: 62, duration: big ? 0.16 : 0.085, gain: big ? 0.25 : 0.17, attack: 0.002 });
+        tone({ type: 'sine', freq: 440 * lift, endFreq: 520 * lift, duration: 0.09, gain: 0.11, attack: 0.002 });
+        noise({ duration: big ? 0.11 : 0.055, gain: big ? 0.16 : 0.1, filterType: 'bandpass', freq: 1900 * lift, q: 1.6 });
+        if (opts.boss) {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            tone({ type: 'triangle', freq: f, startOffset: 0.04 + idx * 0.06, duration: 0.4, gain: 0.16 });
+          });
+        }
         break;
       }
 

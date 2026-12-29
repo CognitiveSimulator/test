@@ -12,11 +12,12 @@ import {
   INTERACTABLE_KINDS,
 } from '../core/contracts.js';
 import { DESIGN_TOKENS } from '../theme/design_tokens.js';
+import { spawnSkillVfx } from './skill_vfx.js';
 
 const TWO_PI = Math.PI * 2;
-const MAX_FLOATING_NUMBERS = 28;
-const MAX_PARTICLES = 160;
-const MAX_EFFECTS = 48;
+const MAX_FLOATING_NUMBERS = 36;
+const MAX_PARTICLES = 240;
+const MAX_EFFECTS = 72;
 
 function clamp(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v;
@@ -141,6 +142,9 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
   let shakeIntensity = 0;
   const enemyPrevHp = new Map();
   const enemyHitFlashes = new Map();
+  const enemySquash = new Map();
+  const recentKillTimes = [];
+  let lastStreakCalloutAt = -10;
 
   // Interactive [F] prompt hitbox in CSS-local canvas coordinates
   let activePromptRect = null;
@@ -151,6 +155,12 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
   const particles = [];       // { x, y, vx, vy, r, color, age, ttl, layer }
   const ringEffects = [];     // { x, y, r0, r1, color, fill, lineWidth, age, ttl, layer }
   const slashEffects = [];    // { x, y, angle, arc, radius, color, age, ttl }
+  const slashLines = [];      // { x, y, angle, len, width, color, core, delay, age, ttl, curve }
+  const beamEffects = [];     // { x1, y1, x2, y2, color, core, width, delay, age, ttl, style }
+  const pillarEffects = [];   // { x, y, topOffsetX, height, width, color, core, radius, delay, age, ttl, kind }
+  const glyphEffects = [];    // { x, y, r0, r1, color, secondary, kind, rotation, spin, delay, age, ttl }
+  const deathShards = [];     // { x, y, vx, vy, size, angle, vAng, color, edge, age, ttl }
+  const calloutTexts = [];    // { x, y, text, color, scale, age, ttl }
   const lightningEffects = [];// { points: [{x,y}], color, age, ttl }
   const levelUpBursts = [];   // { x, y, age, ttl }
   const projectileTrails = new Map(); // id -> [{x,y}]
@@ -163,11 +173,20 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     particles.length = 0;
     ringEffects.length = 0;
     slashEffects.length = 0;
+    slashLines.length = 0;
+    beamEffects.length = 0;
+    pillarEffects.length = 0;
+    glyphEffects.length = 0;
+    deathShards.length = 0;
+    calloutTexts.length = 0;
     lightningEffects.length = 0;
     levelUpBursts.length = 0;
     projectileTrails.clear();
     enemyPrevHp.clear();
     enemyHitFlashes.clear();
+    enemySquash.clear();
+    recentKillTimes.length = 0;
+    lastStreakCalloutAt = -10;
     activePromptRect = null;
   }
 
@@ -301,80 +320,327 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     spawnSparkBurst(x, y, C.xpViolet, 10, 125, 'L1');
   }
 
-  function ingestVfxEvents(vfxEvents, player) {
+  function spawnDirectionalSparks(x, y, dirAngle, color, count = 6, speed = 165) {
+    for (let i = 0; i < count; i++) {
+      if (particles.length >= MAX_PARTICLES) particles.shift();
+      const ang = dirAngle + (Math.random() - 0.5) * 1.1;
+      const spd = speed * (0.55 + Math.random() * 0.75);
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: 1.8 + Math.random() * 2.2,
+        color,
+        age: 0,
+        ttl: 0.24 + Math.random() * 0.2,
+        layer: 'L6',
+      });
+    }
+  }
+
+  function spawnDeathShatter(x, y, r, color, elite, boss) {
+    const shards = boss ? 22 : elite ? 13 : 7;
+    const baseSpd = boss ? 240 : elite ? 180 : 135;
+    const edge = boss ? C.bossCrimson : elite ? C.eliteGold : '#E2E8F0';
+    for (let i = 0; i < shards; i++) {
+      if (deathShards.length >= 120) deathShards.shift();
+      const ang = (TWO_PI * i) / shards + (Math.random() - 0.5) * 0.55;
+      const spd = baseSpd * (0.45 + Math.random() * 0.85);
+      deathShards.push({
+        x: x + Math.cos(ang) * (r * 0.3),
+        y: y + Math.sin(ang) * (r * 0.3),
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        size: (boss ? 7 : elite ? 5 : 3.6) + Math.random() * 2.4,
+        angle: Math.random() * TWO_PI,
+        vAng: (Math.random() - 0.5) * 14,
+        color: i % 3 === 0 ? edge : (color || C.enemyHull),
+        edge,
+        age: 0,
+        ttl: (boss ? 0.65 : elite ? 0.48 : 0.36) + Math.random() * 0.14,
+      });
+    }
+    spawnRing(x, y, r * 0.4, r * (boss ? 4.4 : elite ? 3.0 : 2.1), edge, {
+      fill: boss ? C.bossCrimson : elite ? C.eliteGold : null,
+      lineWidth: boss ? 4.5 : elite ? 3.2 : 2.0,
+      ttl: boss ? 0.58 : elite ? 0.36 : 0.24,
+      layer: 'L6',
+    });
+  }
+
+  function spawnCallout(x, y, text, color = C.brassBright, opts = {}) {
+    if (calloutTexts.length >= 10) calloutTexts.shift();
+    calloutTexts.push({
+      x,
+      y,
+      text: String(text),
+      color,
+      scale: opts.scale || 1.0,
+      age: 0,
+      ttl: opts.ttl || 0.72,
+    });
+  }
+
+  function makeSkillVfxApi(allowShake, reducedMotion) {
+    const capMul = reducedMotion ? 0.5 : 1.0;
+    return {
+      slashLine(x, y, angle, len, width, color, core = '#FFFFFF', delay = 0, ttl = 0.24, curve = 0.18) {
+        if (slashLines.length >= MAX_EFFECTS) slashLines.shift();
+        slashLines.push({ x, y, angle, len, width, color, core, delay, age: -delay, ttl, curve });
+      },
+      beam(x1, y1, x2, y2, color, core = '#FFFFFF', width = 3, delay = 0, ttl = 0.18, style = 'lance') {
+        if (beamEffects.length >= MAX_EFFECTS) beamEffects.shift();
+        beamEffects.push({ x1, y1, x2, y2, color, core, width, delay, age: -delay, ttl, style });
+      },
+      pillar(x, y, topOffsetX, height, width, color, core, radius, delay = 0, ttl = 0.48, kind = 'celestial') {
+        if (pillarEffects.length >= 36) pillarEffects.shift();
+        pillarEffects.push({ x, y, topOffsetX, height, width, color, core, radius, delay, age: -delay, ttl, kind });
+      },
+      glyph(x, y, r0, r1, color, secondary, kind, rotation = 0, spin = 2, delay = 0, ttl = 0.44) {
+        if (glyphEffects.length >= 42) glyphEffects.shift();
+        glyphEffects.push({ x, y, r0, r1, color, secondary, kind, rotation, spin, delay, age: -delay, ttl });
+      },
+      ring(x, y, r0, r1, color, opts = {}) {
+        spawnRing(x, y, r0, r1, color, { ...opts, layer: opts.layer || 'L6' });
+      },
+      sparks(x, y, color, count = 8, speed = 120) {
+        spawnSparkBurst(x, y, color, Math.max(3, Math.round(count * capMul)), speed, 'L6');
+      },
+      lightning(points, color = '#38BDF8') {
+        if (!Array.isArray(points) || points.length < 2) return;
+        if (lightningEffects.length >= MAX_EFFECTS) lightningEffects.shift();
+        lightningEffects.push({ points, color, age: 0, ttl: 0.26 });
+      },
+      callout(x, y, text, color, opts = {}) {
+        spawnCallout(x, y, text, color, opts);
+      },
+      shake(amount) {
+        if (!allowShake || reducedMotion) return;
+        shakeIntensity = Math.min(11, Math.max(shakeIntensity, amount));
+      },
+    };
+  }
+
+  function ingestVfxEvents(vfxEvents, player, settings) {
     if (!Array.isArray(vfxEvents) || vfxEvents.length === 0) return;
-    if (seenVfxIds.size > 600) {
+    if (seenVfxIds.size > 900) {
       seenVfxIds.clear();
     }
+
+    const allowShake = settings?.screenShake !== false;
+    const reducedMotion = Boolean(settings?.reducedMotion);
+    const skillApi = makeSkillVfxApi(allowShake, reducedMotion);
 
     for (let i = 0; i < vfxEvents.length; i++) {
       const ev = vfxEvents[i];
       if (!ev) continue;
       const key = ev.id != null
         ? `id:${ev.id}`
-        : `anon:${ev.type || ev.kind}:${Math.round(ev.x || 0)}:${Math.round(ev.y || 0)}:${ev.ts || i}`;
+        : `anon:${ev.kind || ev.type}:${Math.round(ev.x || 0)}:${Math.round(ev.y || 0)}:${ev.ts || i}`;
       if (seenVfxIds.has(key)) continue;
       seenVfxIds.add(key);
 
-      const kind = String(ev.type || ev.kind || '').toLowerCase();
+      // Prefer engine `kind` before compatibility `type` so bespoke card_aoe/card_hit stay distinct
+      const kind = String(ev.kind || ev.type || '').toLowerCase();
       const x = Number.isFinite(ev.x) ? ev.x : (player?.x ?? ARENA_WIDTH / 2);
       const y = Number.isFinite(ev.y) ? ev.y : (player?.y ?? ARENA_HEIGHT / 2);
+
+      // Bespoke per-card VFX (all 59 cards!)
+      if (kind === 'card_cast' || kind === 'card_aoe' || kind === 'card_hit' || kind === 'status_catalyst') {
+        spawnSkillVfx(skillApi, { ...ev, x, y });
+        continue;
+      }
 
       if (kind === 'damage' || kind === 'dmg' || kind === 'crit' || kind === 'hit' || kind === 'floating_text') {
         const isCrit = Boolean(ev.crit || kind === 'crit');
         const val = ev.text != null ? ev.text : (ev.value != null ? Math.round(ev.value) : '');
+        const ex = Number.isFinite(ev.enemyX) ? ev.enemyX : x;
+        const ey = Number.isFinite(ev.enemyY) ? ev.enemyY : y;
+        const track = ev.damageTrack || ev.track || 'physical';
+        const col = ev.color || (
+          isCrit ? C.goldCoin :
+          track === 'magic' ? '#C4B5FD' :
+          track === 'true' ? '#FDE68A' :
+          '#F5EFE4'
+        );
         if (val !== '') {
-          const col = ev.color || (
-            isCrit ? C.goldCoin :
-            ev.damageTrack === 'magic' ? '#C4B5FD' :
-            ev.damageTrack === 'true' ? '#FDE68A' :
-            '#F5EFE4'
-          );
-          spawnFloatingText(x, y - 10, isCrit ? `${val}!` : `${val}`, col, { crit: isCrit });
+          spawnFloatingText(x, y - 8, isCrit ? `${val}!` : `${val}`, col, {
+            crit: isCrit,
+            scale: isCrit ? 1.32 : (Number(val) >= 80 ? 1.12 : 0.96),
+          });
         }
+        // Tactile hit sparks & crit star-flash (skip DoT ticks to avoid visual noise)
+        if (ev.source !== 'dot') {
+          const hitAng = Number.isFinite(ev.fromX) && Number.isFinite(ev.fromY)
+            ? Math.atan2(ey - ev.fromY, ex - ev.fromX)
+            : Math.random() * TWO_PI;
+          if (isCrit) {
+            spawnDirectionalSparks(ex, ey, hitAng, C.goldCoin, reducedMotion ? 4 : 7, 195);
+            spawnRing(ex, ey, 4, 28, C.goldCoin, { lineWidth: 2.2, ttl: 0.2, layer: 'L6' });
+            skillApi.slashLine(ex, ey, hitAng + 0.78, 28, 3.2, C.goldCoin, '#FFFFFF', 0, 0.16, 0);
+            skillApi.slashLine(ex, ey, hitAng - 0.78, 28, 3.2, C.goldCoin, '#FFFFFF', 0, 0.16, 0);
+            if (allowShake && !reducedMotion) shakeIntensity = Math.max(shakeIntensity, 1.4);
+          } else if (particles.length < MAX_PARTICLES - 20) {
+            spawnDirectionalSparks(ex, ey, hitAng, col, reducedMotion ? 2 : 3, 130);
+          }
+        }
+        continue;
+      }
+
+      if (kind === 'enemy_death') {
+        const er = Number(ev.r || ev.radius || 15);
+        spawnDeathShatter(x, y, er, ev.color, Boolean(ev.elite), Boolean(ev.boss));
+        if (ev.boss) {
+          if (allowShake && !reducedMotion) shakeIntensity = Math.max(shakeIntensity, 9.5);
+          spawnCallout(x, y - 36, '首领陨落!', C.brassBright, { scale: 1.35, ttl: 1.2 });
+        } else if (ev.elite) {
+          if (allowShake && !reducedMotion) shakeIntensity = Math.max(shakeIntensity, 3.6);
+        }
+        // Track rapid multi-kill momentum for 割草 satisfaction
+        recentKillTimes.push(animTime);
+        while (recentKillTimes.length > 0 && animTime - recentKillTimes[0] > 0.75) {
+          recentKillTimes.shift();
+        }
+        const streak = recentKillTimes.length;
+        if (streak >= 3 && animTime - lastStreakCalloutAt > 0.45) {
+          lastStreakCalloutAt = animTime;
+          const label = streak >= 8 ? `×${streak} 无双割草!` : streak >= 5 ? `×${streak} 暴爽连斩!` : `×${streak} 连斩!`;
+          const sCol = streak >= 8 ? '#FACC15' : streak >= 5 ? '#FB923C' : '#34D399';
+          spawnCallout(x, y - 22, label, sCol, { scale: streak >= 8 ? 1.24 : streak >= 5 ? 1.12 : 1.0, ttl: 0.78 });
+          if (allowShake && !reducedMotion) {
+            shakeIntensity = Math.max(shakeIntensity, Math.min(5.2, 1.4 + streak * 0.35));
+          }
+        }
+        continue;
+      }
+
+      if (kind === 'summon') {
+        const pts = Array.isArray(ev.spawnPoints) ? ev.spawnPoints : [{ x, y }];
+        for (let k = 0; k < pts.length; k++) {
+          const pt = pts[k];
+          skillApi.pillar(pt.x, pt.y, 0, 120, 18, C.summonMint, '#CCFBF1', 28, k * 0.04, 0.34, 'summon');
+          spawnRing(pt.x, pt.y, 6, 34, C.summonMint, { lineWidth: 2.2, ttl: 0.32, layer: 'L6' });
+        }
+        continue;
+      }
+
+      if (kind === 'command_summons') {
+        const pts = Array.isArray(ev.constructPoints) ? ev.constructPoints : [];
+        spawnRing(x, y, 14, ev.r || 120, C.summonMint, { lineWidth: 2.8, ttl: 0.34, layer: 'L6' });
+        for (let k = 0; k < pts.length; k++) {
+          const cp = pts[k];
+          skillApi.beam(x, y, cp.x, cp.y, C.summonMint, '#ECFDF5', 2.4, 0, 0.22, 'tether');
+          if (Number.isFinite(cp.tx) && Number.isFinite(cp.ty)) {
+            skillApi.beam(cp.x, cp.y, cp.tx, cp.ty, '#F6D98B', '#FFFFFF', 2.6, 0.04, 0.2, 'lance');
+          }
+        }
+        continue;
+      }
+
+      if (kind === 'summon_hit') {
+        if (Number.isFinite(ev.fromX) && Number.isFinite(ev.fromY)) {
+          skillApi.beam(ev.fromX, ev.fromY, x, y, C.summonMint, '#ECFDF5', 2.0, 0, 0.12, 'lance');
+        }
+        spawnSparkBurst(x, y, C.summonMint, 5, 110, 'L6');
+        continue;
+      }
+
+      if (kind === 'charge_all') {
+        spawnRing(x, y, 52, 12, C.brassBright, { lineWidth: 2.4, ttl: 0.3, layer: 'L6' });
+        spawnSparkBurst(x, y, C.brassBright, 6, 85, 'L6');
+        continue;
+      }
+
+      if (kind === 'buff') {
+        spawnRing(x, y, 16, 62, '#FBBF24', { lineWidth: 2.4, ttl: 0.36, layer: 'L6' });
+        continue;
+      }
+
+      if (kind === 'limit_break') {
+        skillApi.pillar(x, y, 0, 300, 40, '#FACC15', '#F43F5E', 110, 0, 0.54, 'ascend');
+        if (ev.delta > 0) spawnCallout(x, y - 42, `力量 +${ev.delta}!`, '#FACC15', { scale: 1.22, ttl: 0.9 });
+        continue;
+      }
+
+      if (kind === 'multicast' || kind === 'echo' || kind === 'echo_ready') {
+        const col = kind === 'multicast' ? C.brassBright : C.xpViolet;
+        spawnRing(x, y, 14, 62, col, { lineWidth: 2.8, ttl: 0.36, layer: 'L6' });
+        if (kind !== 'echo_ready') {
+          spawnCallout(x, y - 28, kind === 'multicast' ? '多重施法!' : '回响连发!', col, { scale: 1.0, ttl: 0.62 });
+        }
+        continue;
+      }
+
+      if (kind === 'status_inject') {
+        spawnRing(x, y, 48, 12, '#A855F7', { lineWidth: 2.8, ttl: 0.4, layer: 'L1' });
+        spawnSparkBurst(x, y, '#FB923C', 8, 95, 'L6');
+        continue;
+      }
+
+      if (kind === 'dodge') {
+        spawnFloatingText(x, y - 18, '闪避', '#BAE6FD', { scale: 0.96, ttl: 0.6 });
+        spawnRing(x, y, 12, 36, '#BAE6FD', { lineWidth: 2, ttl: 0.24, layer: 'L6' });
+        continue;
+      }
+
+      if (kind === 'weapon_fire') {
+        const a = Number.isFinite(ev.angle) ? ev.angle : (player?.aimAngle ?? 0);
+        const mx = x + Math.cos(a) * 18;
+        const my = y + Math.sin(a) * 18;
+        spawnSparkBurst(mx, my, C.brassBright, 3, 75, 'L6');
+        continue;
+      }
+
+      if (kind === 'telegraph_burst') {
+        const rad = ev.r || ev.radius || 90;
+        spawnRing(x, y, rad * 0.25, rad, C.enemyDanger, { fill: C.enemyDanger, lineWidth: 3.4, ttl: 0.34, layer: 'L6' });
+        spawnSparkBurst(x, y, '#FF6B4A', 10, rad * 1.1, 'L6');
         continue;
       }
 
       if (kind === 'heal') {
         const val = ev.value != null ? `+${Math.round(ev.value)}` : (ev.text || '+HP');
         spawnFloatingText(x, y - 14, val, C.hpGreen, { scale: 1.05 });
-        spawnSparkBurst(x, y, C.hpGreen, 5, 65, 'L6');
+        spawnSparkBurst(x, y, C.hpGreen, 6, 75, 'L6');
         continue;
       }
 
-      if (kind === 'shield' || kind === 'shield_block' || kind === 'block') {
-        spawnRing(x, y, 18, 42, C.shieldBlue, { lineWidth: 2.5, ttl: 0.3, layer: 'L6' });
-        if (ev.value != null) {
+      if (kind === 'shield' || kind === 'shield_gain' || kind === 'shield_block' || kind === 'block') {
+        spawnRing(x, y, 16, 44, C.shieldBlue, { lineWidth: 2.6, ttl: 0.3, layer: 'L6' });
+        if (ev.value != null && ev.value > 0) {
           spawnFloatingText(x, y - 16, `+${Math.round(ev.value)}`, C.shieldBlue, { scale: 0.95 });
         }
         continue;
       }
 
-      if (kind === 'slash' || kind === 'melee' || kind === 'swing' || kind === 'weapon_swing') {
+      if (kind === 'slash' || kind === 'melee' || kind === 'melee_arc' || kind === 'swing' || kind === 'weapon_swing') {
         if (slashEffects.length >= MAX_EFFECTS) slashEffects.shift();
         slashEffects.push({
           x,
           y,
           angle: Number.isFinite(ev.angle) ? ev.angle : (player?.aimAngle ?? 0),
-          arc: ((ev.arcDeg || 110) * Math.PI) / 180,
-          radius: ev.radius || ev.rangePx || 92,
+          arc: Number.isFinite(ev.arc) ? ev.arc : (((ev.arcDeg || 125) * Math.PI) / 180),
+          radius: ev.radius || ev.r || ev.rangePx || 125,
           color: ev.color || C.brassBright,
           age: 0,
-          ttl: 0.22,
+          ttl: 0.24,
         });
+        if (allowShake && !reducedMotion) shakeIntensity = Math.max(shakeIntensity, 1.8);
         continue;
       }
 
-      if (kind === 'aoe' || kind === 'burst' || kind === 'explosion' || kind === 'nova' || kind === 'shockwave' || kind === 'ring') {
+      if (kind === 'aoe' || kind === 'aoe_burst' || kind === 'burst' || kind === 'explosion' || kind === 'nova' || kind === 'shockwave' || kind === 'ring') {
         const col = ev.color || '#FB923C';
-        const rad = ev.radius || 110;
+        const rad = ev.radius || ev.r || 110;
         spawnRing(x, y, rad * 0.18, rad, col, {
           fill: col,
-          lineWidth: 3,
+          lineWidth: 3.4,
           ttl: 0.42,
           layer: 'L6',
         });
-        spawnSparkBurst(x, y, col, 10, rad * 1.15, 'L6');
+        spawnSparkBurst(x, y, col, 12, rad * 1.15, 'L6');
+        if (allowShake && !reducedMotion) shakeIntensity = Math.max(shakeIntensity, 2.2);
         continue;
       }
 
@@ -392,15 +658,18 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
             age: 0,
             ttl: 0.28,
           });
+          for (let p = 1; p < pts.length; p++) {
+            spawnSparkBurst(pts[p].x, pts[p].y, '#38BDF8', 5, 110, 'L6');
+          }
         }
         continue;
       }
 
-      if (kind === 'chest_open' || kind === 'interact' || kind === 'loot' || kind === 'shrine') {
+      if (kind === 'chest_open' || kind === 'shrine_win' || kind === 'interact' || kind === 'loot' || kind === 'shrine') {
         const rar = String(ev.rarity || '').toLowerCase();
         const col = rar === 'red' ? '#FB7185' : rar === 'green' ? '#34D399' : C.brassBright;
-        spawnRing(x, y, 12, 76, col, { lineWidth: 3, ttl: 0.55, layer: 'L6' });
-        spawnSparkBurst(x, y, col, 14, 125, 'L6');
+        spawnRing(x, y, 12, 82, col, { fill: col, lineWidth: 3.2, ttl: 0.55, layer: 'L6' });
+        spawnSparkBurst(x, y, col, 16, 135, 'L6');
         if (ev.text) spawnFloatingText(x, y - 24, ev.text, col, { scale: 1.08, ttl: 1.05 });
         continue;
       }
@@ -416,23 +685,22 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
         continue;
       }
 
-      if (kind === 'boss_summon') {
-        spawnRing(x, y, 24, 185, C.enemyDanger, { lineWidth: 4.5, ttl: 0.9, layer: 'L1' });
-        spawnSparkBurst(x, y, C.portalAmber, 16, 170, 'L1');
-        shakeIntensity = Math.max(shakeIntensity, 7);
+      if (kind === 'boss_summon' || kind === 'boss_phase') {
+        spawnRing(x, y, 24, 190, C.enemyDanger, { fill: C.enemyDanger, lineWidth: 4.5, ttl: 0.9, layer: 'L1' });
+        spawnSparkBurst(x, y, C.portalAmber, 18, 175, 'L1');
+        if (allowShake && !reducedMotion) shakeIntensity = Math.max(shakeIntensity, 7.5);
         continue;
       }
 
       if (kind === 'player_hit') {
         screenHitFlash = 0.35;
-        shakeIntensity = Math.max(shakeIntensity, 5);
+        if (allowShake && !reducedMotion) shakeIntensity = Math.max(shakeIntensity, 5);
         spawnSparkBurst(x, y, C.enemyDanger, 8, 120, 'L6');
         continue;
       }
 
-      if (kind === 'card_cast' || kind === 'echo' || kind === 'shuffle') {
-        const col = kind === 'echo' ? C.xpViolet : kind === 'shuffle' ? C.brassBright : C.playerCore;
-        spawnRing(x, y, 14, 54, col, { lineWidth: 2, ttl: 0.32, layer: 'L6' });
+      if (kind === 'shuffle') {
+        spawnRing(x, y, 14, 58, C.brassBright, { lineWidth: 2.2, ttl: 0.34, layer: 'L6' });
       }
     }
   }
@@ -465,6 +733,42 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
       s.age += dt;
       if (s.age >= s.ttl) slashEffects.splice(i, 1);
     }
+    for (let i = slashLines.length - 1; i >= 0; i--) {
+      const s = slashLines[i];
+      s.age += dt;
+      if (s.age >= s.ttl) slashLines.splice(i, 1);
+    }
+    for (let i = beamEffects.length - 1; i >= 0; i--) {
+      const b = beamEffects[i];
+      b.age += dt;
+      if (b.age >= b.ttl) beamEffects.splice(i, 1);
+    }
+    for (let i = pillarEffects.length - 1; i >= 0; i--) {
+      const p = pillarEffects[i];
+      p.age += dt;
+      if (p.age >= p.ttl) pillarEffects.splice(i, 1);
+    }
+    for (let i = glyphEffects.length - 1; i >= 0; i--) {
+      const g = glyphEffects[i];
+      g.age += dt;
+      if (g.age >= g.ttl) glyphEffects.splice(i, 1);
+    }
+    for (let i = deathShards.length - 1; i >= 0; i--) {
+      const d = deathShards[i];
+      d.age += dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.vx *= Math.pow(0.14, dt);
+      d.vy *= Math.pow(0.14, dt);
+      d.angle += d.vAng * dt;
+      if (d.age >= d.ttl) deathShards.splice(i, 1);
+    }
+    for (let i = calloutTexts.length - 1; i >= 0; i--) {
+      const c = calloutTexts[i];
+      c.age += dt;
+      c.y -= 28 * dt;
+      if (c.age >= c.ttl) calloutTexts.splice(i, 1);
+    }
     for (let i = lightningEffects.length - 1; i >= 0; i--) {
       const l = lightningEffects[i];
       l.age += dt;
@@ -480,8 +784,13 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
       if (next <= 0) enemyHitFlashes.delete(eid);
       else enemyHitFlashes.set(eid, next);
     }
+    for (const [eid, rem] of enemySquash.entries()) {
+      const next = rem - dt;
+      if (next <= 0) enemySquash.delete(eid);
+      else enemySquash.set(eid, next);
+    }
     screenHitFlash = Math.max(0, screenHitFlash - dt * 1.4);
-    shakeIntensity = Math.max(0, shakeIntensity - dt * 18);
+    shakeIntensity = Math.max(0, shakeIntensity - dt * 22);
   }
 
   // -------------------------------------------------------------------------
@@ -766,8 +1075,420 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
       ctx.restore();
     }
 
-    // Slashes & Lightning belong strictly on L6 (below enemies & danger telegraphs)
+    // Slashes, Glyphs, Pillars, Beams, Shards & Lightning belong strictly on L6 (below enemies & danger telegraphs)
     if (layerName === 'L6') {
+      // 1. Bespoke Geometric Skill Glyphs
+      for (let i = 0; i < glyphEffects.length; i++) {
+        const g = glyphEffects[i];
+        if (g.age < 0) continue;
+        const t = clamp(g.age / g.ttl, 0, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const rad = lerp(g.r0, g.r1, ease);
+        const alpha = t < 0.72 ? 1 : (1 - t) / 0.28;
+        const rot = g.rotation + g.spin * g.age;
+        ctx.save();
+        ctx.translate(g.x, g.y);
+        ctx.rotate(rot);
+
+        if (g.kind === 'hex_shield') {
+          ctx.globalAlpha = alpha * 0.2;
+          ctx.fillStyle = g.color;
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = (k * Math.PI) / 3;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad;
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = alpha * 0.92;
+          ctx.strokeStyle = g.color;
+          ctx.lineWidth = 3.2 * (1 - t * 0.45);
+          ctx.stroke();
+          ctx.strokeStyle = g.secondary;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = (k * Math.PI) / 3 + Math.PI / 6;
+            const px = Math.cos(a) * rad * 0.72;
+            const py = Math.sin(a) * rad * 0.72;
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        } else if (g.kind === 'star_mandala') {
+          const pts = 8;
+          ctx.globalAlpha = alpha * 0.16;
+          ctx.fillStyle = g.color;
+          ctx.beginPath();
+          for (let k = 0; k < pts * 2; k++) {
+            const a = (k * Math.PI) / pts;
+            const rr = k % 2 === 0 ? rad : rad * 0.48;
+            if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+            else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.strokeStyle = g.color;
+          ctx.lineWidth = 2.6 * (1 - t * 0.4);
+          ctx.stroke();
+          ctx.strokeStyle = g.secondary;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.68, 0, TWO_PI);
+          ctx.stroke();
+        } else if (g.kind === 'boomerang_ring') {
+          ctx.globalAlpha = alpha * 0.92;
+          for (let k = 0; k < 3; k++) {
+            const a0 = (k * TWO_PI) / 3;
+            ctx.strokeStyle = k % 2 === 0 ? g.color : g.secondary;
+            ctx.lineWidth = 6.5 * (1 - t * 0.45);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(0, 0, rad, a0, a0 + 1.15);
+            ctx.stroke();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2.0 * (1 - t * 0.4);
+            ctx.beginPath();
+            ctx.arc(0, 0, rad, a0 + 0.12, a0 + 1.0);
+            ctx.stroke();
+          }
+        } else if (g.kind === 'blade_halo') {
+          ctx.globalAlpha = alpha * 0.92;
+          const n = 8;
+          for (let k = 0; k < n; k++) {
+            const a = (k * TWO_PI) / n;
+            ctx.save();
+            ctx.rotate(a);
+            ctx.translate(rad, 0);
+            ctx.fillStyle = k % 2 === 0 ? g.color : g.secondary;
+            ctx.beginPath();
+            ctx.moveTo(15, 0);
+            ctx.lineTo(-6, -4.5);
+            ctx.lineTo(-2, 0);
+            ctx.lineTo(-6, 4.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+        } else if (g.kind === 'molten_shatter') {
+          ctx.globalAlpha = alpha * 0.88;
+          const wedges = 8;
+          for (let k = 0; k < wedges; k++) {
+            const a = (k * TWO_PI) / wedges;
+            ctx.strokeStyle = k % 2 === 0 ? g.color : g.secondary;
+            ctx.lineWidth = 4.2 * (1 - t * 0.5);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * rad * 0.28, Math.sin(a) * rad * 0.28);
+            ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([10, 8]);
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.82, 0, TWO_PI);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (g.kind === 'jaws') {
+          const snap = t < 0.45 ? t / 0.45 : 1;
+          const gap = lerp(rad * 0.55, 6, snap * snap);
+          ctx.globalAlpha = alpha * 0.95;
+          for (const dir of [-1, 1]) {
+            ctx.save();
+            ctx.scale(1, dir);
+            ctx.strokeStyle = g.color;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(0, gap, rad * 0.62, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.stroke();
+            ctx.fillStyle = '#FFF1F2';
+            for (let f = -2; f <= 2; f++) {
+              const fa = Math.PI * 1.5 + f * 0.14;
+              const fx0 = Math.cos(fa) * rad * 0.62;
+              const fy0 = gap + Math.sin(fa) * rad * 0.62;
+              ctx.beginPath();
+              ctx.moveTo(fx0 - 5, fy0);
+              ctx.lineTo(fx0 + 5, fy0);
+              ctx.lineTo(fx0, fy0 + (f === 0 ? 18 : 13));
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        } else if (g.kind === 'singularity') {
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.fillStyle = 'rgba(15, 5, 34, 0.72)';
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.max(8, rad * 0.45), 0, TWO_PI);
+          ctx.fill();
+          for (let k = 0; k < 10; k++) {
+            const a = (k * TWO_PI) / 10;
+            ctx.strokeStyle = k % 2 === 0 ? g.color : g.secondary;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            ctx.lineTo(Math.cos(a + 0.35) * rad * 0.35, Math.sin(a + 0.35) * rad * 0.35);
+            ctx.stroke();
+          }
+        } else if (g.kind === 'clock_rewind') {
+          ctx.globalAlpha = alpha * 0.88;
+          ctx.strokeStyle = g.color;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, TWO_PI);
+          ctx.stroke();
+          for (let k = 0; k < 12; k++) {
+            const a = (k * TWO_PI) / 12;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * rad * 0.82, Math.sin(a) * rad * 0.82);
+            ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = g.secondary;
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(rad * 0.65, 0);
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -rad * 0.45);
+          ctx.stroke();
+        } else if (g.kind === 'toxic_sigil') {
+          ctx.globalAlpha = alpha * 0.2;
+          ctx.fillStyle = g.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, TWO_PI);
+          ctx.fill();
+          ctx.globalAlpha = alpha * 0.88;
+          ctx.strokeStyle = g.color;
+          ctx.lineWidth = 3;
+          ctx.setLineDash([12, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, TWO_PI);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          for (let k = 0; k < 6; k++) {
+            const a = (k * TWO_PI) / 6;
+            ctx.fillStyle = k % 2 === 0 ? g.color : g.secondary;
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * rad * 0.6, Math.sin(a) * rad * 0.6, 5 + (1 - t) * 4, 0, TWO_PI);
+            ctx.fill();
+          }
+        } else if (g.kind === 'card_swirl') {
+          ctx.globalAlpha = alpha * 0.9;
+          for (let k = 0; k < 4; k++) {
+            const a = (k * TWO_PI) / 4;
+            ctx.save();
+            ctx.rotate(a);
+            ctx.translate(rad, 0);
+            ctx.fillStyle = k % 2 === 0 ? g.color : g.secondary;
+            ctx.strokeStyle = '#FFFBEB';
+            ctx.lineWidth = 1.4;
+            drawRoundedRect(ctx, -6, -9, 12, 18, 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else if (g.kind === 'ember_spiral') {
+          ctx.globalAlpha = alpha * 0.88;
+          for (let k = 0; k < 3; k++) {
+            const a0 = (k * TWO_PI) / 3;
+            ctx.strokeStyle = k % 2 === 0 ? g.color : g.secondary;
+            ctx.lineWidth = 4.2 * (1 - t * 0.45);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(0, 0, rad * (0.65 + k * 0.14), a0, a0 + 1.6);
+            ctx.stroke();
+          }
+        } else if (g.kind === 'prism_shatter') {
+          ctx.globalAlpha = alpha * 0.92;
+          for (let k = 0; k < 6; k++) {
+            const a = (k * TWO_PI) / 6;
+            ctx.save();
+            ctx.rotate(a);
+            ctx.translate(rad, 0);
+            ctx.fillStyle = k % 2 === 0 ? g.color : g.secondary;
+            ctx.beginPath();
+            ctx.moveTo(9, 0);
+            ctx.lineTo(0, -5);
+            ctx.lineTo(-9, 0);
+            ctx.lineTo(0, 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+        } else if (g.kind === 'status_puff') {
+          ctx.globalAlpha = alpha * 0.72;
+          ctx.strokeStyle = g.color;
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([4, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, TWO_PI);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          // power_aura: upward power chevrons & radiant ring
+          ctx.globalAlpha = alpha * 0.88;
+          ctx.strokeStyle = g.color;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.82, 0, TWO_PI);
+          ctx.stroke();
+          ctx.rotate(-rot); // keep chevrons upright
+          ctx.strokeStyle = g.secondary;
+          ctx.lineWidth = 2.6;
+          for (let k = -1; k <= 1; k++) {
+            const cy = -t * 36 + k * 14;
+            ctx.beginPath();
+            ctx.moveTo(-14, cy + 6);
+            ctx.lineTo(0, cy - 6);
+            ctx.lineTo(14, cy + 6);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 2. Sky-to-Ground Pillars / Meteors / Lightning Bolts / Power Ascension Beams
+      for (let i = 0; i < pillarEffects.length; i++) {
+        const p = pillarEffects[i];
+        if (p.age < 0) continue;
+        const t = clamp(p.age / p.ttl, 0, 1);
+        const alpha = 1 - t;
+        ctx.save();
+        if (p.kind === 'meteor') {
+          const dropT = Math.min(1, t / 0.34);
+          const headX = lerp(p.x + p.topOffsetX, p.x, dropT);
+          const headY = lerp(p.y - p.height, p.y, dropT);
+          ctx.globalAlpha = alpha * 0.92;
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = p.width * (1 - t * 0.6);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p.x + p.topOffsetX, p.y - p.height);
+          ctx.lineTo(headX, headY);
+          ctx.stroke();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = p.width * 0.38 * (1 - t * 0.5);
+          ctx.stroke();
+          if (dropT < 1) {
+            ctx.fillStyle = p.core;
+            ctx.beginPath();
+            ctx.arc(headX, headY, p.width * 0.55, 0, TWO_PI);
+            ctx.fill();
+          }
+        } else if (p.kind === 'lightning') {
+          ctx.globalAlpha = alpha;
+          const segs = 6;
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = p.width * 0.55 * (1 - t * 0.5);
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p.x + p.topOffsetX, p.y - p.height);
+          for (let s = 1; s < segs; s++) {
+            const frac = s / segs;
+            const jx = Math.sin(animTime * 110 + i * 9 + s * 5) * 18;
+            ctx.lineTo(lerp(p.x + p.topOffsetX, p.x, frac) + jx, lerp(p.y - p.height, p.y, frac));
+          }
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          // Ground flash ellipse
+          ctx.fillStyle = p.core;
+          ctx.globalAlpha = alpha * 0.4;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, p.radius * (0.4 + t * 0.6), p.radius * 0.35 * (0.4 + t * 0.6), 0, 0, TWO_PI);
+          ctx.fill();
+        } else {
+          // celestial / ascend / summon vertical light column
+          const w = p.width * (p.kind === 'celestial' ? (1 - t * 0.65) : (0.55 + t * 0.55));
+          const grad = ctx.createLinearGradient(p.x, p.y - p.height, p.x, p.y);
+          grad.addColorStop(0, 'rgba(255,255,255,0)');
+          grad.addColorStop(0.45, p.color);
+          grad.addColorStop(1, p.core || '#FFFFFF');
+          ctx.globalAlpha = alpha * (p.kind === 'celestial' ? 0.82 : 0.62);
+          ctx.fillStyle = grad;
+          ctx.fillRect(p.x - w * 0.5, p.y - p.height, w, p.height);
+          ctx.globalAlpha = alpha * 0.92;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(p.x - w * 0.18, p.y - p.height * 0.85, w * 0.36, p.height * 0.85);
+          // Ground flare ellipse
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = alpha * 0.38;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, Math.max(18, w * 0.95), Math.max(8, w * 0.36), 0, 0, TWO_PI);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 3. Targeted Skill Beams / Lances / Homing Volleys / Construct Command Tethers
+      for (let i = 0; i < beamEffects.length; i++) {
+        const b = beamEffects[i];
+        if (b.age < 0) continue;
+        const t = clamp(b.age / b.ttl, 0, 1);
+        const alpha = 1 - t;
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.95;
+        ctx.lineCap = 'round';
+        const drawPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(b.x1, b.y1);
+          if (b.style === 'curve') {
+            const mx = (b.x1 + b.x2) * 0.5;
+            const my = (b.y1 + b.y2) * 0.5;
+            const dx = b.x2 - b.x1;
+            const dy = b.y2 - b.y1;
+            const sign = (i % 2 === 0 ? 1 : -1) * 0.24;
+            ctx.quadraticCurveTo(mx - dy * sign, my + dx * sign, b.x2, b.y2);
+          } else {
+            ctx.lineTo(b.x2, b.y2);
+          }
+        };
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = (b.width * 2.1) * (1 - t * 0.5);
+        drawPath();
+        ctx.stroke();
+        ctx.strokeStyle = b.core;
+        ctx.lineWidth = Math.max(1.2, b.width * 0.75 * (1 - t * 0.4));
+        drawPath();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4. Crisp Blade Slash Lines (single cuts, X-slashes, multi-hit flurries, blade rain!)
+      for (let i = 0; i < slashLines.length; i++) {
+        const s = slashLines[i];
+        if (s.age < 0) continue;
+        const t = clamp(s.age / s.ttl, 0, 1);
+        const alpha = 1 - t;
+        const half = s.len * (0.55 + t * 0.55) * 0.5;
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.angle);
+        ctx.globalAlpha = alpha * 0.95;
+        ctx.lineCap = 'round';
+        const bend = s.curve * s.len;
+        const strokeSlash = (style, lw) => {
+          ctx.strokeStyle = style;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.moveTo(-half, 0);
+          ctx.quadraticCurveTo(0, -bend, half, 0);
+          ctx.stroke();
+        };
+        strokeSlash(s.color, s.width * (1 - t * 0.55));
+        strokeSlash(s.core, Math.max(1.3, s.width * 0.42 * (1 - t * 0.5)));
+        ctx.restore();
+      }
+
+      // 5. Melee Weapon Swing Arcs
       for (let i = 0; i < slashEffects.length; i++) {
         const s = slashEffects[i];
         const t = clamp(s.age / s.ttl, 0, 1);
@@ -776,7 +1497,7 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
         const endA = s.angle + s.arc * 0.5;
         ctx.save();
         ctx.translate(s.x, s.y);
-        ctx.globalAlpha = alpha * 0.28;
+        ctx.globalAlpha = alpha * 0.3;
         ctx.fillStyle = s.color;
         ctx.beginPath();
         ctx.moveTo(0, 0);
@@ -784,12 +1505,40 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
         ctx.closePath();
         ctx.fill();
 
-        ctx.globalAlpha = alpha * 0.92;
+        ctx.globalAlpha = alpha * 0.96;
         ctx.strokeStyle = s.color;
-        ctx.lineWidth = 5 * (1 - t * 0.5);
+        ctx.lineWidth = 7 * (1 - t * 0.5);
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.arc(0, 0, s.radius * (0.94 + t * 0.08), startA, endA);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.4 * (1 - t * 0.4);
+        ctx.beginPath();
+        ctx.arc(0, 0, s.radius * (0.96 + t * 0.08), startA + 0.08, endA - 0.08);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 6. Enemy Death Hull Shatter Shards
+      for (let i = 0; i < deathShards.length; i++) {
+        const d = deathShards[i];
+        const t = clamp(d.age / d.ttl, 0, 1);
+        const sz = d.size * (1 - t * 0.6);
+        ctx.save();
+        ctx.translate(d.x, d.y);
+        ctx.rotate(d.angle);
+        ctx.globalAlpha = 1 - t;
+        ctx.fillStyle = d.color;
+        ctx.strokeStyle = d.edge;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(sz, 0);
+        ctx.lineTo(-sz * 0.7, -sz * 0.65);
+        ctx.lineTo(-sz * 0.5, sz * 0.7);
+        ctx.closePath();
+        ctx.fill();
         ctx.stroke();
         ctx.restore();
       }
@@ -1369,14 +2118,17 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
       const affixes = Array.isArray(e.affixes) ? e.affixes : [];
       const isElite = !isBoss && Boolean(e.isElite || affixes.length > 0);
 
-      // Detect HP drop for crisp hit-flash
+      // Detect HP drop for crisp hit-flash & tactile squash pop
       const eid = e.id != null ? e.id : `e_${i}`;
       const prevHp = enemyPrevHp.get(eid);
       if (prevHp != null && e.hp < prevHp) {
         enemyHitFlashes.set(eid, 0.11);
+        enemySquash.set(eid, 0.12);
       }
       enemyPrevHp.set(eid, e.hp);
       const flashing = (e.hitFlash > 0) || (enemyHitFlashes.get(eid) > 0);
+      const sqRem = enemySquash.get(eid) || 0;
+      const sqT = sqRem > 0 ? clamp(sqRem / 0.12, 0, 1) : 0;
 
       const rawKind = String(e.behavior || e.kind || e.templateId || 'melee').toLowerCase();
       const behavior = isBoss ? 'boss'
@@ -1409,7 +2161,14 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
 
       const hullFill = flashing ? '#FFF7ED' : (e.color || (isBoss ? '#4C1124' : C.enemyHull));
       const hullStroke = flashing ? '#FFFFFF' : (isBoss ? C.bossCrimson : isElite ? C.eliteGold : C.enemyStroke);
-      drawEnemyShape(behavior, r, hullFill, hullStroke, angle);
+      if (sqT > 0) {
+        ctx.save();
+        ctx.scale(1 + sqT * 0.24, 1 - sqT * 0.18);
+        drawEnemyShape(behavior, r, hullFill, hullStroke, angle);
+        ctx.restore();
+      } else {
+        drawEnemyShape(behavior, r, hullFill, hullStroke, angle);
+      }
 
       // Gold crown + affix dots for Elites
       if (isElite) {
@@ -1882,6 +2641,28 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     ctx.restore();
   }
 
+  function drawCalloutTexts() {
+    if (calloutTexts.length === 0) return;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < calloutTexts.length; i++) {
+      const c = calloutTexts[i];
+      const t = clamp(c.age / c.ttl, 0, 1);
+      const alpha = t < 0.62 ? 1 : (1 - t) / 0.38;
+      const pop = t < 0.16 ? lerp(0.65, 1.18, t / 0.16) : lerp(1.18, 1.0, Math.min(1, (t - 0.16) / 0.2));
+      const fontSize = Math.round(15 * c.scale * pop);
+      ctx.globalAlpha = clamp(alpha, 0, 1);
+      ctx.font = `900 ${fontSize}px "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif`;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(9, 12, 22, 0.92)';
+      ctx.strokeText(c.text, c.x, c.y);
+      ctx.fillStyle = c.color;
+      ctx.fillText(c.text, c.x, c.y);
+    }
+    ctx.restore();
+  }
+
   function drawLevelUpBursts(player) {
     if (levelUpBursts.length === 0) return;
     for (let i = 0; i < levelUpBursts.length; i++) {
@@ -2202,7 +2983,7 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     lastSeenPortalState = pState;
 
     // Ingest engine VFX events & advance local animation pools
-    if (combat?.vfxEvents) ingestVfxEvents(combat.vfxEvents, player);
+    if (combat?.vfxEvents) ingestVfxEvents(combat.vfxEvents, player, state?.settings);
     stepLocalVfx(dt);
 
     // Smooth camera centered on player, clamped inside arena bounds
@@ -2273,6 +3054,7 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     drawCentralTeleporter(portal, combat);
     drawVfxLayer('L1');
     drawPlayerHitboxDot(player);
+    drawCalloutTexts();
     drawLevelUpBursts(player);
 
     ctx.restore(); // End world-space

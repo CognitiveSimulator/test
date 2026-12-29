@@ -135,14 +135,34 @@ export const STAGE_TABLE = Object.freeze([
 ]);
 
 export const DIFFICULTY_PRESETS = Object.freeze([
-  { id: 1, name: '星尘 · 启程', enemyHpMult: 1.00, enemyDmgMult: 1.00, eliteChance: 0.08, desc: '标准难度，熟悉四牌堆循环与地图开箱节奏' },
-  { id: 2, name: '星蚀 · 进阶', enemyHpMult: 1.25, enemyDmgMult: 1.20, eliteChance: 0.14, desc: '精英与状态干扰牌更频繁，考验卡组厚度与容错' },
-  { id: 3, name: '深渊 · 灾变', enemyHpMult: 1.55, enemyDmgMult: 1.45, eliteChance: 0.22, desc: '高压时间曲线，必须精准压缩时间与堆叠乘区' },
+  { id: 1, name: '星尘 · 启程', enemyHpMult: 1.00, enemyDmgMult: 1.00, enemyCountMult: 1.00, spawnRateMult: 1.00, killGoalMult: 1.00, eliteChance: 0.08, desc: '标准难度，熟悉四牌堆循环与地图开箱节奏' },
+  { id: 2, name: '星蚀 · 进阶', enemyHpMult: 1.25, enemyDmgMult: 1.20, enemyCountMult: 1.40, spawnRateMult: 1.35, killGoalMult: 1.20, eliteChance: 0.14, desc: '怪群 +40%、刷怪提速，精英与状态干扰牌更频繁' },
+  { id: 3, name: '深渊 · 灾变', enemyHpMult: 1.55, enemyDmgMult: 1.45, enemyCountMult: 1.85, spawnRateMult: 1.75, killGoalMult: 1.45, eliteChance: 0.22, desc: '海量兽潮（+85% 怪群）与高压时间曲线，极致割草挑战' },
 ]);
 
 // Pure shared formulas
 export function computeDifficultyCoeff(baseDiff, elapsedCombatSec) {
   return baseDiff + elapsedCombatSec / 300;
+}
+
+export function computeEnemyCap(baseCap, difficulty, difficultyCoeff) {
+  const idx = Math.max(0, Math.min(DIFFICULTY_PRESETS.length - 1, (Number(difficulty) || 1) - 1));
+  const preset = DIFFICULTY_PRESETS[idx];
+  const baseMult = preset.enemyCountMult ?? 1;
+  const timeExtra = Math.max(0, (Number(difficultyCoeff) || Number(difficulty) || 1) - (Number(difficulty) || 1));
+  const timeMult = 1 + Math.min(0.85, timeExtra * 0.35);
+  return Math.min(90, Math.max(baseCap, Math.round(baseCap * baseMult * timeMult)));
+}
+
+export function computeSpawnParams(difficulty, difficultyCoeff) {
+  const idx = Math.max(0, Math.min(DIFFICULTY_PRESETS.length - 1, (Number(difficulty) || 1) - 1));
+  const preset = DIFFICULTY_PRESETS[idx];
+  const rateMult = preset.spawnRateMult ?? 1;
+  const timeExtra = Math.max(0, (Number(difficultyCoeff) || Number(difficulty) || 1) - (Number(difficulty) || 1));
+  const totalRate = rateMult * (1 + Math.min(1.0, timeExtra * 0.4));
+  const intervalSec = Math.max(0.18, 0.5 / totalRate);
+  const batchSize = totalRate >= 2.2 ? 3 : totalRate >= 1.45 ? 2 : 1;
+  return { intervalSec, batchSize, totalRate };
 }
 
 export function computeInteractablePrice(baseCost, difficultyCoeff, shrineUses = 0) {

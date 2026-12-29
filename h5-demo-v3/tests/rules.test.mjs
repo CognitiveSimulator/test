@@ -11,9 +11,11 @@ import { fileURLToPath } from 'node:url';
 import { DATA_REGISTRY } from '../src/data/index.js';
 import { createGameController } from '../src/engine/index.js';
 import { createMemoryStorage } from '../src/engine/save.js';
+import { SKILL_VFX_MAP, spawnSkillVfx } from '../src/render/skill_vfx.js';
 import {
   BASE_PLAYER_STATS,
   CARD_TYPES,
+  DIFFICULTY_PRESETS,
   ITEM_RARITIES,
   INTERACTABLE_KINDS,
   PORTAL_STATES,
@@ -30,6 +32,8 @@ import {
   SYNERGY_TAGS,
   isPureOffensiveCard,
   computeDifficultyCoeff,
+  computeEnemyCap,
+  computeSpawnParams,
   computeInteractablePrice,
   computeLevelBonuses,
   computeHyperbolicStack,
@@ -1600,6 +1604,101 @@ test('All 59 cards use exact 50-multiple energyCost (base & +) anchored at 150; 
     const content = fs.readFileSync(path.join(engineDir, fname), 'utf8');
     assert.ok(!/\bkillGrowth\b/.test(content), `Found dead killGrowth reference in src/engine/${fname}`);
   }
+});
+
+// =========================================================================
+// 13. PER-SKILL VFX COVERAGE & DIFFICULTY-SCALED ENEMY COUNT
+// =========================================================================
+console.log('\n[13] Per-Skill VFX Coverage & Difficulty-Scaled Enemy Count');
+
+test('All 59 cards have bespoke SKILL_VFX_MAP entries and produce visual primitives on cast', () => {
+  for (const card of DATA_REGISTRY.cards) {
+    const spec = SKILL_VFX_MAP[card.id];
+    assert.ok(spec, `Card ${card.id} (${card.name}) MUST have an explicit entry in SKILL_VFX_MAP`);
+    assert.ok(typeof spec.motif === 'string' && spec.motif.length > 0, `${card.id} must define motif`);
+    assert.ok(typeof spec.color === 'string' && spec.color.startsWith('#'), `${card.id} must define hex color`);
+    assert.ok(typeof spec.secondary === 'string' && spec.secondary.startsWith('#'), `${card.id} must define secondary color`);
+    assert.ok(typeof spec.sfx === 'string' && spec.sfx.length > 0, `${card.id} must define sfx`);
+
+    let drawn = 0;
+    const mockApi = {
+      slashLine: () => { drawn += 1; },
+      beam: () => { drawn += 1; },
+      pillar: () => { drawn += 1; },
+      glyph: () => { drawn += 1; },
+      ring: () => { drawn += 1; },
+      sparks: () => { drawn += 1; },
+      lightning: () => { drawn += 1; },
+      callout: () => {},
+      shake: () => {},
+    };
+    spawnSkillVfx(mockApi, {
+      cardId: card.id,
+      cardName: card.name,
+      cardType: card.cardType,
+      archetype: card.archetype,
+      x: 820,
+      y: 520,
+      fromX: 720,
+      fromY: 520,
+      r: 160,
+      hits: 3,
+      targets: [{ x: 820, y: 520 }],
+    });
+    assert.ok(drawn >= 2, `${card.id} (${spec.motif}) must emit at least 2 visual primitives, got ${drawn}`);
+  }
+
+  // Verify live engine emits card-specific VFX events with cardId for attack, skill, power & status cards
+  const { ctl } = makeCtl();
+  ctl.startNewRun({ heroId: 'hero_astra', seed: 3101 });
+  const c = ctl.getState().combat;
+  ctl.debug.spawnEnemy('tank_golem', { x: c.player.x + 80, y: c.player.y });
+  const seenSkillVfx = [];
+  for (let f = 0; f < 720; f += 1) {
+    ctl.debug.setHp(9999);
+    ctl.stepFrame(1 / 60, { manualCastPressed: f % 60 === 0 });
+    for (const ev of ctl.getState().combat.vfxEvents || []) {
+      if (['card_cast', 'card_aoe', 'card_hit', 'status_catalyst'].includes(ev.kind) && ev.cardId) {
+        seenSkillVfx.push(ev);
+      }
+    }
+  }
+  assert.ok(seenSkillVfx.length >= 4, `Expected multiple card-specific VFX events during combat, got ${seenSkillVfx.length}`);
+});
+
+test('Enemy count, cap, initial wave, and spawn speed strictly scale up with difficulty and time', () => {
+  assert.ok(DIFFICULTY_PRESETS[0].enemyCountMult < DIFFICULTY_PRESETS[1].enemyCountMult);
+  assert.ok(DIFFICULTY_PRESETS[1].enemyCountMult < DIFFICULTY_PRESETS[2].enemyCountMult);
+
+  const cap1 = computeEnemyCap(12, 1, 1);
+  const cap2 = computeEnemyCap(12, 2, 2);
+  const cap3 = computeEnemyCap(12, 3, 3);
+  assert.ok(cap1 < cap2 && cap2 < cap3, `Expected cap1(${cap1}) < cap2(${cap2}) < cap3(${cap3})`);
+  assert.ok(computeEnemyCap(12, 1, 2.5) > cap1, 'Enemy cap must also grow as time difficulty D rises');
+
+  const sp1 = computeSpawnParams(1, 1);
+  const sp2 = computeSpawnParams(2, 2);
+  const sp3 = computeSpawnParams(3, 3);
+  assert.ok(sp1.intervalSec > sp2.intervalSec && sp2.intervalSec > sp3.intervalSec, 'Spawn interval must tighten on higher difficulties');
+  assert.ok(sp3.batchSize >= 2, 'Highest difficulty should spawn enemies in denser packs');
+
+  // Verify live combat stage 1 spawns more enemies at D3 than D1
+  const counts = [];
+  for (const diff of [1, 2, 3]) {
+    const { ctl } = makeCtl();
+    ctl.startNewRun({ heroId: 'hero_astra', difficulty: diff, seed: 4242 });
+    const initialCount = ctl.getState().combat.enemies.length;
+    const initialCap = ctl.getState().combat.enemyCap;
+    // Let enemies spawn for 8 seconds (move player away / keep HP full)
+    for (let f = 0; f < 480; f += 1) {
+      ctl.debug.setHp(9999);
+      ctl.stepFrame(1 / 60, {});
+    }
+    counts.push({ diff, initialCount, initialCap, after8s: ctl.getState().combat.enemies.length, killGoal: ctl.getState().combat.killGoal });
+  }
+  assert.ok(counts[0].initialCap < counts[1].initialCap && counts[1].initialCap < counts[2].initialCap, 'Live combat enemyCap must increase across D1 < D2 < D3');
+  assert.ok(counts[0].initialCount < counts[1].initialCount && counts[1].initialCount < counts[2].initialCount, 'Initial wave size must increase across D1 < D2 < D3');
+  assert.ok(counts[2].after8s > counts[0].after8s, `D3 (${counts[2].after8s}) must field more enemies than D1 (${counts[0].after8s})`);
 });
 
 console.log(`\n=== Summary: ${passed} passed, ${failed} failed ===`);

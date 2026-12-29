@@ -385,11 +385,25 @@ export function castSlot(W, idx) {
 
   const anchorPos = { x: c.player.x, y: c.player.y };
   const echoAvailable = isStatus ? 0 : ds.echoQueue; // echoes queued BEFORE this card resolves
-  if (!isStatus) {
+  if (isStatus) {
+    W.pushVfx({
+      kind: 'card_cast',
+      cardId: inst.cardId,
+      cardName: spec.name,
+      cardType: spec.cardType,
+      archetype: spec.archetype,
+      upgraded: !!inst.upgraded,
+      exhaust: true,
+      x: c.player.x,
+      y: c.player.y,
+      fromX: c.player.x,
+      fromY: c.player.y,
+    });
+  } else {
     executeCardEffects(W, spec, { depth: 0, powerEntry, inst, anchorPos, slotIndex: idx });
     // Multicast (stat) – one free extra execution
     if (W.rng.deck.chance(getStat(W, 'multicastChancePct'))) {
-      W.pushVfx({ kind: 'multicast', x: c.player.x, y: c.player.y, cardId: inst.cardId });
+      W.pushVfx({ kind: 'multicast', x: c.player.x, y: c.player.y, cardId: inst.cardId, cardName: spec.name });
       executeCardEffects(W, spec, { depth: 1, powerEntry, inst, anchorPos, slotIndex: idx, echo: true });
     }
   }
@@ -460,7 +474,20 @@ function triggerOnExhaustedHook(W, inst, spec, anchorPos) {
     if (W.emitPulse) {
       W.emitPulse({ sourceKind: 'card', sourceId: inst.cardId, name: spec.name, label: `${spec.name} · 消耗触发`, event: 'onExhausted' });
     }
-    executeEffectsList(W, spec.onExhausted, spec, { depth: W.rt.hookDepth, inst, anchorPos });
+    W.pushVfx({
+      kind: 'card_cast',
+      cardId: inst.cardId,
+      cardName: spec.name,
+      cardType: spec.cardType,
+      archetype: spec.archetype,
+      upgraded: !!inst.upgraded,
+      hookKind: 'onExhausted',
+      x: anchorPos.x,
+      y: anchorPos.y,
+      fromX: anchorPos.x,
+      fromY: anchorPos.y,
+    });
+    executeEffectsList(W, spec.onExhausted, spec, { depth: W.rt.hookDepth, inst, anchorPos, hookKind: 'onExhausted' });
   } finally {
     W.rt.hookDepth -= 1;
   }
@@ -474,7 +501,20 @@ function triggerOnDiscardedHook(W, inst, spec, anchorPos) {
     if (W.emitPulse) {
       W.emitPulse({ sourceKind: 'card', sourceId: inst.cardId, name: spec.name, label: `${spec.name} · 弃牌触发`, event: 'onDiscarded' });
     }
-    executeEffectsList(W, spec.onDiscarded, spec, { depth: W.rt.hookDepth, inst, anchorPos });
+    W.pushVfx({
+      kind: 'card_cast',
+      cardId: inst.cardId,
+      cardName: spec.name,
+      cardType: spec.cardType,
+      archetype: spec.archetype,
+      upgraded: !!inst.upgraded,
+      hookKind: 'onDiscarded',
+      x: anchorPos.x,
+      y: anchorPos.y,
+      fromX: anchorPos.x,
+      fromY: anchorPos.y,
+    });
+    executeEffectsList(W, spec.onDiscarded, spec, { depth: W.rt.hookDepth, inst, anchorPos, hookKind: 'onDiscarded' });
   } finally {
     W.rt.hookDepth -= 1;
   }
@@ -761,18 +801,10 @@ function effectDamage(W, effect, ctx) {
   const radius = effect.radius ? effect.radius * (1 + getStat(W, 'areaSizePct')) : 0;
   const track = effect.damageTrack || 'physical';
 
-  W.pushVfx({
-    kind: radius ? 'card_aoe' : 'card_hit',
-    x: anchor.x,
-    y: anchor.y,
-    fromX: c.player.x,
-    fromY: c.player.y,
-    r: radius || 0,
-    track,
-    cardId: ctx.inst ? ctx.inst.cardId : undefined,
-    castAnchor: ctx.spec ? ctx.spec.castAnchor : undefined,
-    hits,
-  });
+  const hitTargetPts = [];
+  const seenPtIds = new Set();
+  let consumeBurst = false;
+  let totalHitCount = 0;
 
   for (let h = 0; h < hits; h += 1) {
     let targets;
@@ -794,6 +826,11 @@ function effectDamage(W, effect, ctx) {
       }
     }
     for (const t of targets) {
+      if (!seenPtIds.has(t.id) && hitTargetPts.length < 14) {
+        seenPtIds.add(t.id);
+        hitTargetPts.push({ x: t.x, y: t.y });
+      }
+      totalHitCount += 1;
       let amount = baseAmount;
       if (effect.bonusIfStatus && statusStacks(t, effect.bonusIfStatus.id) > 0) {
         amount += scale * (effect.bonusIfStatus.coeff || 0);
@@ -803,15 +840,43 @@ function effectDamage(W, effect, ctx) {
         const st = statusStacks(t, effect.consumeStatus.id);
         if (st > 0) {
           consumeExtra = st * scale * (effect.consumeStatus.coeffPerStack || 0);
+          consumeBurst = true;
           delete t.statuses[effect.consumeStatus.id];
         }
       }
       if (effect.status && effect.status.id) applyStatus(W, t, effect.status.id, effect.status.stacks || 1);
-      dealDamage(W, t, { amount, track, kind: 'skill', source: cardId || 'card', sourceCardUid: cardUid, sourceCardId: cardId });
+      dealDamage(W, t, { amount, track, kind: 'skill', source: cardId || 'card', sourceCardUid: cardUid, sourceCardId: cardId, fromX: c.player.x, fromY: c.player.y });
       if (consumeExtra > 0 && !t.dead) {
-        dealDamage(W, t, { amount: consumeExtra, track: 'true', kind: 'skill', canCrit: false, source: cardId || 'card', sourceCardUid: cardUid, sourceCardId: cardId });
+        dealDamage(W, t, { amount: consumeExtra, track: 'true', kind: 'skill', canCrit: false, source: cardId || 'card', sourceCardUid: cardUid, sourceCardId: cardId, fromX: c.player.x, fromY: c.player.y });
       }
     }
+  }
+
+  if (!ctx._cardVfxDone) {
+    ctx._cardVfxDone = true;
+    W.pushVfx({
+      kind: radius ? 'card_aoe' : 'card_hit',
+      x: anchor.x,
+      y: anchor.y,
+      fromX: c.player.x,
+      fromY: c.player.y,
+      r: radius || 0,
+      track,
+      cardId: ctx.inst ? ctx.inst.cardId : undefined,
+      cardName: ctx.spec ? ctx.spec.name : undefined,
+      cardType: ctx.spec ? ctx.spec.cardType : undefined,
+      archetype: ctx.spec ? ctx.spec.archetype : undefined,
+      upgraded: ctx.inst ? !!ctx.inst.upgraded : false,
+      manual: Boolean(ctx.spec && ctx.spec.manual),
+      exhaust: Boolean(ctx.spec && ctx.spec.exhaust),
+      echo: !!ctx.echo,
+      hookKind: ctx.hookKind || null,
+      castAnchor: ctx.spec ? ctx.spec.castAnchor : undefined,
+      hits,
+      hitCount: totalHitCount,
+      targets: hitTargetPts,
+      consumeBurst,
+    });
   }
 }
 
@@ -828,6 +893,7 @@ function effectSummon(W, effect, ctx) {
     orbit_shield: { intervalSec: 0, rangePx: 64, scaleStat: 'spellPower', coeff: 0 },
     orbit_blade: { intervalSec: 0.45, rangePx: 84, scaleStat: 'attackPower', coeff: 0.8 },
   }[kind] || { intervalSec: 0.8, rangePx: 260, scaleStat: 'spellPower', coeff: 0.8 };
+  const spawnPoints = [];
   for (let k = 0; k < count; k += 1) {
     const ang = W.rng.combat.range(0, Math.PI * 2);
     const orbitR = effect.rangePx || defaults.rangePx;
@@ -853,6 +919,7 @@ function effectSummon(W, effect, ctx) {
       hitCd: {},
       targetId: null,
     };
+    spawnPoints.push({ x: cons.x, y: cons.y });
     c.constructs.push(cons);
     // Enforce maxCount per kind: drop oldest
     const same = c.constructs.filter((x) => x.kind === kind);
@@ -869,7 +936,16 @@ function effectSummon(W, effect, ctx) {
     });
   }
   if (c.deckState && c.deckState.counters) c.deckState.counters.activeSummons = c.constructs.length;
-  W.pushVfx({ kind: 'summon', x: c.player.x, y: c.player.y, summonKind: kind, count });
+  W.pushVfx({
+    kind: 'summon',
+    x: c.player.x,
+    y: c.player.y,
+    summonKind: kind,
+    count,
+    cardId: ctx.inst ? ctx.inst.cardId : undefined,
+    cardName: ctx.spec ? ctx.spec.name : undefined,
+    spawnPoints,
+  });
 }
 
 function effectApplyPower(W, effect, ctx) {
@@ -918,14 +994,33 @@ function effectMultiplyStatus(W, effect, ctx) {
   const def = STATUS_DEFS[statusId] || { durationSec: 4, maxStacks: 40 };
   const cap = Math.max(def.maxStacks * 3, 120);
   let affected = 0;
+  const affectedPoints = [];
   for (const t of targets) {
     const st = t.statuses && t.statuses[statusId];
     if (!st || !(st.stacks > 0)) continue;
     st.stacks = Math.min(cap, Math.round(st.stacks * mult));
     st.t = Math.max(st.t, def.durationSec);
     affected += 1;
+    if (affectedPoints.length < 14) affectedPoints.push({ x: t.x, y: t.y });
   }
-  W.pushVfx({ kind: 'card_aoe', x: anchor.x, y: anchor.y, r: radius || 120, track: 'magic', color: '#F43F5E', cardId: ctx.inst ? ctx.inst.cardId : undefined });
+  if (!ctx._cardVfxDone) {
+    ctx._cardVfxDone = true;
+    W.pushVfx({
+      kind: 'status_catalyst',
+      x: anchor.x,
+      y: anchor.y,
+      fromX: c.player.x,
+      fromY: c.player.y,
+      r: radius || 120,
+      track: 'magic',
+      statusId,
+      mult,
+      affected,
+      targets: affectedPoints,
+      cardId: ctx.inst ? ctx.inst.cardId : undefined,
+      cardName: ctx.spec ? ctx.spec.name : undefined,
+    });
+  }
   if (affected > 0 && W.emitPulse) {
     W.emitPulse({
       sourceKind: 'card',
@@ -939,7 +1034,28 @@ function effectMultiplyStatus(W, effect, ctx) {
 
 export function executeCardEffects(W, spec, ctx) {
   if (!spec || ctx.depth > MAX_RECURSION_DEPTH) return;
-  executeEffectsList(W, spec.effects || [], spec, ctx);
+  const c = W.state.combat;
+  const effects = spec.effects || [];
+  const hasDamage = effects.some((e) => e && e.type === 'damage');
+  const hasCatalyst = effects.some((e) => e && e.type === 'multiplyStatus');
+  if (c && c.player && !hasDamage && !hasCatalyst) {
+    W.pushVfx({
+      kind: 'card_cast',
+      cardId: ctx.inst ? ctx.inst.cardId : spec.id,
+      cardName: spec.name,
+      cardType: spec.cardType,
+      archetype: spec.archetype,
+      upgraded: ctx.inst ? !!ctx.inst.upgraded : false,
+      manual: !!spec.manual,
+      exhaust: !!spec.exhaust,
+      echo: !!ctx.echo,
+      x: c.player.x,
+      y: c.player.y,
+      fromX: c.player.x,
+      fromY: c.player.y,
+    });
+  }
+  executeEffectsList(W, effects, spec, ctx);
 }
 
 export function executeEffectsList(W, effects, spec, ctx) {
@@ -1090,6 +1206,7 @@ export function executeEffectsList(W, effects, spec, ctx) {
       case 'doubleStat': {
         const stat = effect.stat === 'dexterity' ? 'dexterity' : 'strength';
         const cur = Math.max(0, Math.round(getStat(W, stat)));
+        W.pushVfx({ kind: 'limit_break', x: c.player.x, y: c.player.y, stat, delta: cur, cardId: spec ? spec.id : undefined });
         if (cur > 0 && ds.counters) {
           if (stat === 'strength') ds.counters.stageStrengthBonus = (ds.counters.stageStrengthBonus || 0) + cur;
           else ds.counters.stageDexterityBonus = (ds.counters.stageDexterityBonus || 0) + cur;

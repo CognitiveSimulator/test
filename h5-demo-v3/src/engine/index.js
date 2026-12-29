@@ -197,7 +197,7 @@ export function createGameController({ data, storage, nowFn } = {}) {
       if (out.arcDeg == null && out.arc != null) out.arcDeg = Math.round((out.arc * 180) / Math.PI);
       if (out.type == null) {
         if (out.kind === 'melee_arc') out.type = 'slash';
-        else if (out.kind === 'card_aoe' || out.kind === 'aoe_burst') out.type = 'aoe';
+        else if (out.kind === 'aoe_burst') out.type = 'aoe';
         else if (out.kind === 'shield_gain') out.type = 'shield';
         else out.type = out.kind;
       }

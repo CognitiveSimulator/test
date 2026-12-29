@@ -61,6 +61,18 @@ const SKELETON = `
 <div class="toast-stack" data-r="toasts"></div>
 <div class="key-hint">WASD/方向键 移动 · <kbd>F</kbd> 交互<br/><kbd>Shift</kbd>/右键 释蓄势 · <kbd>Space</kbd> 暂停</div>
 
+<div class="touch-joy hidden" data-r="touchJoy" aria-hidden="true">
+  <div class="touch-joy-ring"><div class="touch-joy-knob" data-r="touchKnob"></div></div>
+</div>
+<div class="touch-actions" data-r="touchActions">
+  <button type="button" class="touch-btn touch-manual dim" data-act="touch-manual" data-r="touchManual" aria-label="释放蓄势">
+    <span class="tb-ico">⚡</span><span class="tb-lbl" data-r="touchManualLbl">蓄势</span><span class="tb-badge hidden" data-r="touchManualBadge">0</span>
+  </button>
+  <button type="button" class="touch-btn touch-interact dim" data-act="touch-interact" data-r="touchInteract" aria-label="交互">
+    <span class="tb-ico">F</span><span class="tb-lbl" data-r="touchInteractLbl">交互</span>
+  </button>
+</div>
+
 <div class="hand-bar">
   <button class="pile-btn pile-draw" data-act="pile-open" data-pile="draw" data-r="drawBtn"><span class="pile-ico">▤</span><span class="pile-name">抽牌堆</span><span class="pile-n" data-r="drawN">(0)</span></button>
   <div class="hand-slots" data-r="slots"></div>
@@ -313,10 +325,11 @@ export function createCombatHud(root) {
       lastItems = Object.fromEntries(items.map((i) => [i.id, i.n]));
     }
 
-    // Live temporary buffs + Synergy pulses & stage counters + Combat SFX
+    // Live temporary buffs + Synergy pulses & stage counters + Combat SFX + Touch Buttons
     updateBuffs(c);
     updateSynergy(c, ds);
     playCombatVfxAudio(c);
+    updateTouchActions(c, ds);
 
     for (const t of st.toasts || []) {
       if (!t || /item|level/i.test(t.kind || '')) continue;
@@ -332,6 +345,46 @@ export function createCombatHud(root) {
     }
 
     updateHand(c, ds, run);
+  }
+
+  function updateTouchActions(c, ds) {
+    if (!r.touchInteract || !r.touchManual) return;
+    // 1. Interact button reflects live proximity prompt
+    const pr = c.prompt;
+    const canAct = Boolean(pr && pr.actionable);
+    const afford = Boolean(pr && pr.affordable);
+    r.touchInteract.classList.toggle('dim', !canAct);
+    r.touchInteract.classList.toggle('ready', canAct && afford);
+    r.touchInteract.classList.toggle('warn', canAct && !afford);
+    let lbl = '交互';
+    if (canAct) {
+      if (pr.kind === 'portal') lbl = pr.state === 'summon_ready' ? '召唤首领' : '穿越星门';
+      else lbl = pr.price > 0 ? `${pr.price}g 开启` : '开启';
+    }
+    setText('touchInteractLbl', lbl);
+
+    // 2. Manual cast button reflects count of manual_ready slots
+    const slots = Array.isArray(ds.handSlots) ? ds.handSlots : [];
+    let readyN = 0;
+    for (let i = 0; i < slots.length; i++) {
+      if (slots[i] && slots[i].readyState === 'manual_ready') readyN += 1;
+    }
+    r.touchManual.classList.toggle('dim', readyN === 0);
+    r.touchManual.classList.toggle('ready', readyN > 0);
+    setText('touchManualLbl', readyN > 0 ? '释蓄势' : '蓄势');
+    if (r.touchManualBadge) {
+      r.touchManualBadge.classList.toggle('hidden', readyN <= 0);
+      setText('touchManualBadge', String(readyN));
+    }
+  }
+
+  function setJoystick(active, ox, oy, dx, dy) {
+    if (!r.touchJoy || !r.touchKnob) return;
+    r.touchJoy.classList.toggle('hidden', !active);
+    if (!active) return;
+    r.touchJoy.style.left = `${ox}px`;
+    r.touchJoy.style.top = `${oy}px`;
+    r.touchKnob.style.transform = `translate(${dx}px, ${dy}px)`;
   }
 
   function playCombatVfxAudio(c) {
@@ -573,6 +626,7 @@ export function createCombatHud(root) {
       r.synPanel.classList.add('hidden');
       r.exhaustCd.textContent = '';
       r.exhaustCd.classList.add('hidden');
+      if (r.touchJoy) r.touchJoy.classList.add('hidden');
     }
     prevSlots = []; prevCounts = null; lastItems = null; lastLevel = null; lastFlightId = -1; lastPulseId = -1; lastAudioVfxId = -1;
     itemSig = ''; powerSig = ''; heroKey = ''; buffSig = ''; counterSig = '';
@@ -581,10 +635,16 @@ export function createCombatHud(root) {
     seenToasts.clear();
   }
 
-  return { update, hide };
+  return { update, hide, setJoystick };
 }
 
 export function registerHudActions() {
+  on('touch-interact', () => { if (typeof ctx.triggerInteract === 'function') ctx.triggerInteract(); });
+  on('touch-manual', () => {
+    const st = ctx.ctl.getState();
+    if (st.screen !== 'combat' || st.combat?.paused || st.combat?.pendingPauseChoice) return;
+    if (typeof ctx.ctl.triggerManualCard === 'function') ctx.ctl.triggerManualCard();
+  });
   on('toggle-pause', () => ctx.ctl.togglePause());
   on('cycle-speed', () => {
     const cur = ctx.ctl.getState().combat?.speed || 1;

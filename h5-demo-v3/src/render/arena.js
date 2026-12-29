@@ -125,6 +125,16 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
   let cssW = (canvas && canvas.clientWidth) || 1280;
   let cssH = (canvas && canvas.clientHeight) || 720;
   let dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+  let viewZoom = 1;
+
+  function updateViewZoom() {
+    if (cssW >= 620 && cssH >= 520) {
+      viewZoom = 1;
+    } else {
+      viewZoom = clamp(Math.min(cssW / 620, cssH / 520), 0.58, 1);
+    }
+  }
+  updateViewZoom();
 
   let camX = ARENA_WIDTH / 2;
   let camY = ARENA_HEIGHT / 2;
@@ -194,6 +204,7 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     cssW = Math.max(1, Number(nextCssW) || (canvas && canvas.clientWidth) || 1280);
     cssH = Math.max(1, Number(nextCssH) || (canvas && canvas.clientHeight) || 720);
     dpr = clamp(Number(nextDpr) || (typeof window !== 'undefined' ? window.devicePixelRatio : 1) || 1, 1, 2.5);
+    updateViewZoom();
 
     if (canvas) {
       const bw = Math.round(cssW * dpr);
@@ -216,8 +227,8 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
 
   function worldToScreen(wx, wy) {
     return {
-      x: wx - camX + cssW * 0.5,
-      y: wy - camY + cssH * 0.5,
+      x: (wx - camX) * viewZoom + cssW * 0.5,
+      y: (wy - camY) * viewZoom + cssH * 0.5,
     };
   }
 
@@ -226,8 +237,8 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     const sx = Number(clientX || 0) - rect.left;
     const sy = Number(clientY || 0) - rect.top;
     return {
-      x: sx - cssW * 0.5 + camX,
-      y: sy - cssH * 0.5 + camY,
+      x: (sx - cssW * 0.5) / viewZoom + camX,
+      y: (sy - cssH * 0.5) / viewZoom + camY,
     };
   }
 
@@ -797,9 +808,11 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
   // L6: FLOOR, ASTROLABE, FRAME, GOLD COINS, FRIENDLY FX & DAMAGE NUMBERS
   // -------------------------------------------------------------------------
   function drawL6FloorAndFrame(arenaW, arenaH, portal) {
+    const viewW = cssW / viewZoom;
+    const viewH = cssH / viewZoom;
     // Deep void outside arena
     ctx.fillStyle = '#070A13';
-    ctx.fillRect(camX - cssW * 0.6, camY - cssH * 0.6, cssW * 1.2, cssH * 1.2);
+    ctx.fillRect(camX - viewW * 0.6, camY - viewH * 0.6, viewW * 1.2, viewH * 1.2);
 
     // Arena floor base
     ctx.fillStyle = C.arenaBg || '#0C101D';
@@ -817,10 +830,10 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
 
     // Coordinate drafting grid (80px spacing)
     const step = 80;
-    const startX = Math.max(0, Math.floor((camX - cssW * 0.6) / step) * step);
-    const endX = Math.min(arenaW, Math.ceil((camX + cssW * 0.6) / step) * step);
-    const startY = Math.max(0, Math.floor((camY - cssH * 0.6) / step) * step);
-    const endY = Math.min(arenaH, Math.ceil((camY + cssH * 0.6) / step) * step);
+    const startX = Math.max(0, Math.floor((camX - viewW * 0.6) / step) * step);
+    const endX = Math.min(arenaW, Math.ceil((camX + viewW * 0.6) / step) * step);
+    const startY = Math.max(0, Math.floor((camY - viewH * 0.6) / step) * step);
+    const endY = Math.min(arenaH, Math.ceil((camY + viewH * 0.6) / step) * step);
 
     ctx.strokeStyle = C.arenaGrid || '#192138';
     ctx.lineWidth = 1;
@@ -2761,8 +2774,10 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     const keyW = 24;
     const pw = keyW + textW + 24;
     const ph = 30;
+    const minPromptY = cssW <= 768 ? 168 : 76;
+    const maxPromptY = cssH - (cssW <= 768 ? 186 : 130);
     const px = clamp(scr.x - pw * 0.5, 14, cssW - pw - 14);
-    const py = clamp(scr.y - ph * 0.5 + bob, 76, cssH - 130);
+    const py = clamp(scr.y - ph * 0.5 + bob, minPromptY, Math.max(minPromptY, maxPromptY));
 
     // Track exact hit rectangle in CSS canvas coordinates
     activePromptRect = {
@@ -2805,10 +2820,12 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     const player = combat?.player;
     if (!player) return;
 
-    const marginL = 34;
-    const marginR = 34;
-    const marginT = 94;
-    const marginB = 148;
+    const isCompact = cssW <= 768;
+    const isShort = cssH <= 500;
+    const marginL = isCompact ? 22 : 34;
+    const marginR = isCompact ? 22 : 34;
+    const marginT = isCompact ? 168 : isShort ? 78 : 94;
+    const marginB = isCompact ? 176 : isShort ? 116 : 148;
     const minX = marginL;
     const maxX = Math.max(minX + 40, cssW - marginR);
     const minY = marginT;
@@ -2986,25 +3003,27 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     if (combat?.vfxEvents) ingestVfxEvents(combat.vfxEvents, player, state?.settings);
     stepLocalVfx(dt);
 
-    // Smooth camera centered on player, clamped inside arena bounds
+    // Smooth camera centered on player, clamped inside arena bounds (respecting viewZoom)
     const targetX = player?.x ?? arenaW * 0.5;
     const targetY = player?.y ?? arenaH * 0.5;
-    const padX = 64;
-    const padTop = 76;
-    const padBottom = 132;
+    const viewW = cssW / viewZoom;
+    const viewH = cssH / viewZoom;
+    const padX = 64 / viewZoom;
+    const padTop = (cssW <= 768 ? 160 : 76) / viewZoom;
+    const padBottom = (cssW <= 768 ? 180 : 132) / viewZoom;
 
     let clampedX = targetX;
-    if (cssW >= arenaW + padX * 2) {
+    if (viewW >= arenaW + padX * 2) {
       clampedX = arenaW * 0.5;
     } else {
-      clampedX = clamp(targetX, cssW * 0.5 - padX, arenaW - cssW * 0.5 + padX);
+      clampedX = clamp(targetX, viewW * 0.5 - padX, arenaW - viewW * 0.5 + padX);
     }
 
     let clampedY = targetY;
-    if (cssH >= arenaH + padTop + padBottom) {
+    if (viewH >= arenaH + padTop + padBottom) {
       clampedY = arenaH * 0.5;
     } else {
-      clampedY = clamp(targetY, cssH * 0.5 - padTop, arenaH - cssH * 0.5 + padBottom);
+      clampedY = clamp(targetY, viewH * 0.5 - padTop, arenaH - viewH * 0.5 + padBottom);
     }
 
     if (!camInitialized || hypot(clampedX - camX, clampedY - camY) > 420) {
@@ -3025,9 +3044,11 @@ export function createArenaRenderer(canvas, { tokens = DESIGN_TOKENS, data = nul
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
 
-    // World-space transform
+    // World-space transform (zoom-aware for crisp mobile visibility)
     ctx.save();
-    ctx.translate(cssW * 0.5 - camX + shakeX, cssH * 0.5 - camY + shakeY);
+    ctx.translate(cssW * 0.5 + shakeX, cssH * 0.5 + shakeY);
+    if (viewZoom !== 1) ctx.scale(viewZoom, viewZoom);
+    ctx.translate(-camX, -camY);
 
     // ==================== L6 (Bottom) ====================
     drawL6FloorAndFrame(arenaW, arenaH, portal);

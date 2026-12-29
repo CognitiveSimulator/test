@@ -231,7 +231,7 @@ function pauseHTML(st) {
         <span class="core-stat-pill">⚔ 攻击 <b>${Math.round(stats.attackPower || 0)}</b></span>
         <span class="core-stat-pill">✦ 法强 <b>${Math.round(stats.spellPower || 0)}</b></span>
       </div></div>
-      <div class="pause-row"><span>操作</span><span class="muted">WASD/方向键 移动 · F 交互 · Shift/右键 释蓄势 · 空格/Esc 暂停</span></div>
+      <div class="pause-row"><span>操作</span><span class="muted">WASD/触屏摇杆 移动 · F/交互钮 · Shift/右键/蓄势钮 释蓄势 · 空格/Esc 暂停</span></div>
     </div></div>
     <div class="pause-items">${sortedItems(st.run?.items).map((i) => itemBadgeHTML(i.def, i.id, i.n)).join('') || '<span class="muted">尚未获得道具</span>'}</div>`;
   return shell('⏸ 已暂停', body, {

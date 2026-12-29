@@ -66,20 +66,35 @@ async function boot() {
   ctx.ui.muted = !!st0.settings?.muted;
   try { ctx.audio?.setMuted?.(ctx.ui.muted); } catch (_) { /* optional */ }
 
-  // ---- resize ----
+  // ---- resize & touch mode detection ----
+  function syncTouchClass() {
+    const coarse = window.matchMedia?.('(pointer: coarse)')?.matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
+    if (coarse) document.body.classList.add('is-touch');
+  }
+  syncTouchClass();
+
   function resize() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = window.innerWidth; const h = window.innerHeight;
+    const w = Math.round(window.visualViewport?.width || window.innerWidth);
+    const h = Math.round(window.visualViewport?.height || window.innerHeight);
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     try { ctx.renderer?.resize(w, h, dpr); } catch (e) { console.warn(e); }
   }
   window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+  window.visualViewport?.addEventListener('resize', resize);
   resize();
 
-  // ---- input ----
+  // ---- input (keyboard + floating mobile virtual joystick) ----
   const keys = new Set();
   let interactLatch = false;
+  ctx.triggerInteract = () => { interactLatch = true; };
   const pointer = { x: 0, y: 0 };
+  const joy = { id: null, ox: 0, oy: 0, vx: 0, vy: 0, maxR: 52 };
+  const clearJoy = () => {
+    joy.id = null; joy.vx = 0; joy.vy = 0;
+    hud.setJoystick(false, 0, 0, 0, 0);
+  };
   const isCombat = () => ctl.getState().screen === 'combat';
   const MOVE = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
 
@@ -112,15 +127,16 @@ async function boot() {
     if (MOVE[e.code]) { e.preventDefault(); keys.add(MOVE[e.code]); }
   });
   window.addEventListener('keyup', (e) => { if (MOVE[e.code]) keys.delete(MOVE[e.code]); });
-  window.addEventListener('blur', () => keys.clear());
+  window.addEventListener('blur', () => { keys.clear(); clearJoy(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && isCombat() && !ctl.getState().combat?.paused) ctl.togglePause(true);
     keys.clear();
+    clearJoy();
   });
 
-  canvas.addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; });
   canvas.addEventListener('pointerdown', (e) => {
     pointer.x = e.clientX; pointer.y = e.clientY;
+    if (e.pointerType === 'touch') document.body.classList.add('is-touch');
     if (e.button === 2) {
       const st = ctl.getState();
       if (st.screen === 'combat' && !st.combat?.paused && !st.combat?.pendingPauseChoice && !ctx.ui.modal && typeof ctl.triggerManualCard === 'function') {
@@ -128,8 +144,51 @@ async function boot() {
       }
       return;
     }
-    try { if (ctx.renderer?.hitTestPrompt?.(e.clientX, e.clientY)) interactLatch = true; } catch (_) { /* ignore */ }
+    try {
+      if (ctx.renderer?.hitTestPrompt?.(e.clientX, e.clientY)) {
+        interactLatch = true;
+        return;
+      }
+    } catch (_) { /* ignore */ }
+    const st = ctl.getState();
+    const wantJoy = e.pointerType === 'touch' || (window.innerWidth <= 900 && e.button === 0);
+    if (wantJoy && joy.id === null && st.screen === 'combat' && !st.combat?.paused && !st.combat?.pendingPauseChoice && !ctx.ui.modal) {
+      e.preventDefault();
+      joy.id = e.pointerId;
+      joy.ox = e.clientX;
+      joy.oy = e.clientY;
+      joy.vx = 0;
+      joy.vy = 0;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+      hud.setJoystick(true, joy.ox, joy.oy, 0, 0);
+    }
   });
+  canvas.addEventListener('pointermove', (e) => {
+    pointer.x = e.clientX; pointer.y = e.clientY;
+    if (joy.id !== null && e.pointerId === joy.id) {
+      const dx = e.clientX - joy.ox;
+      const dy = e.clientY - joy.oy;
+      const dist = Math.hypot(dx, dy);
+      const clamped = Math.min(joy.maxR, dist);
+      const nx = dist > 0.001 ? dx / dist : 0;
+      const ny = dist > 0.001 ? dy / dist : 0;
+      const dead = 7;
+      if (dist <= dead) {
+        joy.vx = 0;
+        joy.vy = 0;
+      } else {
+        const mag = Math.min(1, (dist - dead) / (joy.maxR - dead));
+        joy.vx = nx * mag;
+        joy.vy = ny * mag;
+      }
+      hud.setJoystick(true, joy.ox, joy.oy, nx * clamped, ny * clamped);
+    }
+  });
+  const endJoy = (e) => {
+    if (joy.id !== null && e.pointerId === joy.id) clearJoy();
+  };
+  canvas.addEventListener('pointerup', endJoy);
+  canvas.addEventListener('pointercancel', endJoy);
   canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); });
 
   // ---- action delegation ----
@@ -177,7 +236,7 @@ async function boot() {
       screenRoot.classList.toggle('hidden', combat);
       if (!combat) hud.hide();
       lastHtml = '';
-      keys.clear(); interactLatch = false;
+      keys.clear(); clearJoy(); interactLatch = false;
       if (combat) { ctx.ui.modal = null; resize(); }
     }
     if (st.screen !== 'combat') {
@@ -226,6 +285,10 @@ async function boot() {
         if (keys.has('l')) mx -= 1; if (keys.has('r')) mx += 1;
         if (keys.has('u')) my -= 1; if (keys.has('d')) my += 1;
         if (mx && my) { mx *= Math.SQRT1_2; my *= Math.SQRT1_2; }
+        if (!mx && !my && (joy.vx || joy.vy)) { mx = joy.vx; my = joy.vy; }
+        if (st.combat?.paused || st.combat?.pendingPauseChoice || ctx.ui.modal) {
+          if (joy.id !== null) clearJoy();
+        }
         let pw = null;
         try { pw = ctx.renderer?.screenToWorld?.(pointer.x, pointer.y) || null; } catch (_) { pw = null; }
         const input = { moveX: mx, moveY: my, interactPressed: interactLatch, pointerWorld: pw };

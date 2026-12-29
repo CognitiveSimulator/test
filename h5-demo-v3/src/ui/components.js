@@ -156,21 +156,9 @@ function tipItemHTML(id, stacks) {
 export function installTooltips() {
   const el = ensureTip();
   let current = null;
+  let lastTouchMs = 0;
   const hide = () => { el.classList.add('hidden'); current = null; };
-  const place = (x, y) => {
-    const r = el.getBoundingClientRect();
-    let left = x + 16;
-    let top = y + 18;
-    if (left + r.width > window.innerWidth - 8) left = x - r.width - 16;
-    if (top + r.height > window.innerHeight - 8) top = y - r.height - 14;
-    el.style.left = `${Math.max(6, left)}px`;
-    el.style.top = `${Math.max(6, top)}px`;
-  };
-  document.addEventListener('mouseover', (e) => {
-    const t = e.target.closest?.('[data-tip-item],[data-tip-card],[data-tip-html]');
-    if (!t) { if (current) hide(); return; }
-    if (t === current) return;
-    current = t;
+  const fillFor = (t) => {
     if (t.dataset.tipItem) {
       const [id, st] = t.dataset.tipItem.split('|');
       el.innerHTML = tipItemHTML(id, Number(st) || 1);
@@ -181,11 +169,44 @@ export function installTooltips() {
     } else {
       el.innerHTML = t.dataset.tipHtml;
     }
+  };
+  const place = (x, y) => {
+    const r = el.getBoundingClientRect();
+    let left = x + 16;
+    let top = y + 18;
+    if (left + r.width > window.innerWidth - 8) left = x - r.width - 16;
+    if (top + r.height > window.innerHeight - 8) top = y - r.height - 14;
+    el.style.left = `${Math.max(6, Math.min(window.innerWidth - r.width - 6, left))}px`;
+    el.style.top = `${Math.max(6, Math.min(window.innerHeight - r.height - 6, top))}px`;
+  };
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    lastTouchMs = performance.now();
+    const t = e.target.closest?.('[data-tip-item],[data-tip-card],[data-tip-html]');
+    // Only tap-toggle tooltips on non-actionable info badges/chips so buttons & cards never get obstructed
+    const isActionable = t && (t.hasAttribute('data-act') || t.closest?.('[data-act]:not([data-act=""])'));
+    if (!t || isActionable) {
+      if (current) hide();
+      return;
+    }
+    if (current === t) { hide(); return; }
+    current = t;
+    fillFor(t);
+    el.classList.remove('hidden');
+    place(e.clientX, e.clientY);
+  }, { passive: true });
+  document.addEventListener('mouseover', (e) => {
+    if (performance.now() - lastTouchMs < 600) return;
+    const t = e.target.closest?.('[data-tip-item],[data-tip-card],[data-tip-html]');
+    if (!t) { if (current) hide(); return; }
+    if (t === current) return;
+    current = t;
+    fillFor(t);
     el.classList.remove('hidden');
     place(e.clientX, e.clientY);
   });
   document.addEventListener('mousemove', (e) => {
-    if (!current) return;
+    if (!current || performance.now() - lastTouchMs < 600) return;
     if (!document.body.contains(current)) { hide(); return; }
     place(e.clientX, e.clientY);
   });

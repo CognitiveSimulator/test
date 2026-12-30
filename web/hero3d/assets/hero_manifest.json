@@ -1,0 +1,427 @@
+{
+  "heroName": "星界秘法使 · 艾拉 (Astral Hooded Mage)",
+  "baseSource": "Quaternius Universal Animation Library (CC0 1.0) + Blender 4.5 自动化重塑魔改",
+  "license": "CC0 1.0 Commercial-Safe",
+  "meshStats": {
+    "vertices": 4768,
+    "faces": 5963,
+    "triangles": 7265,
+    "bones": 56,
+    "materials": 2,
+    "atlasSize": "256x256 (共享平涂色板，天然支持 GPU Instancing)"
+  },
+  "palette": [
+    {
+      "id": "PURPLE_LIGHT",
+      "col": 0,
+      "row": 0,
+      "hex": "#9E80F2",
+      "label": "星界紫·受光高光"
+    },
+    {
+      "id": "PURPLE_MAIN",
+      "col": 1,
+      "row": 0,
+      "hex": "#7253C8",
+      "label": "星界紫·兜帽披风主色"
+    },
+    {
+      "id": "PURPLE_MID",
+      "col": 2,
+      "row": 0,
+      "hex": "#583DA6",
+      "label": "星界紫·折褶过渡"
+    },
+    {
+      "id": "PURPLE_DARK",
+      "col": 3,
+      "row": 0,
+      "hex": "#382673",
+      "label": "星界紫·内衬深影"
+    },
+    {
+      "id": "BLUE_ROYAL",
+      "col": 4,
+      "row": 0,
+      "hex": "#4260C8",
+      "label": "皇室靛蓝·内衫与袖臂"
+    },
+    {
+      "id": "BLUE_MID",
+      "col": 5,
+      "row": 0,
+      "hex": "#31489E",
+      "label": "皇室靛蓝·暗面侧片"
+    },
+    {
+      "id": "BLUE_DEEP",
+      "col": 6,
+      "row": 0,
+      "hex": "#23326E",
+      "label": "深蓝靛·腰腹底衫"
+    },
+    {
+      "id": "SLATE_PANTS",
+      "col": 7,
+      "row": 0,
+      "hex": "#343D60",
+      "label": "石板藏蓝·紧身战裤"
+    },
+    {
+      "id": "GOLD_BRIGHT",
+      "col": 0,
+      "row": 1,
+      "hex": "#FFE792",
+      "label": "鎏金·高光棱边"
+    },
+    {
+      "id": "GOLD_MAIN",
+      "col": 1,
+      "row": 1,
+      "hex": "#E8B752",
+      "label": "鎏金·兜帽与衣摆滚边"
+    },
+    {
+      "id": "GOLD_DARK",
+      "col": 2,
+      "row": 1,
+      "hex": "#AB7B30",
+      "label": "古铜金·阴影凹槽"
+    },
+    {
+      "id": "LEATHER_LIGHT",
+      "col": 3,
+      "row": 1,
+      "hex": "#9E7255",
+      "label": "暖褐皮革·亮面"
+    },
+    {
+      "id": "LEATHER_WARM",
+      "col": 4,
+      "row": 1,
+      "hex": "#7B553E",
+      "label": "暖褐皮革·腰带护腕靴口"
+    },
+    {
+      "id": "LEATHER_DARK",
+      "col": 5,
+      "row": 1,
+      "hex": "#483531",
+      "label": "深褐皮·手套与靴底"
+    },
+    {
+      "id": "SLATE_BOOT",
+      "col": 6,
+      "row": 1,
+      "hex": "#5B6082",
+      "label": "铁灰护胫·靴甲主色"
+    },
+    {
+      "id": "SLATE_DARK",
+      "col": 7,
+      "row": 1,
+      "hex": "#3C405C",
+      "label": "暗铁灰·靴甲暗面"
+    },
+    {
+      "id": "VOID_FACE",
+      "col": 0,
+      "row": 2,
+      "hex": "#070914",
+      "label": "兜帽虚空暗影"
+    },
+    {
+      "id": "EYE_CYAN",
+      "col": 1,
+      "row": 2,
+      "hex": "#76FCFF",
+      "label": "青辉星眸 (自发光)"
+    },
+    {
+      "id": "EMERALD_CORE",
+      "col": 2,
+      "row": 2,
+      "hex": "#DEFFF2",
+      "label": "翠光剑芯 (自发光)"
+    },
+    {
+      "id": "EMERALD_BLADE",
+      "col": 3,
+      "row": 2,
+      "hex": "#42FA9E",
+      "label": "翠绿飞剑主刃 (自发光)"
+    },
+    {
+      "id": "EMERALD_EDGE",
+      "col": 4,
+      "row": 2,
+      "hex": "#15C27F",
+      "label": "翠绿剑锋外棱"
+    },
+    {
+      "id": "SHIELD_CYAN",
+      "col": 5,
+      "row": 2,
+      "hex": "#54E4FF",
+      "label": "星界护盾青蓝 (自发光)"
+    },
+    {
+      "id": "RUNE_GOLD",
+      "col": 6,
+      "row": 2,
+      "hex": "#FFE99E",
+      "label": "符文亮金"
+    },
+    {
+      "id": "STONE_DARK",
+      "col": 7,
+      "row": 2,
+      "hex": "#3E4766",
+      "label": "石台深灰"
+    }
+  ],
+  "animations": [
+    {
+      "name": "Cast_Pose_Concept",
+      "label": "概念图招牌施法",
+      "category": "combat",
+      "loop": true,
+      "frames": [
+        0.0,
+        50.0
+      ],
+      "durationSec": 1.667
+    },
+    {
+      "name": "Idle_Combat",
+      "label": "战斗待机",
+      "category": "idle",
+      "loop": true,
+      "frames": [
+        0.0,
+        50.0
+      ],
+      "durationSec": 1.667
+    },
+    {
+      "name": "Idle_Relaxed",
+      "label": "营地休闲待机",
+      "category": "idle",
+      "loop": true,
+      "frames": [
+        0.0,
+        60.0
+      ],
+      "durationSec": 2.0
+    },
+    {
+      "name": "Idle_Sword",
+      "label": "警戒战姿待机",
+      "category": "idle",
+      "loop": true,
+      "frames": [
+        0.0,
+        40.0
+      ],
+      "durationSec": 1.333
+    },
+    {
+      "name": "Walk",
+      "label": "常规行走",
+      "category": "move",
+      "loop": true,
+      "frames": [
+        0.0,
+        32.0
+      ],
+      "durationSec": 1.067
+    },
+    {
+      "name": "Jog",
+      "label": "战斗走位慢跑",
+      "category": "move",
+      "loop": true,
+      "frames": [
+        0.0,
+        22.0
+      ],
+      "durationSec": 0.733
+    },
+    {
+      "name": "Sprint",
+      "label": "疾跑冲刺",
+      "category": "move",
+      "loop": true,
+      "frames": [
+        0.0,
+        16.0
+      ],
+      "durationSec": 0.533
+    },
+    {
+      "name": "Spell_Enter",
+      "label": "施法起手",
+      "category": "combat",
+      "loop": false,
+      "frames": [
+        0.0,
+        12.0
+      ],
+      "durationSec": 0.4
+    },
+    {
+      "name": "Spell_Shoot",
+      "label": "卡牌弹幕施放",
+      "category": "combat",
+      "loop": false,
+      "frames": [
+        0.0,
+        12.0
+      ],
+      "durationSec": 0.4
+    },
+    {
+      "name": "Spell_Exit",
+      "label": "施法收招",
+      "category": "combat",
+      "loop": false,
+      "frames": [
+        0.0,
+        10.0
+      ],
+      "durationSec": 0.333
+    },
+    {
+      "name": "Sword_Slash",
+      "label": "飞剑横斩攻击",
+      "category": "combat",
+      "loop": false,
+      "frames": [
+        0.0,
+        36.0
+      ],
+      "durationSec": 1.2
+    },
+    {
+      "name": "Combo_Jab",
+      "label": "连击·轻击",
+      "category": "combat",
+      "loop": false,
+      "frames": [
+        0.0,
+        20.0
+      ],
+      "durationSec": 0.667
+    },
+    {
+      "name": "Combo_Cross",
+      "label": "连击·重击爆发",
+      "category": "combat",
+      "loop": false,
+      "frames": [
+        0.0,
+        24.0
+      ],
+      "durationSec": 0.8
+    },
+    {
+      "name": "Dash_Roll",
+      "label": "翻滚闪避",
+      "category": "ability",
+      "loop": false,
+      "frames": [
+        0.0,
+        35.0
+      ],
+      "durationSec": 1.167
+    },
+    {
+      "name": "Jump_Start",
+      "label": "起跳",
+      "category": "ability",
+      "loop": false,
+      "frames": [
+        0.0,
+        32.0
+      ],
+      "durationSec": 1.067
+    },
+    {
+      "name": "Jump_Air",
+      "label": "滞空下落",
+      "category": "ability",
+      "loop": true,
+      "frames": [
+        0.0,
+        60.0
+      ],
+      "durationSec": 2.0
+    },
+    {
+      "name": "Jump_Land",
+      "label": "落地缓冲",
+      "category": "ability",
+      "loop": false,
+      "frames": [
+        0.0,
+        30.0
+      ],
+      "durationSec": 1.0
+    },
+    {
+      "name": "Interact_Chest",
+      "label": "开箱/祭坛交互 [F]",
+      "category": "utility",
+      "loop": false,
+      "frames": [
+        0.0,
+        48.0
+      ],
+      "durationSec": 1.6
+    },
+    {
+      "name": "Hit_Light",
+      "label": "轻受击硬直",
+      "category": "reaction",
+      "loop": false,
+      "frames": [
+        0.0,
+        8.0
+      ],
+      "durationSec": 0.267
+    },
+    {
+      "name": "Hit_Heavy",
+      "label": "重受击后仰",
+      "category": "reaction",
+      "loop": false,
+      "frames": [
+        0.0,
+        10.0
+      ],
+      "durationSec": 0.333
+    },
+    {
+      "name": "Death",
+      "label": "阵亡倒地",
+      "category": "reaction",
+      "loop": false,
+      "frames": [
+        0.0,
+        57.0
+      ],
+      "durationSec": 1.9
+    },
+    {
+      "name": "Victory",
+      "label": "通关欢呼庆祝",
+      "category": "utility",
+      "loop": true,
+      "frames": [
+        0.0,
+        24.0
+      ],
+      "durationSec": 0.8
+    }
+  ]
+}

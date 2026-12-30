@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>星界秘匣 · 方案4 Low-Poly 三渲二英雄 360° 全动作检视台</title>
+  <style>
+    :root {
+      --bg: #070b18;
+      --panel: rgba(13, 20, 39, 0.96);
+      --panel2: rgba(20, 31, 58, 0.94);
+      --border: #2a3d66;
+      --border-hi: #5578bd;
+      --text: #f3f5ff;
+      --muted: #9eb3d6;
+      --gold: #f5ce74;
+      --gold-dim: rgba(245, 206, 116, 0.16);
+      --cyan: #5ef3ff;
+      --cyan-dim: rgba(94, 243, 255, 0.16);
+      --emerald: #42fa9e;
+      --purple: #9d7ef2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 38% 20%, #152246 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, -apple-system, sans-serif;
+    }
+
+    /* =====================================================================
+       DESKTOP WORKBENCH SHELL (> 920px)
+       ===================================================================== */
+    .app {
+      display: grid;
+      grid-template-rows: 56px 1fr;
+      grid-template-columns: 1fr 348px;
+      height: 100%; height: 100dvh; width: 100%;
+      overflow: hidden;
+    }
+
+    header {
+      grid-column: 1 / 3;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 0 16px;
+      background: linear-gradient(90deg, rgba(13, 20, 42, 0.98), rgba(18, 28, 56, 0.96));
+      border-bottom: 1px solid var(--border);
+      z-index: 20; min-width: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden; }
+    .brand-badge {
+      padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      letter-spacing: 0.1em; color: #091021;
+      background: linear-gradient(135deg, var(--gold), var(--cyan));
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .brand h1 { font-size: 15.5px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand h1 span { color: var(--gold); }
+    .brand-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .btn {
+      cursor: pointer; border: 1px solid var(--border); background: var(--panel2);
+      color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      transition: all .14s ease; text-decoration: none; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--gold); color: var(--gold); }
+    .btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+    .btn.cyan.active { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
+    .btn.emerald.active { background: rgba(66, 250, 158, 0.16); border-color: var(--emerald); color: var(--emerald); }
+
+    /* Viewport Stage Column */
+    .stage-col {
+      position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+      background: radial-gradient(circle at 50% 42%, #182347 0%, #080d1d 76%);
+    }
+    #viewport {
+      position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden;
+      touch-action: none;
+    }
+    #viewport canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    /* Quad View Overlay */
+    .quad-overlay { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 8; }
+    .quad-overlay.show { display: block; }
+    .quad-line-v { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(94, 243, 255, 0.35); }
+    .quad-line-h { position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(94, 243, 255, 0.35); }
+    .q-tag {
+      position: absolute; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700;
+      background: rgba(8, 13, 29, 0.80); border: 1px solid rgba(94, 243, 255, 0.35); color: var(--cyan);
+    }
+    .q-tl { top: 8px; left: 8px; }
+    .q-tr { top: 8px; left: calc(50% + 8px); }
+    .q-bl { top: calc(50% + 8px); left: 8px; }
+    .q-br { top: calc(50% + 8px); left: calc(50% + 8px); color: var(--gold); border-color: rgba(245, 206, 116, 0.45); }
+
+    /* Floating Stage HUD */
+    .hud-tl {
+      position: absolute; top: 10px; left: 10px; z-index: 10;
+      display: flex; flex-direction: column; gap: 5px; pointer-events: none; max-width: calc(100% - 20px);
+    }
+    .hud-pill {
+      display: inline-flex; align-items: center; gap: 7px; width: fit-content; max-width: 100%;
+      padding: 5px 10px; border-radius: 8px; font-size: 12px;
+      background: rgba(9, 14, 30, 0.80); backdrop-filter: blur(6px);
+      border: 1px solid rgba(75, 108, 175, 0.45); color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hud-pill b { color: var(--gold); }
+    .hud-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); flex-shrink: 0; }
+    .hud-hint { font-size: 11px; color: var(--muted); }
+
+    /* Mobile Quick Floating Stage Chips (hidden on desktop) */
+    .mobile-stage-bar {
+      display: none; position: absolute; right: 8px; bottom: 8px; z-index: 12;
+      gap: 5px; align-items: center;
+    }
+    .m-fab {
+      cursor: pointer; border: 1px solid rgba(94, 243, 255, 0.35);
+      background: rgba(9, 14, 30, 0.82); backdrop-filter: blur(6px);
+      color: var(--text); border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700;
+    }
+    .m-fab.active { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
+    .m-fab.gold.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+
+    /* Desktop Floating 8-Direction Compass */
+    .compass-box {
+      position: absolute; left: 12px; bottom: 12px; z-index: 12;
+      background: rgba(9, 14, 30, 0.86); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px;
+      width: 170px;
+    }
+    .compass-title {
+      font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: 0.06em;
+      margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .compass-title span { color: var(--cyan); font-family: Consolas, monospace; }
+    .compass-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .c-btn {
+      cursor: pointer; border: 1px solid var(--border); background: rgba(21, 33, 62, 0.9);
+      color: var(--muted); font-size: 11px; font-weight: 700; padding: 6px 2px;
+      border-radius: 6px; text-align: center; transition: all .12s;
+    }
+    .c-btn:hover { border-color: var(--cyan); color: var(--text); }
+    .c-btn.active { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
+    .c-btn.center { background: rgba(245, 206, 116, 0.14); border-color: rgba(245, 206, 116, 0.45); color: var(--gold); }
+    .c-btn.center.active { background: var(--gold); color: #091021; }
+
+    /* Reference Comparison Modal */
+    .ref-modal {
+      position: absolute; right: 12px; top: 12px; z-index: 25;
+      width: min(320px, calc(100% - 24px));
+      max-height: calc(100% - 24px); overflow-y: auto;
+      background: rgba(10, 15, 32, 0.96);
+      border: 1px solid var(--gold); border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65); display: none;
+    }
+    .ref-modal.show { display: block; }
+    .ref-head {
+      padding: 7px 12px; font-size: 12px; font-weight: 700; color: var(--gold);
+      background: rgba(24, 34, 62, 0.98); display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); position: sticky; top: 0;
+    }
+    .ref-head button { cursor: pointer; background: none; border: none; color: var(--muted); font-size: 16px; line-height: 1; padding: 2px 4px; }
+    .ref-head button:hover { color: var(--text); }
+    .ref-modal img { width: 100%; display: block; }
+    .ref-foot { padding: 7px 11px; font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+    /* Loading Overlay */
+    .loader-mask {
+      position: absolute; inset: 0; z-index: 30;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      background: rgba(7, 11, 24, 0.94); transition: opacity .25s ease; padding: 16px; text-align: center;
+    }
+    .loader-mask.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 3px solid rgba(94, 243, 255, 0.2); border-top-color: var(--cyan);
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Timeline Bottom Bar */
+    .timeline-bar {
+      padding: 8px 14px;
+      background: var(--panel); border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px; z-index: 15; flex-wrap: nowrap;
+    }
+    .tl-controls { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .t-btn {
+      cursor: pointer; border: 1px solid var(--border); background: var(--panel2);
+      color: var(--text); min-width: 30px; height: 30px; padding: 0 6px; border-radius: 7px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+    }
+    .t-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .t-btn.play { padding: 0 10px; background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+    .scrub-wrap { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .scrub-wrap input[type=range] { flex: 1; min-width: 60px; accent-color: var(--cyan); cursor: pointer; height: 22px; }
+    .mono { font-family: Consolas, monospace; font-size: 11.5px; color: var(--gold); white-space: nowrap; }
+    .speed-group { display: flex; gap: 3px; flex-shrink: 0; }
+    .sp-btn {
+      cursor: pointer; border: 1px solid var(--border); background: transparent;
+      color: var(--muted); padding: 4px 6px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    }
+    .sp-btn.active { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
+
+    /* Right Inspector Sidebar (Desktop) / Tabbed Bottom Sheet (Mobile) */
+    aside {
+      background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden;
+    }
+    .mobile-tabs {
+      display: none; grid-template-columns: repeat(4, 1fr); gap: 0;
+      background: rgba(10, 16, 34, 0.98); border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .m-tab {
+      cursor: pointer; border: none; background: transparent; color: var(--muted);
+      padding: 9px 4px; font-size: 12px; font-weight: 700; position: relative;
+      border-bottom: 2px solid transparent; transition: color .14s;
+    }
+    .m-tab.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(94, 243, 255, 0.08); }
+    .aside-scroll {
+      flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+    .aside-scroll::-webkit-scrollbar { width: 6px; }
+    .aside-scroll::-webkit-scrollbar-thumb { background: #2d4270; border-radius: 4px; }
+
+    .sec { padding: 12px 14px; border-bottom: 1px solid rgba(42, 61, 102, 0.7); }
+    .sec-head {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.12em; color: var(--gold);
+      text-transform: uppercase; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .sec-head small { color: var(--muted); font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      cursor: pointer; border: 1px solid var(--border); background: rgba(18, 28, 54, 0.85);
+      color: var(--muted); padding: 6px 10px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      transition: all .12s;
+    }
+    .chip:hover { border-color: var(--border-hi); color: var(--text); }
+    .chip.active { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
+    .chip.gold.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+    .chip.emerald.active { background: rgba(66, 250, 158, 0.16); border-color: var(--emerald); color: var(--emerald); }
+
+    /* Mobile-only embedded 8-direction panel inside Camera tab */
+    .mobile-compass-wrap { display: none; margin-bottom: 10px; }
+    .mobile-compass-wrap .compass-grid { max-width: 280px; }
+    .mobile-compass-wrap .c-btn { padding: 9px 4px; font-size: 12px; }
+
+    /* Categorized Animation List */
+    .cat-title {
+      font-size: 11px; font-weight: 700; color: var(--purple); margin: 10px 0 6px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .cat-title:first-child { margin-top: 0; }
+    .cat-title::after { content: ""; flex: 1; height: 1px; background: rgba(157, 126, 242, 0.25); }
+    .anim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .anim-btn {
+      cursor: pointer; text-align: left; border: 1px solid var(--border);
+      background: rgba(16, 25, 48, 0.9); color: var(--text);
+      padding: 7px 8px; border-radius: 8px; transition: all .13s;
+      display: flex; flex-direction: column; gap: 2px; min-width: 0;
+    }
+    .anim-btn:hover { border-color: var(--cyan); }
+    .anim-btn.active {
+      background: linear-gradient(135deg, rgba(94, 243, 255, 0.16), rgba(157, 126, 242, 0.18));
+      border-color: var(--cyan); box-shadow: 0 0 12px rgba(94, 243, 255, 0.18);
+    }
+    .anim-btn .zh { font-size: 12px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .anim-btn.active .zh { color: var(--cyan); }
+    .anim-btn .en { font-size: 10px; color: var(--muted); font-family: Consolas, monospace; display: flex; justify-content: space-between; gap: 4px; }
+    .anim-btn .en span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Stats & Palette */
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .stat-box {
+      background: rgba(16, 25, 48, 0.85); border: 1px solid rgba(42, 61, 102, 0.7);
+      border-radius: 8px; padding: 7px 6px; text-align: center;
+    }
+    .stat-box .v { font-size: 14px; font-weight: 800; color: var(--gold); font-family: Consolas, monospace; }
+    .stat-box .k { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    .palette-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+    .swatch { aspect-ratio: 1; border-radius: 5px; border: 1px solid rgba(255,255,255,0.22); cursor: help; }
+    .cc0-note {
+      margin-top: 9px; font-size: 11px; color: var(--muted); line-height: 1.55;
+      background: rgba(66, 250, 158, 0.08); border: 1px solid rgba(66, 250, 158, 0.25);
+      padding: 7px 9px; border-radius: 8px;
+    }
+    .cc0-note strong { color: var(--emerald); }
+
+    /* =====================================================================
+       MOBILE & TABLET RESPONSIVE LAYOUT (<= 920px)
+       ===================================================================== */
+    @media (max-width: 920px) {
+      .app {
+        display: flex; flex-direction: column;
+        height: 100dvh; width: 100vw; overflow: hidden;
+      }
+      header {
+        padding: 7px 10px; height: auto; flex-shrink: 0; gap: 6px;
+      }
+      .brand-badge, .brand-sub { display: none; }
+      .brand h1 { font-size: 14px; }
+      .top-tools .desktop-only { display: none; }
+      .top-tools .btn { padding: 5px 8px; font-size: 11.5px; }
+
+      .stage-col {
+        flex: 0 0 49dvh; min-height: 230px; max-height: 54dvh;
+        width: 100%; flex-shrink: 0;
+      }
+      .hud-hint { display: none; }
+      .hud-pill { font-size: 11px; padding: 4px 8px; }
+      .hud-pill #hudAnimId { display: none; }
+      .compass-box { display: none !important; }
+      .mobile-stage-bar { display: flex; }
+
+      /* Clean 2-row finger-friendly mobile timeline */
+      .timeline-bar {
+        flex-wrap: wrap; padding: 6px 10px; gap: 6px 8px;
+      }
+      .tl-controls { order: 1; }
+      .speed-group { order: 2; margin-left: auto; }
+      .scrub-wrap { order: 3; flex: 1 0 100%; }
+      .t-btn { min-width: 28px; height: 28px; font-size: 11.5px; }
+      .t-btn.play { padding: 0 9px; }
+      .sp-btn { padding: 4px 6px; font-size: 10.5px; }
+      .mono { font-size: 11px; }
+
+      /* Bottom Tabbed Drawer */
+      aside {
+        flex: 1; min-height: 0; width: 100%;
+        border-left: none; border-top: 1px solid var(--border);
+      }
+      .mobile-tabs { display: grid; }
+      .mobile-compass-wrap { display: block; }
+      .sec { display: none; padding: 10px 12px 18px; border-bottom: none; }
+      .sec.m-active { display: block; }
+      .anim-btn { padding: 8px 9px; }
+      .anim-btn .zh { font-size: 12.5px; }
+      .chip { padding: 7px 11px; font-size: 12px; }
+    }
+
+    /* Extra narrow phones (<= 380px) */
+    @media (max-width: 380px) {
+      .brand h1 { font-size: 13px; }
+      .top-tools .btn { padding: 4px 7px; font-size: 11px; }
+      .sp-btn[data-sp="1.5"] { display: none; }
+      .t-btn[data-step] { min-width: 25px; padding: 0 4px; font-size: 10.5px; }
+    }
+
+    /* Landscape phones (wide & short): switch back to side-by-side split! */
+    @media (max-width: 920px) and (orientation: landscape) and (max-height: 520px) {
+      .app {
+        display: grid;
+        grid-template-rows: 42px 1fr;
+        grid-template-columns: 1fr 290px;
+      }
+      header { grid-column: 1 / 3; padding: 4px 10px; }
+      .stage-col { flex: none; max-height: none; min-height: 0; height: 100%; }
+      aside { border-left: 1px solid var(--border); border-top: none; height: 100%; }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.min.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="brand-badge">SCHEME 4 · LOW-POLY TOON</span>
+        <h1>星界秘法使 · <span>360° 全动作检视</span></h1>
+        <span class="brand-sub">CC0 底模魔改 · 共享平涂色板 + 三渲二光影 · Unity 6 URP / H5 同源</span>
+      </div>
+      <div class="top-tools">
+        <button class="btn cyan" id="btnQuad">四视角</button>
+        <button class="btn emerald active desktop-only" id="btnSwords">环绕飞剑</button>
+        <button class="btn cyan active desktop-only" id="btnShield">星界护盾</button>
+        <button class="btn active desktop-only" id="btnOutline">三渲二描边</button>
+        <button class="btn" id="btnRef">原图</button>
+        <a class="btn" href="../index.html">返回</a>
+      </div>
+    </header>
+
+    <div class="stage-col">
+      <div id="viewport">
+        <div class="loader-mask" id="loaderMask">
+          <div class="spinner"></div>
+          <div style="font-size:13px;color:var(--cyan);font-weight:700;" id="loaderText">正在载入星界秘法使 3D 资产与 22 组动作...</div>
+        </div>
+
+        <div class="hud-tl" id="singleHud">
+          <div class="hud-pill">
+            <span class="dot"></span>
+            <b id="hudAnimName">概念图招牌施法</b>
+            <span style="color:var(--muted);font-family:Consolas,monospace;" id="hudAnimId">Cast_Pose_Concept</span>
+            <span style="color:var(--cyan);font-family:Consolas,monospace;" id="hudAngleMini">34°</span>
+          </div>
+          <div class="hud-pill hud-hint">
+            左键 360° 旋转 · 滚轮缩放 · 右键平移 · 空格暂停 · ←/→ 单帧步进 · ↑/↓ 切换动作
+          </div>
+        </div>
+
+        <!-- Mobile non-intrusive quick stage buttons -->
+        <div class="mobile-stage-bar" id="mobileStageBar">
+          <button class="m-fab gold" id="mBtnSpin">360° 旋转</button>
+          <button class="m-fab active" id="mBtnVfx">特效 开</button>
+        </div>
+
+        <div class="quad-overlay" id="quadOverlay">
+          <div class="quad-line-v"></div>
+          <div class="quad-line-h"></div>
+          <div class="q-tag q-tl">正面 0°</div>
+          <div class="q-tag q-tr">右侧 90°</div>
+          <div class="q-tag q-bl">背面 180°</div>
+          <div class="q-tag q-br">游戏 45°</div>
+        </div>
+
+        <!-- Desktop floating 8-direction compass -->
+        <div class="compass-box" id="compassBox">
+          <div class="compass-title">八方向一键视角 <span id="hudAngle">34°</span></div>
+          <div class="compass-grid">
+            <button class="c-btn" data-az="315">左前</button>
+            <button class="c-btn" data-az="0">正前</button>
+            <button class="c-btn" data-az="45">右前</button>
+            <button class="c-btn" data-az="270">左侧</button>
+            <button class="c-btn center" data-spin="1" title="自动 360° 旋转">360°</button>
+            <button class="c-btn" data-az="90">右侧</button>
+            <button class="c-btn" data-az="225">左后</button>
+            <button class="c-btn" data-az="180">正后</button>
+            <button class="c-btn" data-az="135">右后</button>
+          </div>
+        </div>
+
+        <div class="ref-modal" id="refModal">
+          <div class="ref-head">
+            <span>效果图参考 · 方案 4 Low-Poly 三渲二</span>
+            <button id="btnCloseRef" title="关闭">✕</button>
+          </div>
+          <img src="./assets/concept_ref.jpg" alt="方案 4 概念效果图" />
+          <div class="ref-foot">
+            对比重点：星界紫尖顶兜帽 + 鎏金滚边 + 虚空暗面青色发光眼 + V领金边披肩 + 飘动披风 + 翠绿环绕飞剑 + 六边形能量护盾。
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-bar">
+        <div class="tl-controls">
+          <button class="t-btn" id="btnPrevAnim" title="上一个动作 (↑)">◀</button>
+          <button class="t-btn play" id="btnPlayPause" title="播放/暂停 (Space)">❚❚ 暂停</button>
+          <button class="t-btn" id="btnNextAnim" title="下一个动作 (↓)">▶</button>
+          <button class="t-btn" id="btnStepBack" data-step="1" title="后退一帧 (←)">-1f</button>
+          <button class="t-btn" id="btnStepFwd" data-step="1" title="前进一帧 (→)">+1f</button>
+        </div>
+        <div class="scrub-wrap">
+          <input type="range" id="scrubber" min="0" max="1000" value="0" />
+          <span class="mono" id="timeReadout">0.00 / 2.00s</span>
+        </div>
+        <div class="speed-group">
+          <button class="sp-btn" data-sp="0.25">0.25×</button>
+          <button class="sp-btn" data-sp="0.5">0.5×</button>
+          <button class="sp-btn active" data-sp="1">1×</button>
+          <button class="sp-btn" data-sp="1.5">1.5×</button>
+        </div>
+      </div>
+    </div>
+
+    <aside>
+      <!-- Mobile-only 4-Tab Bar so 3D viewport stays visible while switching controls -->
+      <div class="mobile-tabs" id="mobileTabs">
+        <button class="m-tab active" data-mtab="anims">动作 (22)</button>
+        <button class="m-tab" data-mtab="camera">八方向视角</button>
+        <button class="m-tab" data-mtab="fx">特效渲染</button>
+        <button class="m-tab" data-mtab="info">色板资产</button>
+      </div>
+
+      <div class="aside-scroll">
+        <!-- SECTION: Camera & Direction (Tab 'camera' on mobile, top section on desktop) -->
+        <div class="sec" data-msec="camera">
+          <div class="sec-head">视角机位与全方向控制 <small>CAMERA & 8-DIR</small></div>
+          <div class="mobile-compass-wrap">
+            <div class="compass-grid">
+              <button class="c-btn" data-az="315">左前 315°</button>
+              <button class="c-btn" data-az="0">正前 0°</button>
+              <button class="c-btn" data-az="45">右前 45°</button>
+              <button class="c-btn" data-az="270">左侧 270°</button>
+              <button class="c-btn center" data-spin="1">360° 自动转</button>
+              <button class="c-btn" data-az="90">右侧 90°</button>
+              <button class="c-btn" data-az="225">左后 225°</button>
+              <button class="c-btn" data-az="180">正后 180°</button>
+              <button class="c-btn" data-az="135">右后 135°</button>
+            </div>
+          </div>
+          <div class="chip-row" style="margin-bottom:8px;">
+            <button class="chip gold active" data-cam="game45">游戏 45° 俯视角</button>
+            <button class="chip gold" data-cam="eye">平视全身</button>
+            <button class="chip gold" data-cam="face">兜帽面部特写</button>
+            <button class="chip gold" data-cam="top">垂直顶视</button>
+          </div>
+        </div>
+
+        <!-- SECTION: Effects & Shader Toggles (Tab 'fx' on mobile, merged visually on desktop) -->
+        <div class="sec" data-msec="fx">
+          <div class="sec-head">特效与三渲二渲染开关 <small>SHADER & VFX</small></div>
+          <div class="chip-row">
+            <button class="chip emerald active" data-vfx="swords">环绕飞剑</button>
+            <button class="chip active" data-vfx="shield">星界护盾</button>
+            <button class="chip gold active" data-vfx="outline">三渲二描边</button>
+            <button class="chip active" id="togToon">三渲二色阶</button>
+            <button class="chip" id="togSkeleton">骨骼透视</button>
+            <button class="chip" id="togWire">网格线框</button>
+            <button class="chip active" id="togPlinth">星界石台</button>
+            <button class="chip gold" id="togShowcase">全动作自动轮播</button>
+          </div>
+        </div>
+
+        <!-- SECTION: All 22 Animations (Default active tab 'anims' on mobile) -->
+        <div class="sec m-active" data-msec="anims">
+          <div class="sec-head">
+            <span>全部动作列表</span>
+            <small id="animCountLbl">22 组动作</small>
+          </div>
+          <div id="animContainer"></div>
+        </div>
+
+        <!-- SECTION: Specs & Palette (Tab 'info' on mobile) -->
+        <div class="sec" data-msec="info">
+          <div class="sec-head">资产规格与共享平涂色板 <small>UNITY 6 URP</small></div>
+          <div class="stat-grid">
+            <div class="stat-box"><div class="v" id="statTris">--</div><div class="k">三角面 Tris</div></div>
+            <div class="stat-box"><div class="v" id="statBones">--</div><div class="k">骨骼数 Bones</div></div>
+            <div class="stat-box"><div class="v" id="statMats">2</div><div class="k">材质/合批</div></div>
+          </div>
+          <div class="palette-grid" id="paletteGrid"></div>
+          <div class="cc0-note">
+            <strong>100% 商用合规</strong>：骨骼动作底模源自 Quaternius Universal Animation Library (CC0 1.0)，造型、服饰、3 骨动态披风与平涂色板由本地 Blender 4.5 管线自动化重塑生成，已同步导出 Unity 6 <code>.fbx</code> 与 H5 <code>.glb</code>。
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from './vendor/controls/OrbitControls.js';
+    import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const state = {
+      manifest: null,
+      actions: new Map(),
+      animList: [],
+      currentAnimName: 'Cast_Pose_Concept',
+      currentAction: null,
+      playing: true,
+      speed: 1.0,
+      autoSpin: false,
+      quadMode: false,
+      toonMode: true,
+      showOutline: true,
+      showSwords: true,
+      showShield: true,
+      showSkeleton: false,
+      showWireframe: false,
+      showPlinth: true,
+      showcaseMode: false,
+      showcaseTimer: 0,
+      targetAzimuth: THREE.MathUtils.degToRad(34),
+      targetPolar: THREE.MathUtils.degToRad(56),
+      targetDist: window.innerWidth <= 920 ? 4.75 : 4.15,
+      targetLook: new THREE.Vector3(0, 0.92, 0),
+      lerpingCam: false,
+    };
+
+    const viewport = document.getElementById('viewport');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    viewport.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#090e1f');
+    scene.fog = new THREE.FogExp2('#090e1f', 0.042);
+
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.08, 80);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 1.15;
+    controls.maxDistance = 9.5;
+    controls.maxPolarAngle = Math.PI * 0.495;
+    controls.target.copy(state.targetLook);
+
+    // Quad-view fixed cameras (Front, Side, Back, 45deg Game Cam)
+    const quadCams = [
+      { cam: new THREE.PerspectiveCamera(36, 1, 0.1, 60), pos: new THREE.Vector3(0, 1.02, 3.85), target: new THREE.Vector3(0, 0.95, 0) },
+      { cam: new THREE.PerspectiveCamera(36, 1, 0.1, 60), pos: new THREE.Vector3(3.85, 1.02, 0), target: new THREE.Vector3(0, 0.95, 0) },
+      { cam: new THREE.PerspectiveCamera(36, 1, 0.1, 60), pos: new THREE.Vector3(0, 1.08, -3.85), target: new THREE.Vector3(0, 0.95, 0) },
+      { cam: new THREE.PerspectiveCamera(36, 1, 0.1, 60), pos: new THREE.Vector3(2.45, 3.15, 2.85), target: new THREE.Vector3(0, 0.88, 0) },
+    ];
+    for (const q of quadCams) {
+      q.cam.position.copy(q.pos);
+      q.cam.lookAt(q.target);
+    }
+
+    const isCompactViewport = () => window.innerWidth <= 920;
+
+    function computeResponsiveFov(aspect, baseFov = 40) {
+      // Ensure full hero + shield + 3 orbiting swords + hex plinth fit cleanly on phones & portrait screens
+      const mobileBoost = isCompactViewport() ? 1.14 : 1.0;
+      const target = baseFov * mobileBoost;
+      if (aspect >= 1.18) return target;
+      const clamped = Math.max(0.55, aspect);
+      return Math.min(64, target * (1.18 / clamped) * 0.92);
+    }
+
+    function applyCameraSpherical(azRad, polRad, dist, lookAt) {
+      const sinP = Math.sin(polRad);
+      camera.position.set(
+        lookAt.x + dist * sinP * Math.sin(azRad),
+        lookAt.y + dist * Math.cos(polRad),
+        lookAt.z + dist * sinP * Math.cos(azRad)
+      );
+      controls.target.copy(lookAt);
+      controls.update();
+    }
+    applyCameraSpherical(state.targetAzimuth, state.targetPolar, state.targetDist, state.targetLook);
+    controls.addEventListener('start', () => { state.lerpingCam = false; });
+
+    // =========================================================================
+    // LIGHTING
+    // =========================================================================
+    scene.add(new THREE.HemisphereLight('#b5c8ff', '#281e52', 0.88));
+
+    const keyLight = new THREE.DirectionalLight('#fff2da', 2.45);
+    keyLight.position.set(4.5, 7.5, 5.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 22;
+    keyLight.shadow.camera.left = -3.2;
+    keyLight.shadow.camera.right = 3.2;
+    keyLight.shadow.camera.top = 3.2;
+    keyLight.shadow.camera.bottom = -3.2;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight('#54e6ff', 1.45);
+    rimLight.position.set(-4.2, 3.8, -4.8);
+    scene.add(rimLight);
+
+    const emeraldBounce = new THREE.PointLight('#3ff89f', 1.4, 4.8);
+    emeraldBounce.position.set(0.0, 1.15, 0.85);
+    scene.add(emeraldBounce);
+
+    // =========================================================================
+    // 3-BAND CEL-SHADING GRADIENT + CUSTOM FRESNEL RIM MATERIAL
+    // =========================================================================
+    function createToonGradientTexture() {
+      const data = new Uint8Array([
+        132, 132, 148, 255,
+        214, 214, 224, 255,
+        255, 255, 255, 255,
+      ]);
+      const tex = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
+      tex.minFilter = THREE.NearestFilter;
+      tex.magFilter = THREE.NearestFilter;
+      tex.generateMipmaps = false;
+      tex.needsUpdate = true;
+      return tex;
+    }
+    const toonGradientMap = createToonGradientTexture();
+
+    function createStylizedToonMaterial(sourceMat) {
+      const map = sourceMat.map || null;
+      if (map) {
+        map.minFilter = THREE.NearestFilter;
+        map.magFilter = THREE.NearestFilter;
+        map.generateMipmaps = false;
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.needsUpdate = true;
+      }
+      const mat = new THREE.MeshToonMaterial({
+        color: new THREE.Color('#ffffff'),
+        map: map,
+        gradientMap: toonGradientMap,
+        vertexColors: true,
+        side: THREE.FrontSide,
+      });
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uRimColor = { value: new THREE.Color('#66e8ff') };
+        shader.uniforms.uRimStrength = { value: 0.42 };
+        shader.uniforms.uShadowTint = { value: new THREE.Color('#1d1742') };
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+            uniform vec3 uRimColor;
+            uniform float uRimStrength;
+            uniform vec3 uShadowTint;`
+          )
+          .replace(
+            '#include <dithering_fragment>',
+            `vec3 nView = normalize(vNormal);
+             vec3 vDir = normalize(vViewPosition);
+             float fresnel = pow(1.0 - clamp(dot(nView, vDir), 0.0, 1.0), 3.0);
+             float rimMask = smoothstep(0.32, 0.78, fresnel);
+             gl_FragColor.rgb += uRimColor * rimMask * uRimStrength;
+             gl_FragColor.rgb = max(gl_FragColor.rgb, uShadowTint * 0.35);
+             #include <dithering_fragment>`
+          );
+      };
+      return mat;
+    }
+
+    // =========================================================================
+    // HEXAGONAL ASTRAL FLOATING STONE ARENA PLINTH + STARFIELD
+    // =========================================================================
+    const plinthGroup = new THREE.Group();
+    scene.add(plinthGroup);
+
+    function buildAstralPlinth() {
+      const topMat = new THREE.MeshToonMaterial({ color: '#464d6d', gradientMap: toonGradientMap, flatShading: true });
+      const sideMat = new THREE.MeshToonMaterial({ color: '#2b314b', gradientMap: toonGradientMap, flatShading: true });
+      const goldMat = new THREE.MeshToonMaterial({ color: '#d8a950', gradientMap: toonGradientMap, flatShading: true });
+
+      const hexTop = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.28, 0.22, 6), [sideMat, topMat, sideMat]);
+      hexTop.position.y = -0.11;
+      hexTop.receiveShadow = true;
+      plinthGroup.add(hexTop);
+
+      const hexUnder = new THREE.Mesh(new THREE.CylinderGeometry(2.26, 1.35, 0.62, 6), sideMat);
+      hexUnder.position.y = -0.53;
+      plinthGroup.add(hexUnder);
+
+      const rEdge = 2.13;
+      for (let i = 0; i < 6; i++) {
+        const a0 = (i / 6) * Math.PI * 2 + Math.PI / 6;
+        const a1 = ((i + 1) / 6) * Math.PI * 2 + Math.PI / 6;
+        const p0 = new THREE.Vector3(Math.sin(a0) * rEdge, 0.02, Math.cos(a0) * rEdge);
+        const p1 = new THREE.Vector3(Math.sin(a1) * rEdge, 0.02, Math.cos(a1) * rEdge);
+        const mid = p0.clone().add(p1).multiplyScalar(0.5);
+        const len = p0.distanceTo(p1);
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(len * 0.94, 0.075, 0.13), goldMat);
+        bar.position.copy(mid);
+        bar.lookAt(p1);
+        bar.rotateY(Math.PI / 2);
+        bar.receiveShadow = true;
+        plinthGroup.add(bar);
+
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.18, 6), goldMat);
+        post.position.set(p0.x, 0.06, p0.z);
+        plinthGroup.add(post);
+      }
+
+      const runeCanvas = document.createElement('canvas');
+      runeCanvas.width = 512; runeCanvas.height = 512;
+      const ctx = runeCanvas.getContext('2d');
+      ctx.clearRect(0, 0, 512, 512);
+      ctx.strokeStyle = 'rgba(20, 26, 48, 0.55)';
+      ctx.lineWidth = 5;
+      for (let g = 64; g < 512; g += 88) {
+        ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(512, g); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, 512); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(216, 169, 80, 0.45)';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(110, 110, 292, 292);
+      ctx.strokeStyle = 'rgba(94, 243, 255, 0.65)';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(256, 256, 108, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(94, 243, 255, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(256, 256, 134, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(245, 206, 116, 0.72)';
+      ctx.beginPath();
+      ctx.moveTo(256, 444); ctx.lineTo(234, 412); ctx.lineTo(278, 412); ctx.closePath();
+      ctx.fill();
+
+      const runeTex = new THREE.CanvasTexture(runeCanvas);
+      runeTex.colorSpace = THREE.SRGBColorSpace;
+      const runePlane = new THREE.Mesh(
+        new THREE.CircleGeometry(1.92, 6),
+        new THREE.MeshBasicMaterial({ map: runeTex, transparent: true, depthWrite: false })
+      );
+      runePlane.rotation.x = -Math.PI / 2;
+      runePlane.rotation.z = Math.PI / 6;
+      runePlane.position.y = 0.004;
+      plinthGroup.add(runePlane);
+
+      const rockMat = new THREE.MeshToonMaterial({ color: '#38405f', gradientMap: toonGradientMap, flatShading: true });
+      const rockSpecs = [
+        [-3.2, -0.35, -1.6, 0.32], [3.4, 0.15, -1.9, 0.28], [-2.9, 0.4, 2.3, 0.22],
+        [3.1, -0.5, 2.1, 0.35], [0.4, -0.8, -3.5, 0.30], [-1.5, 0.75, -3.3, 0.18],
+      ];
+      plinthGroup.userData.rocks = [];
+      for (const [rx, ry, rz, rs] of rockSpecs) {
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rs, 0), rockMat);
+        rock.position.set(rx, ry, rz);
+        rock.rotation.set(rx, ry, rz);
+        rock.userData = { baseY: ry, phase: rx * 1.7 + rz };
+        plinthGroup.add(rock);
+        plinthGroup.userData.rocks.push(rock);
+      }
+
+      const starGeo = new THREE.BufferGeometry();
+      const starCount = 300;
+      const pos = new Float32Array(starCount * 3);
+      const col = new Float32Array(starCount * 3);
+      const paletteStars = [new THREE.Color('#8beeff'), new THREE.Color('#d2b4ff'), new THREE.Color('#ffe8a6'), new THREE.Color('#ffffff')];
+      for (let i = 0; i < starCount; i++) {
+        const r = 12 + Math.random() * 22;
+        const th = Math.random() * Math.PI * 2;
+        const ph = Math.acos(2 * Math.random() - 1);
+        pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+        pos[i * 3 + 1] = r * Math.cos(ph);
+        pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+        const c = paletteStars[i % paletteStars.length];
+        col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      starGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      scene.add(new THREE.Points(
+        starGeo,
+        new THREE.PointsMaterial({ size: 0.14, vertexColors: true, transparent: true, opacity: 0.85 })
+      ));
+    }
+    buildAstralPlinth();
+
+    // =========================================================================
+    // SIGNATURE VFX: HEXAGONAL ENERGY SHIELD + 3 ORBITING EMERALD SWORDS
+    // =========================================================================
+    const shieldGroup = new THREE.Group();
+    scene.add(shieldGroup);
+
+    const shieldMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uColor: { value: new THREE.Color('#52e4ff') },
+        uCoreColor: { value: new THREE.Color('#a4f9ff') },
+      },
+      vertexShader: `
+        varying vec3 vNormalW;
+        varying vec3 vViewDir;
+        varying vec3 vLocalPos;
+        void main() {
+          vLocalPos = position;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vNormalW = normalize(mat3(modelMatrix) * normal);
+          vViewDir = normalize(cameraPosition - wp.xyz);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uColor;
+        uniform vec3 uCoreColor;
+        varying vec3 vNormalW;
+        varying vec3 vViewDir;
+        varying vec3 vLocalPos;
+        float hexDist(vec2 p) {
+          p = abs(p);
+          return max(dot(p, normalize(vec2(1.0, 1.73205))), p.x);
+        }
+        float hexGrid(vec2 uv) {
+          vec2 r = vec2(1.0, 1.73205);
+          vec2 h = r * 0.5;
+          vec2 a = mod(uv, r) - h;
+          vec2 b = mod(uv - h, r) - h;
+          vec2 gv = dot(a, a) < dot(b, b) ? a : b;
+          float d = 0.5 - hexDist(gv);
+          return 1.0 - smoothstep(0.032, 0.068, d);
+        }
+        void main() {
+          vec3 n = normalize(vNormalW);
+          vec3 v = normalize(vViewDir);
+          float ndv = abs(dot(n, v));
+          float fresnel = pow(1.0 - ndv, 2.35);
+          vec3 p = normalize(vLocalPos);
+          float u = atan(p.x, p.z) / 3.14159 * 6.5;
+          float w = asin(clamp(p.y, -1.0, 1.0)) / 3.14159 * 8.5;
+          float hex = hexGrid(vec2(u + uTime * 0.08, w));
+          float wave = 0.5 + 0.5 * sin(vLocalPos.y * 5.0 - uTime * 2.6);
+          float groundRing = smoothstep(0.28, 0.0, abs(vLocalPos.y + 0.88));
+          float alpha = fresnel * 0.58 + hex * (0.14 + 0.28 * fresnel) + groundRing * 0.42 + 0.04;
+          vec3 col = mix(uColor, uCoreColor, fresnel * 0.65 + hex * 0.35 + wave * 0.15);
+          gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.82));
+        }
+      `,
+    });
+
+    const shieldDome = new THREE.Mesh(new THREE.SphereGeometry(1.18, 36, 26), shieldMat);
+    shieldDome.position.y = 0.96;
+    shieldGroup.add(shieldDome);
+
+    const shieldRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.02, 1.24, 48),
+      new THREE.MeshBasicMaterial({
+        color: '#6cf3ff', transparent: true, opacity: 0.45,
+        side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+      })
+    );
+    shieldRing.rotation.x = -Math.PI / 2;
+    shieldRing.position.y = 0.015;
+    shieldGroup.add(shieldRing);
+
+    const swordsGroup = new THREE.Group();
+    swordsGroup.position.y = 0.98;
+    scene.add(swordsGroup);
+
+    const arcMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+      uniforms: {
+        uColorA: { value: new THREE.Color('#42fa9e') },
+        uColorB: { value: new THREE.Color('#5ef3ff') },
+      },
+      vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform vec3 uColorA; uniform vec3 uColorB; varying vec2 vUv;
+        void main() {
+          float headFade = smoothstep(0.0, 0.85, vUv.x) * (1.0 - smoothstep(0.88, 1.0, vUv.x));
+          float edgeFade = sin(vUv.y * 3.14159);
+          gl_FragColor = vec4(mix(uColorB, uColorA, vUv.x), headFade * edgeFade * 0.62);
+        }
+      `,
+    });
+
+    function buildCrescentTrail(radius, arcAngle, width) {
+      const segs = 28;
+      const pos = [], uvs = [], idx = [];
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const ang = -arcAngle * (1 - t);
+        const rIn = radius - width * (0.3 + 0.7 * t);
+        const rOut = radius + width * 0.35;
+        pos.push(Math.cos(ang) * rIn, 0, Math.sin(ang) * rIn);
+        pos.push(Math.cos(ang) * rOut, 0, Math.sin(ang) * rOut);
+        uvs.push(t, 0, t, 1);
+        if (i < segs) {
+          const a = i * 2;
+          idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      g.setIndex(idx);
+      return new THREE.Mesh(g, arcMat);
+    }
+
+    function createGlowSprite(hexColor, scale) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.28, hexColor);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 128, 128);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: new THREE.CanvasTexture(c), transparent: true,
+        blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.78
+      }));
+      sp.scale.set(scale, scale, 1);
+      return sp;
+    }
+
+    // =========================================================================
+    // LOAD HERO GLB + SWORD GLB + MANIFEST
+    // =========================================================================
+    let heroRoot = null;
+    let mixer = null;
+    let skeletonHelper = null;
+    let heroOpaqueMesh = null;
+    let heroToonMat = null;
+    let heroPbrMat = null;
+    let outlineMesh = null;
+    const handGlows = [];
+
+    const loader = new GLTFLoader();
+
+    async function initAssets() {
+      const manifestResp = await fetch('./assets/hero_manifest.json');
+      state.manifest = await manifestResp.json();
+      populateManifestUI(state.manifest);
+
+      const [heroGltf, swordGltf] = await Promise.all([
+        loader.loadAsync('./assets/Hero_AstralMage.glb'),
+        loader.loadAsync('./assets/Astral_Sword.glb'),
+      ]);
+
+      swordGltf.scene.traverse((n) => {
+        if (n.isMesh) {
+          if (n.name.includes('Blade')) {
+            n.material = new THREE.MeshBasicMaterial({ map: n.material.map, color: '#ffffff' });
+            if (n.material.map) { n.material.map.minFilter = THREE.NearestFilter; n.material.map.magFilter = THREE.NearestFilter; }
+          } else {
+            n.material = createStylizedToonMaterial(n.material);
+          }
+        }
+      });
+
+      const orbitRadius = 1.48;
+      for (let i = 0; i < 3; i++) {
+        const pivot = new THREE.Group();
+        pivot.rotation.y = (i / 3) * Math.PI * 2;
+        const sw = swordGltf.scene.clone(true);
+        sw.position.set(orbitRadius, (i - 1) * 0.14, 0);
+        sw.rotation.set(Math.PI * 0.48, 0.25, -0.35);
+        sw.scale.setScalar(1.05);
+        pivot.add(sw);
+
+        const trail = buildCrescentTrail(orbitRadius + 0.16, Math.PI * 0.52, 0.26);
+        trail.position.y = (i - 1) * 0.12;
+        trail.rotation.y = -Math.PI * 0.5;
+        pivot.add(trail);
+        swordsGroup.add(pivot);
+      }
+
+      heroRoot = heroGltf.scene;
+      scene.add(heroRoot);
+
+      heroRoot.traverse((node) => {
+        if (node.isMesh) {
+          node.castShadow = true;
+          node.receiveShadow = true;
+          if (node.name.includes('Emissive')) {
+            const map = node.material.map;
+            if (map) {
+              map.minFilter = THREE.NearestFilter;
+              map.magFilter = THREE.NearestFilter;
+              map.colorSpace = THREE.SRGBColorSpace;
+            }
+            node.material = new THREE.MeshBasicMaterial({ map: map, color: new THREE.Color('#ffffff') });
+            node.castShadow = false;
+          } else {
+            heroOpaqueMesh = node;
+            heroPbrMat = node.material;
+            if (heroPbrMat.map) { heroPbrMat.map.minFilter = THREE.NearestFilter; heroPbrMat.map.magFilter = THREE.NearestFilter; }
+            heroToonMat = createStylizedToonMaterial(heroPbrMat);
+            node.material = heroToonMat;
+          }
+        }
+        if (node.isBone && (node.name === 'DEF-hand.L' || node.name === 'DEF-hand.R')) {
+          const glow = createGlowSprite('#42fa9e', 0.34);
+          glow.position.set(0, 0.06, 0);
+          node.add(glow);
+          handGlows.push(glow);
+        }
+      });
+
+      if (heroOpaqueMesh && heroOpaqueMesh.isSkinnedMesh) {
+        const outMat = new THREE.ShaderMaterial({
+          side: THREE.BackSide,
+          uniforms: {
+            uOutlineColor: { value: new THREE.Color('#130f2c') },
+            uThickness: { value: 0.0145 },
+          },
+          vertexShader: `
+            #include <common>
+            #include <skinning_pars_vertex>
+            uniform float uThickness;
+            void main() {
+              #include <beginnormal_vertex>
+              #include <skinbase_vertex>
+              #include <skinnormal_vertex>
+              #include <begin_vertex>
+              #include <skinning_vertex>
+              transformed += normalize(objectNormal) * uThickness;
+              vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
+              gl_Position = projectionMatrix * mvPosition;
+            }
+          `,
+          fragmentShader: `uniform vec3 uOutlineColor; void main() { gl_FragColor = vec4(uOutlineColor, 1.0); }`,
+        });
+        outlineMesh = new THREE.SkinnedMesh(heroOpaqueMesh.geometry, outMat);
+        outlineMesh.name = 'Hero_Outline';
+        outlineMesh.bind(heroOpaqueMesh.skeleton, heroOpaqueMesh.bindMatrix);
+        heroOpaqueMesh.parent.add(outlineMesh);
+      }
+
+      skeletonHelper = new THREE.SkeletonHelper(heroRoot);
+      skeletonHelper.visible = false;
+      scene.add(skeletonHelper);
+
+      mixer = new THREE.AnimationMixer(heroRoot);
+      const clipMap = new Map();
+      for (const clip of heroGltf.animations) clipMap.set(clip.name, clip);
+
+      for (const meta of state.manifest.animations) {
+        const clip = clipMap.get(meta.name);
+        if (!clip) continue;
+        const action = mixer.clipAction(clip);
+        action.setLoop(THREE.LoopRepeat, Infinity);
+        state.actions.set(meta.name, { action, clip, meta });
+        state.animList.push(meta.name);
+      }
+
+      buildAnimationButtons();
+      playAnimation('Cast_Pose_Concept', 0.0);
+      document.getElementById('loaderMask').classList.add('hidden');
+      resize();
+    }
+
+    // =========================================================================
+    // UI BUILDERS & SYNCED CONTROLS (DESKTOP + MOBILE)
+    // =========================================================================
+    function populateManifestUI(m) {
+      document.getElementById('statTris').textContent = m.meshStats.triangles.toLocaleString();
+      document.getElementById('statBones').textContent = m.meshStats.bones;
+      document.getElementById('statMats').textContent = m.meshStats.materials;
+      document.getElementById('animCountLbl').textContent = `${m.animations.length} 组动作`;
+
+      const pGrid = document.getElementById('paletteGrid');
+      pGrid.innerHTML = '';
+      for (const sw of m.palette) {
+        const el = document.createElement('div');
+        el.className = 'swatch';
+        el.style.background = sw.hex;
+        el.title = `${sw.label} (${sw.id}) ${sw.hex}`;
+        pGrid.appendChild(el);
+      }
+    }
+
+    const CAT_LABELS = {
+      idle: '待机与招牌姿态 · IDLE',
+      move: '移动与冲刺 · LOCOMOTION',
+      combat: '战斗与施法 · COMBAT',
+      ability: '闪避与跳跃 · ABILITY',
+      utility: '交互与庆祝 · UTILITY',
+      reaction: '受击与阵亡 · REACTION',
+    };
+
+    function buildAnimationButtons() {
+      const container = document.getElementById('animContainer');
+      container.innerHTML = '';
+      const order = ['idle', 'move', 'combat', 'ability', 'utility', 'reaction'];
+      const grouped = {};
+      for (const k of order) grouped[k] = [];
+      for (const meta of state.manifest.animations) {
+        if (!state.actions.has(meta.name)) continue;
+        const cat = meta.name === 'Cast_Pose_Concept' ? 'idle' : meta.category;
+        (grouped[cat] = grouped[cat] || []).push(meta);
+      }
+
+      for (const cat of order) {
+        const items = grouped[cat];
+        if (!items || !items.length) continue;
+        const h = document.createElement('div');
+        h.className = 'cat-title';
+        h.textContent = CAT_LABELS[cat] || cat;
+        container.appendChild(h);
+
+        const grid = document.createElement('div');
+        grid.className = 'anim-grid';
+        for (const meta of items) {
+          const btn = document.createElement('button');
+          btn.className = 'anim-btn';
+          btn.dataset.anim = meta.name;
+          btn.innerHTML = `
+            <span class="zh">${meta.label}</span>
+            <span class="en"><span>${meta.name}</span><span>${meta.durationSec.toFixed(2)}s</span></span>
+          `;
+          btn.addEventListener('click', () => {
+            state.showcaseMode = false;
+            document.getElementById('togShowcase').classList.remove('active');
+            playAnimation(meta.name, 0.22);
+          });
+          grid.appendChild(btn);
+        }
+        container.appendChild(grid);
+      }
+    }
+
+    function playAnimation(name, fadeSec = 0.22) {
+      const entry = state.actions.get(name);
+      if (!entry) return;
+      const prev = state.currentAction;
+      const next = entry.action;
+
+      next.reset();
+      next.enabled = true;
+      next.setEffectiveTimeScale(1.0);
+      next.setEffectiveWeight(1.0);
+      next.play();
+
+      if (prev && prev !== next && fadeSec > 0) prev.crossFadeTo(next, fadeSec, false);
+      else if (prev && prev !== next) prev.stop();
+
+      state.currentAction = next;
+      state.currentAnimName = name;
+      state.showcaseTimer = 0;
+
+      document.getElementById('hudAnimName').textContent = entry.meta.label;
+      document.getElementById('hudAnimId').textContent = name;
+      document.querySelectorAll('.anim-btn').forEach((b) => b.classList.toggle('active', b.dataset.anim === name));
+    }
+
+    function stepAnimationList(delta) {
+      if (!state.animList.length) return;
+      const idx = state.animList.indexOf(state.currentAnimName);
+      playAnimation(state.animList[(idx + delta + state.animList.length) % state.animList.length], 0.20);
+    }
+
+    // Mobile Bottom Tab Switching
+    document.querySelectorAll('.m-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.mtab;
+        document.querySelectorAll('.m-tab').forEach((t) => t.classList.toggle('active', t === tab));
+        document.querySelectorAll('.sec[data-msec]').forEach((s) => s.classList.toggle('m-active', s.dataset.msec === key));
+      });
+    });
+
+    // Camera Glide & 8-Dir Compass (synced across desktop + mobile compasses!)
+    function glideToCamera(azDeg, polDeg, dist, lookY) {
+      if (state.quadMode) toggleQuadMode(false);
+      state.targetAzimuth = THREE.MathUtils.degToRad(azDeg);
+      if (polDeg !== null) state.targetPolar = THREE.MathUtils.degToRad(polDeg);
+      if (dist !== null) state.targetDist = dist;
+      if (lookY !== null) state.targetLook.set(0, lookY, 0);
+      state.lerpingCam = true;
+    }
+
+    function setAutoSpin(val) {
+      state.autoSpin = val;
+      if (val) state.lerpingCam = false;
+      document.querySelectorAll('[data-spin]').forEach((b) => b.classList.toggle('active', val));
+      document.getElementById('mBtnSpin').classList.toggle('active', val);
+    }
+
+    document.querySelectorAll('.c-btn[data-az]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const az = Number(btn.dataset.az);
+        setAutoSpin(false);
+        document.querySelectorAll('.c-btn[data-az]').forEach((b) => b.classList.toggle('active', Number(b.dataset.az) === az));
+        glideToCamera(az, null, null, null);
+      });
+    });
+
+    document.querySelectorAll('[data-spin]').forEach((btn) => {
+      btn.addEventListener('click', () => setAutoSpin(!state.autoSpin));
+    });
+    document.getElementById('mBtnSpin').addEventListener('click', () => setAutoSpin(!state.autoSpin));
+
+    const CAM_PRESETS = {
+      game45: { az: 34, pol: 54, dist: isCompactViewport() ? 4.75 : 4.15, lookY: 0.90 },
+      eye:    { az: 14, pol: 82, dist: isCompactViewport() ? 4.05 : 3.55, lookY: 0.96 },
+      face:   { az: 12, pol: 80, dist: 1.60, lookY: 1.62 },
+      top:    { az: 0,  pol: 14, dist: isCompactViewport() ? 4.95 : 4.35, lookY: 0.85 },
+    };
+    document.querySelectorAll('[data-cam]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = CAM_PRESETS[btn.dataset.cam];
+        if (!p) return;
+        document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('active', b === btn));
+        glideToCamera(p.az, p.pol, p.dist, p.lookY);
+      });
+    });
+
+    // Synced VFX & Render toggles
+    function syncVfxUI() {
+      swordsGroup.visible = state.showSwords;
+      shieldGroup.visible = state.showShield;
+      if (outlineMesh) outlineMesh.visible = state.showOutline;
+
+      document.getElementById('btnSwords').classList.toggle('active', state.showSwords);
+      document.getElementById('btnShield').classList.toggle('active', state.showShield);
+      document.getElementById('btnOutline').classList.toggle('active', state.showOutline);
+      document.querySelector('[data-vfx="swords"]').classList.toggle('active', state.showSwords);
+      document.querySelector('[data-vfx="shield"]').classList.toggle('active', state.showShield);
+      document.querySelector('[data-vfx="outline"]').classList.toggle('active', state.showOutline);
+
+      const anyVfx = state.showSwords || state.showShield;
+      const mVfx = document.getElementById('mBtnVfx');
+      mVfx.classList.toggle('active', anyVfx);
+      mVfx.textContent = anyVfx ? '特效 开' : '特效 关';
+    }
+
+    function toggleQuadMode(force) {
+      state.quadMode = typeof force === 'boolean' ? force : !state.quadMode;
+      document.getElementById('btnQuad').classList.toggle('active', state.quadMode);
+      document.getElementById('quadOverlay').classList.toggle('show', state.quadMode);
+      document.getElementById('singleHud').style.display = state.quadMode ? 'none' : 'flex';
+      document.getElementById('mobileStageBar').style.visibility = state.quadMode ? 'hidden' : 'visible';
+      document.getElementById('compassBox').style.visibility = state.quadMode ? 'hidden' : 'visible';
+    }
+
+    document.getElementById('btnQuad').addEventListener('click', () => toggleQuadMode());
+    document.getElementById('btnSwords').addEventListener('click', () => { state.showSwords = !state.showSwords; syncVfxUI(); });
+    document.getElementById('btnShield').addEventListener('click', () => { state.showShield = !state.showShield; syncVfxUI(); });
+    document.getElementById('btnOutline').addEventListener('click', () => { state.showOutline = !state.showOutline; syncVfxUI(); });
+    document.querySelector('[data-vfx="swords"]').addEventListener('click', () => { state.showSwords = !state.showSwords; syncVfxUI(); });
+    document.querySelector('[data-vfx="shield"]').addEventListener('click', () => { state.showShield = !state.showShield; syncVfxUI(); });
+    document.querySelector('[data-vfx="outline"]').addEventListener('click', () => { state.showOutline = !state.showOutline; syncVfxUI(); });
+
+    document.getElementById('mBtnVfx').addEventListener('click', () => {
+      const next = !(state.showSwords || state.showShield);
+      state.showSwords = next;
+      state.showShield = next;
+      syncVfxUI();
+    });
+
+    document.getElementById('btnRef').addEventListener('click', (e) => {
+      const m = document.getElementById('refModal');
+      const show = !m.classList.contains('show');
+      m.classList.toggle('show', show);
+      e.currentTarget.classList.toggle('active', show);
+    });
+    document.getElementById('btnCloseRef').addEventListener('click', () => {
+      document.getElementById('refModal').classList.remove('show');
+      document.getElementById('btnRef').classList.remove('active');
+    });
+
+    document.getElementById('togToon').addEventListener('click', (e) => {
+      state.toonMode = !state.toonMode;
+      e.currentTarget.classList.toggle('active', state.toonMode);
+      if (heroOpaqueMesh) {
+        heroOpaqueMesh.material = state.toonMode ? heroToonMat : heroPbrMat;
+        heroOpaqueMesh.material.wireframe = state.showWireframe;
+      }
+    });
+    document.getElementById('togSkeleton').addEventListener('click', (e) => {
+      state.showSkeleton = !state.showSkeleton;
+      e.currentTarget.classList.toggle('active', state.showSkeleton);
+      if (skeletonHelper) skeletonHelper.visible = state.showSkeleton;
+    });
+    document.getElementById('togWire').addEventListener('click', (e) => {
+      state.showWireframe = !state.showWireframe;
+      e.currentTarget.classList.toggle('active', state.showWireframe);
+      if (heroOpaqueMesh) heroOpaqueMesh.material.wireframe = state.showWireframe;
+    });
+    document.getElementById('togPlinth').addEventListener('click', (e) => {
+      state.showPlinth = !state.showPlinth;
+      e.currentTarget.classList.toggle('active', state.showPlinth);
+      plinthGroup.visible = state.showPlinth;
+    });
+    document.getElementById('togShowcase').addEventListener('click', (e) => {
+      state.showcaseMode = !state.showcaseMode;
+      state.showcaseTimer = 0;
+      e.currentTarget.classList.toggle('active', state.showcaseMode);
+    });
+
+    // Timeline controls
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const scrubber = document.getElementById('scrubber');
+    function setPlaying(v) {
+      state.playing = v;
+      btnPlayPause.textContent = v ? '❚❚ 暂停' : '▶ 播放';
+    }
+    btnPlayPause.addEventListener('click', () => setPlaying(!state.playing));
+    document.getElementById('btnPrevAnim').addEventListener('click', () => stepAnimationList(-1));
+    document.getElementById('btnNextAnim').addEventListener('click', () => stepAnimationList(1));
+    document.getElementById('btnStepBack').addEventListener('click', () => stepFrame(-1));
+    document.getElementById('btnStepFwd').addEventListener('click', () => stepFrame(1));
+
+    function stepFrame(dir) {
+      if (!state.currentAction || !mixer) return;
+      setPlaying(false);
+      const dur = state.currentAction.getClip().duration || 1;
+      let t = (state.currentAction.time + dir / 30) % dur;
+      if (t < 0) t += dur;
+      state.currentAction.time = t;
+      mixer.update(0);
+    }
+
+    scrubber.addEventListener('input', () => {
+      if (!state.currentAction || !mixer) return;
+      setPlaying(false);
+      const dur = state.currentAction.getClip().duration || 1;
+      state.currentAction.time = (Number(scrubber.value) / 1000) * dur;
+      mixer.update(0);
+    });
+
+    document.querySelectorAll('.sp-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.speed = Number(b.dataset.sp);
+        document.querySelectorAll('.sp-btn').forEach((x) => x.classList.toggle('active', x === b));
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); setPlaying(!state.playing); }
+      else if (e.code === 'ArrowRight') { e.preventDefault(); stepFrame(1); }
+      else if (e.code === 'ArrowLeft') { e.preventDefault(); stepFrame(-1); }
+      else if (e.code === 'ArrowDown') { e.preventDefault(); stepAnimationList(1); }
+      else if (e.code === 'ArrowUp') { e.preventDefault(); stepAnimationList(-1); }
+    });
+
+    // =========================================================================
+    // RENDER LOOP + RESPONSIVE RESIZE OBSERVER
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const sphTmp = new THREE.Spherical();
+
+    function resize() {
+      const w = Math.max(1, viewport.clientWidth);
+      const h = Math.max(1, viewport.clientHeight);
+      const aspect = w / h;
+      renderer.setSize(w, h, false);
+      camera.aspect = aspect;
+      camera.fov = computeResponsiveFov(aspect, 40);
+      camera.updateProjectionMatrix();
+
+      const qAspect = (w * 0.5) / Math.max(1, h * 0.5);
+      const qFov = computeResponsiveFov(qAspect, 36);
+      for (const q of quadCams) {
+        q.cam.aspect = qAspect;
+        q.cam.fov = qFov;
+        q.cam.updateProjectionMatrix();
+      }
+    }
+    window.addEventListener('resize', resize);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resize).observe(viewport);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      if (mixer && state.currentAction) {
+        if (state.playing) mixer.update(dt * state.speed);
+        const dur = state.currentAction.getClip().duration || 1;
+        const t = state.currentAction.time % dur;
+        scrubber.value = Math.round((t / dur) * 1000);
+        document.getElementById('timeReadout').textContent = `${t.toFixed(2)} / ${dur.toFixed(2)}s`;
+
+        if (state.showcaseMode && state.playing) {
+          state.showcaseTimer += dt * state.speed;
+          if (state.showcaseTimer >= Math.max(2.2, dur * 1.45)) stepAnimationList(1);
+        }
+      }
+
+      shieldMat.uniforms.uTime.value = elapsed;
+      if (state.showSwords) {
+        swordsGroup.rotation.y = elapsed * 2.1;
+        swordsGroup.position.y = 0.96 + Math.sin(elapsed * 2.4) * 0.06;
+      }
+      if (state.showShield) shieldRing.rotation.z = elapsed * 0.45;
+      for (const g of handGlows) {
+        const s = 0.30 + 0.08 * Math.sin(elapsed * 6.0);
+        g.scale.set(s, s, 1);
+      }
+      if (plinthGroup.userData.rocks) {
+        for (const rock of plinthGroup.userData.rocks) {
+          rock.position.y = rock.userData.baseY + Math.sin(elapsed * 1.1 + rock.userData.phase) * 0.09;
+          rock.rotation.y += dt * 0.25;
+        }
+      }
+
+      const w = viewport.clientWidth;
+      const h = viewport.clientHeight;
+      if (!state.quadMode) {
+        if (state.autoSpin) {
+          const offset = camera.position.clone().sub(controls.target);
+          sphTmp.setFromVector3(offset);
+          sphTmp.theta += dt * 0.72;
+          offset.setFromSpherical(sphTmp);
+          camera.position.copy(controls.target).add(offset);
+        } else if (state.lerpingCam) {
+          const offset = camera.position.clone().sub(controls.target);
+          sphTmp.setFromVector3(offset);
+          let dTheta = state.targetAzimuth - sphTmp.theta;
+          while (dTheta > Math.PI) dTheta -= Math.PI * 2;
+          while (dTheta < -Math.PI) dTheta += Math.PI * 2;
+          const k = 1 - Math.exp(-8.5 * dt);
+          sphTmp.theta += dTheta * k;
+          sphTmp.phi += (state.targetPolar - sphTmp.phi) * k;
+          sphTmp.radius += (state.targetDist - sphTmp.radius) * k;
+          controls.target.lerp(state.targetLook, k);
+          offset.setFromSpherical(sphTmp);
+          camera.position.copy(controls.target).add(offset);
+          if (Math.abs(dTheta) < 0.004 && Math.abs(state.targetPolar - sphTmp.phi) < 0.004 && Math.abs(state.targetDist - sphTmp.radius) < 0.01) {
+            state.lerpingCam = false;
+          }
+        }
+        controls.update();
+
+        const rel = camera.position.clone().sub(controls.target);
+        let deg = Math.round(THREE.MathUtils.radToDeg(Math.atan2(rel.x, rel.z)));
+        if (deg < 0) deg += 360;
+        const degStr = `${deg}°`;
+        document.getElementById('hudAngle').textContent = degStr;
+        document.getElementById('hudAngleMini').textContent = degStr;
+
+        renderer.setScissorTest(false);
+        renderer.setViewport(0, 0, w, h);
+        renderer.render(scene, camera);
+      } else {
+        const hw = Math.floor(w / 2);
+        const hh = Math.floor(h / 2);
+        renderer.setScissorTest(true);
+        const rects = [
+          [0, hh, hw, h - hh],
+          [hw, hh, w - hw, h - hh],
+          [0, 0, hw, hh],
+          [hw, 0, w - hw, hh],
+        ];
+        for (let i = 0; i < 4; i++) {
+          const [x, y, rw, rh] = rects[i];
+          renderer.setViewport(x, y, rw, rh);
+          renderer.setScissor(x, y, rw, rh);
+          const qAsp = rw / Math.max(1, rh);
+          quadCams[i].cam.aspect = qAsp;
+          quadCams[i].cam.fov = computeResponsiveFov(qAsp, 36);
+          quadCams[i].cam.updateProjectionMatrix();
+          renderer.render(scene, quadCams[i].cam);
+        }
+      }
+    }
+
+    initAssets().catch((err) => {
+      console.error(err);
+      document.getElementById('loaderText').textContent = '载入失败：' + err.message;
+    });
+    resize();
+    animate();
+  </script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>主角 Hero v3（方案 C）· 22 骨 + 软体披风网格蒙皮 60 FPS 演练场</title>
+<style>
+  :root {
+    --bg: #0f1320; --panel: #171c2e; --panel-2: #1f263d; --border: #2e3858;
+    --gold: #f0c975; --cyan: #5eead4; --pink: #fb7185; --text: #eef2ff; --muted: #98a3c2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Microsoft YaHei", system-ui, sans-serif;
+    background: radial-gradient(circle at top center, #1b223a 0%, var(--bg) 60%);
+    color: var(--text); min-height: 100vh;
+  }
+  header {
+    padding: 14px 24px; background: rgba(15, 19, 32, 0.92);
+    border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 12px;
+  }
+  h1 { margin: 0; font-size: 18px; color: var(--gold); }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .nav-link {
+    color: var(--cyan); text-decoration: none; font-size: 13px;
+    border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px;
+    background: var(--panel-2);
+  }
+  .nav-link:hover { border-color: var(--cyan); }
+  main { max-width: 1360px; margin: 18px auto 48px; padding: 0 20px; }
+  .studio {
+    background: linear-gradient(180deg, rgba(25,31,52,0.96), rgba(18,22,37,0.98));
+    border: 1px solid var(--gold); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+  }
+  .bar {
+    padding: 10px 16px; background: rgba(31,38,61,0.9); border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .lbl { font-size: 12px; color: var(--muted); margin-right: 4px; }
+  .pill {
+    cursor: pointer; border: 1px solid var(--border); background: var(--panel);
+    color: var(--text); padding: 6px 11px; border-radius: 999px; font-size: 12px;
+  }
+  .pill:hover { border-color: var(--gold); }
+  .pill.active { background: rgba(240,201,117,0.18); border-color: var(--gold); color: var(--gold); font-weight: 600; }
+  .pill.cyan.active { background: rgba(94,234,212,0.18); border-color: var(--cyan); color: var(--cyan); }
+  .stage-wrap { position: relative; width: 100%; height: 520px; background: #1c2233; }
+  #heroCanvas { width: 100%; height: 100%; display: block; }
+  .hud {
+    position: absolute; left: 14px; bottom: 12px; font-size: 12px;
+    background: rgba(11,15,26,0.78); padding: 6px 12px; border-radius: 8px;
+    border: 1px solid rgba(94,234,212,0.28); color: var(--cyan);
+  }
+  .timeline {
+    padding: 10px 16px; background: rgba(23,28,46,0.95);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+  }
+  .scrub { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 10px; font-size: 12px; }
+  .scrub input { flex: 1; }
+  .mono { font-family: Consolas, monospace; color: var(--gold); min-width: 48px; }
+  .specs {
+    margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;
+  }
+  .spec-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; font-size: 13px;
+  }
+  .spec-card b { color: var(--gold); display: block; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>主角 Hero v3（方案 C）· 22 骨 + 4 骨软体披风网格蒙皮 60 FPS 演练场</h1>
+    <div class="sub">腰/胸脊柱分离 · 双手腕甩刀 · 双脚踝接地 · 兜帽尾尖延迟 · 7×6 三角网格实时 LBS 披风布料形变</div>
+  </div>
+  <a class="nav-link" href="index.html">← 返回全角色演练场</a>
+</header>
+
+<main>
+  <section class="studio">
+    <div class="bar">
+      <div class="btn-group" id="stateButtons">
+        <span class="lbl">动作：</span>
+        <button class="pill cyan active" data-state="Combo">连招循环 (蓄力→斩击→待机)</button>
+        <button class="pill cyan" data-state="Idle">待机 Idle</button>
+        <button class="pill cyan" data-state="Run">低重心疾跑 Run</button>
+        <button class="pill cyan" data-state="AttackWindup">蓄力 Windup</button>
+        <button class="pill cyan" data-state="AttackStrike">爆发斩击 Strike</button>
+        <button class="pill cyan" data-state="Hurt">受击 Hurt</button>
+        <button class="pill cyan" data-state="Death">死亡 Death</button>
+      </div>
+      <div class="btn-group">
+        <button class="pill cyan active" id="vfxToggle">6帧刀光：开</button>
+        <button class="pill cyan" id="bonesToggle">22骨骨架：关</button>
+        <button class="pill cyan" id="meshToggle">披风网格线：关</button>
+        <button class="pill cyan" id="flipToggle">朝向：右</button>
+        <button class="pill" id="exportBtn">⬇ 导出 Spine 4.2 Mesh JSON</button>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="heroCanvas"></canvas>
+      <div class="hud" id="hud">加载 Hero v3 17 个分件与披风网格中...</div>
+    </div>
+
+    <div class="timeline">
+      <button class="pill active" id="playBtn">⏸ 暂停</button>
+      <div class="btn-group" id="speedBtns">
+        <span class="lbl">倍速：</span>
+        <button class="pill" data-speed="0.25">0.25× 慢放查缝</button>
+        <button class="pill" data-speed="0.5">0.5×</button>
+        <button class="pill active" data-speed="1">1.0×</button>
+        <button class="pill" data-speed="1.5">1.5×</button>
+      </div>
+      <div class="scrub">
+        <span>时间轴</span>
+        <input type="range" id="timeScrub" min="0" max="1" step="0.004" value="0" />
+        <span class="mono" id="timeLbl">t=0.00</span>
+      </div>
+      <div class="btn-group">
+        <span class="lbl">缩放</span>
+        <input type="range" id="zoomRange" min="0.7" max="2.4" step="0.05" value="1.25" style="width:100px" />
+        <span class="mono" id="zoomLbl">1.25×</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="specs">
+    <div class="spec-card"><b>1. 4 骨软体披风网格 (7×6 = 60 三角面)</b>使用实时线性混合蒙皮（LBS），开启上方「披风网格线」可直观观察布料 S 形波浪形变。</div>
+    <div class="spec-card"><b>2. 腰/胸分离 + 兜帽尾尖</b>胸腔在腰带后方平滑弯曲形成 C/S 曲线，兜帽尾尖独立延迟甩动，告别直棍僵硬感。</div>
+    <div class="spec-card"><b>3. 双手腕独立甩刀 + 双脚踝贴地</b>匕首随手腕在蓄力/斩击时大角度甩刃；双靴在站立/奔跑接触帧自动贴平地面、蹬地踮脚。</div>
+  </div>
+</main>
+
+<script src="art/Rigs/Hero_v3/hero_v3_bundle.js"></script>
+<script>
+const B = window.HERO_V3_BUNDLE;
+const META = B.meta;
+const CLIPS = B.clips;
+const TWO_PI = Math.PI * 2;
+const CHANNELS = [
+  "pelvisX","pelvisY","pelvisRot","pelvisScaleX","pelvisScaleY",
+  "chestRot","chestScaleX","chestScaleY","headRot","hoodTailRot",
+  "cape0","cape1","cape2","cape3",
+  "armFrontUpper","armFrontLower","wristFront",
+  "armBackUpper","armBackLower","wristBack",
+  "legFrontUpper","legFrontLower","ankleFront",
+  "legBackUpper","legBackLower","ankleBack",
+  "shadowWidthMul","alpha"
+];
+
+const state = {
+  mode: "Combo", playing: true, speed: 1.0, zoom: 1.25,
+  facingRight: true, showVfx: true, showBones: false, showMesh: false,
+  normT: 0, lastTs: 0,
+};
+
+const imgs = {};
+let slashSheet = null, loaded = 0, total = 0;
+
+function preload() {
+  for (const pname of Object.keys(META.parts)) {
+    total++;
+    const im = new Image();
+    im.onload = () => { loaded++; };
+    im.src = `art/Rigs/Hero_v3/${pname}.png`;
+    imgs[pname] = im;
+  }
+  total++;
+  const vfx = new Image();
+  vfx.onload = () => {
+    loaded++;
+    const c = document.createElement("canvas");
+    c.width = vfx.naturalWidth; c.height = vfx.naturalHeight;
+    const g = c.getContext("2d");
+    g.drawImage(vfx, 0, 0);
+    g.globalCompositeOperation = "multiply";
+    g.fillStyle = "rgb(72,255,184)";
+    g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = "destination-in";
+    g.drawImage(vfx, 0, 0);
+    slashSheet = c;
+  };
+  vfx.src = "art/VFX/vfx_slash_6frames.png";
+}
+
+function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function rot2(x, y, deg) {
+  const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+  return [x * c - y * s, x * s + y * c];
+}
+function sampleBezier(x, x1, y1, x2, y2) {
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  let u = x;
+  for (let i = 0; i < 6; i++) {
+    const inv = 1 - u;
+    const bx = 3*inv*inv*u*x1 + 3*inv*u*u*x2 + u*u*u;
+    const dbx = 3*inv*inv*x1 + 6*inv*u*(x2 - x1) + 3*u*u*(1 - x2);
+    if (Math.abs(dbx) < 1e-5) break;
+    u = clamp01(u - (bx - x) / dbx);
+  }
+  const iv = 1 - u;
+  return 3*iv*iv*u*y1 + 3*iv*u*u*y2 + u*u*u;
+}
+
+function evalPose(stName, normT) {
+  const clip = CLIPS[stName];
+  const keys = clip.keys;
+  const t = clip.loop ? ((normT % 1) + 1) % 1 : clamp01(normT);
+  const p = {};
+  if (t <= keys[0].t) Object.assign(p, keys[0]);
+  else if (t >= keys[keys.length - 1].t) Object.assign(p, keys[keys.length - 1]);
+  else {
+    for (let i = 0; i < keys.length - 1; i++) {
+      const a = keys[i], b = keys[i + 1];
+      if (t >= a.t && t <= b.t) {
+        const lt = (t - a.t) / Math.max(b.t - a.t, 1e-5);
+        const c = a.curve || [0.42, 0, 0.58, 1];
+        const e = sampleBezier(lt, c[0], c[1], c[2], c[3]);
+        for (const ch of CHANNELS) p[ch] = lerp(a[ch], b[ch], e);
+        break;
+      }
+    }
+  }
+  p.hitFlash = stName === "Hurt" ? clamp01(1 - t * 2.8) * 0.85 : 0;
+  return p;
+}
+
+function drawTexturedTriangle(ctx, img, x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2) {
+  // Expand triangle slightly outward from centroid by 0.6px to eliminate subpixel seams
+  const cx = (x0 + x1 + x2) / 3, cy = (y0 + y1 + y2) / 3;
+  const exp = (x, y) => {
+    const dx = x - cx, dy = y - cy, len = Math.hypot(dx, dy) || 1;
+    return [x + (dx / len) * 0.65, y + (dy / len) * 0.65];
+  };
+  const [ex0, ey0] = exp(x0, y0), [ex1, ey1] = exp(x1, y1), [ex2, ey2] = exp(x2, y2);
+
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const sx0 = u0 * W, sy0 = v0 * H, sx1 = u1 * W, sy1 = v1 * H, sx2 = u2 * W, sy2 = v2 * H;
+  const denom = sx0 * (sy2 - sy1) - sx1 * sy2 + sx2 * sy1 + (sx1 - sx2) * sy0;
+  if (Math.abs(denom) < 1e-4) return;
+
+  const m11 = -(sy0 * (x2 - x1) - sy1 * x2 + sy2 * x1 + (sy1 - sy2) * x0) / denom;
+  const m12 = (sy1 * y2 + sy0 * (y1 - y2) - sy2 * y1 + (sy2 - sy1) * y0) / denom;
+  const m21 = (sx0 * (x2 - x1) - sx1 * x2 + sx2 * x1 + (sx1 - sx2) * x0) / denom;
+  const m22 = -(sx1 * y2 + sx0 * (y1 - y2) - sx2 * y1 + (sx2 - sx1) * y0) / denom;
+  const dx = (sx0 * (sy2 * x1 - sy1 * x2) + sy0 * (sx1 * x2 - sx2 * x1) + (sx2 * sy1 - sx1 * sy2) * x0) / denom;
+  const dy = (sx0 * (sy2 * y1 - sy1 * y2) + sy0 * (sx1 * y2 - sx2 * y1) + (sx2 * sy1 - sx1 * sy2) * y0) / denom;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(ex0, ey0); ctx.lineTo(ex1, ey1); ctx.lineTo(ex2, ey2);
+  ctx.closePath();
+  ctx.clip();
+  ctx.transform(m11, m12, m21, m22, dx, dy);
+  ctx.drawImage(img, 0, 0);
+  ctx.restore();
+}
+
+function drawBone(ctx, a, b, color) {
+  ctx.save();
+  ctx.strokeStyle = color; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(a[0], a[1], 3.8, 0, TWO_PI); ctx.fill();
+  ctx.strokeStyle = "#000"; ctx.lineWidth = 1; ctx.stroke();
+  ctx.restore();
+}
+
+function render(ts) {
+  if (!state.lastTs) state.lastTs = ts;
+  const dt = Math.min((ts - state.lastTs) / 1000, 0.05);
+  state.lastTs = ts;
+
+  const canvas = document.getElementById("heroCanvas");
+  const dpr = window.devicePixelRatio || 1;
+  const cw = canvas.clientWidth, ch = canvas.clientHeight;
+  if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cw, ch);
+
+  if (state.playing) {
+    const dur = state.mode === "Combo" ? 1.65 : CLIPS[state.mode].duration;
+    state.normT = (state.normT + (dt * state.speed) / dur) % 1.0;
+    document.getElementById("timeScrub").value = state.normT.toFixed(3);
+  }
+  document.getElementById("timeLbl").textContent = `t=${state.normT.toFixed(2)}`;
+
+  let activeSt = state.mode, subT = state.normT, vfxPhase = -1;
+  if (state.mode === "Combo") {
+    if (state.normT < 0.26) { activeSt = "AttackWindup"; subT = state.normT / 0.26; }
+    else if (state.normT < 0.68) {
+      activeSt = "AttackStrike"; subT = (state.normT - 0.26) / 0.42;
+      if (subT >= 0.20 && subT <= 0.84) vfxPhase = (subT - 0.20) / 0.64;
+    } else { activeSt = "Idle"; subT = (state.normT - 0.68) / 0.32; }
+  } else if (state.mode === "AttackStrike" && state.normT >= 0.20 && state.normT <= 0.84) {
+    vfxPhase = (state.normT - 0.20) / 0.64;
+  }
+
+  const pose = evalPose(activeSt, subT);
+  const footX = cw * 0.5, groundY = ch * 0.80;
+  const unitPx = Math.min(cw / 5.2, ch / 3.4) * state.zoom;
+  const scale = META.scale * unitPx;
+  const sign = state.facingRight ? 1 : -1;
+  const toScr = (lx, ly) => [footX + lx * scale * sign, groundY - ly * scale];
+
+  // Ground line & shadow
+  ctx.strokeStyle = "rgba(240,201,117,0.28)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(40, groundY); ctx.lineTo(cw - 40, groundY); ctx.stroke();
+
+  ctx.save();
+  ctx.globalAlpha = 0.45 * pose.alpha; ctx.fillStyle = "#070911";
+  ctx.beginPath();
+  ctx.ellipse(footX + pose.pelvisX * scale * 0.45 * sign, groundY + 2, 0.72 * unitPx * pose.shadowWidthMul, 0.22 * unitPx, 0, 0, TWO_PI);
+  ctx.fill(); ctx.restore();
+
+  // 22-bone FK evaluation
+  const s = META.sockets;
+  const psx = pose.pelvisScaleX, psy = pose.pelvisScaleY;
+  const csx = psx * pose.chestScaleX, csy = psy * pose.chestScaleY;
+  let py = META.pelvisY + pose.pelvisY;
+  if (activeSt === "Death") py = Math.max(py, 0.14);
+  const pelvis = [pose.pelvisX, py], pRot = pose.pelvisRot;
+  const child = (par, off, ang, sx = psx, sy = psy) => {
+    const r = rot2(off[0], off[1], ang);
+    return [par[0] + r[0] * sx, par[1] + r[1] * sy];
+  };
+
+  const hipB = child(pelvis, s.hip_back, pRot), angLbU = pRot + pose.legBackUpper;
+  const kneeB = child(hipB, s.knee_back, angLbU), angLbL = angLbU + pose.legBackLower;
+  const ankleB = child(kneeB, s.ankle_back, angLbL), angFb = angLbL + pose.ankleBack;
+
+  const hipF = child(pelvis, s.hip_front, pRot), angLfU = pRot + pose.legFrontUpper;
+  const kneeF = child(hipF, s.knee_front, angLfU), angLfL = angLfU + pose.legFrontLower;
+  const ankleF = child(kneeF, s.ankle_front, angLfL), angFf = angLfL + pose.ankleFront;
+
+  const chest = child(pelvis, s.waist, pRot), chestAng = pRot + pose.chestRot;
+  const capeRoot = child(chest, s.cape_root, chestAng, csx, csy);
+
+  const shB = child(chest, s.shoulder_back, chestAng, csx, csy), angAbU = chestAng + pose.armBackUpper;
+  const elB = child(shB, s.elbow_back, angAbU), angAbL = angAbU + pose.armBackLower;
+  const wrB = child(elB, s.wrist_back, angAbL), angWb = angAbL + pose.wristBack;
+
+  const shF = child(chest, s.shoulder_front, chestAng, csx, csy), angAfU = chestAng + pose.armFrontUpper;
+  const elF = child(shF, s.elbow_front, angAfU), angAfL = angAfU + pose.armFrontLower;
+  const wrF = child(elF, s.wrist_front, angAfL), angWf = angAfL + pose.wristFront;
+  const wTip = child(wrF, s.weapon_tip, angWf);
+
+  const neck = child(chest, s.neck, chestAng, csx, csy), headAng = chestAng + pose.headRot;
+  const hTail = child(neck, s.hood_tail, headAng), hTailAng = headAng + pose.hoodTailRot;
+
+  // 4-bone LBS Cape Mesh deformation
+  const cm = META.capeMesh, br = cm.boneRest;
+  const cAngles = [pose.cape0, pose.cape1, pose.cape2, pose.cape3];
+  const cbPos = [capeRoot], cbAng = [chestAng + cAngles[0]];
+  for (let i = 1; i < 4; i++) {
+    const r = rot2(br[i][0] - br[i - 1][0], br[i][1] - br[i - 1][1], cbAng[i - 1]);
+    cbPos.push([cbPos[i - 1][0] + r[0] * psx, cbPos[i - 1][1] + r[1] * psy]);
+    cbAng.push(cbAng[i - 1] + cAngles[i]);
+  }
+  const capeScr = cm.verticesRest.map((v, vi) => {
+    let wx = 0, wy = 0;
+    for (const [bi, w] of cm.weights[vi]) {
+      const r = rot2(v[0] - br[bi][0], v[1] - br[bi][1], cbAng[bi]);
+      wx += w * (cbPos[bi][0] + r[0] * psx);
+      wy += w * (cbPos[bi][1] + r[1] * psy);
+    }
+    return toScr(wx, wy);
+  });
+
+  // Draw skinned cape mesh
+  const capeImg = imgs.cape_mesh;
+  if (capeImg && capeImg.complete && capeImg.naturalWidth) {
+    ctx.save();
+    ctx.globalAlpha = clamp01(pose.alpha);
+    if (pose.hitFlash > 0.05) ctx.filter = `brightness(${(1 + pose.hitFlash * 2.1).toFixed(2)})`;
+    const tris = cm.triangles, uvs = cm.uvs;
+    for (let i = 0; i < tris.length; i += 3) {
+      const i0 = tris[i], i1 = tris[i + 1], i2 = tris[i + 2];
+      drawTexturedTriangle(
+        ctx, capeImg,
+        capeScr[i0][0], capeScr[i0][1], capeScr[i1][0], capeScr[i1][1], capeScr[i2][0], capeScr[i2][1],
+        uvs[i0*2], uvs[i0*2+1], uvs[i1*2], uvs[i1*2+1], uvs[i2*2], uvs[i2*2+1]
+      );
+    }
+    ctx.restore();
+  }
+
+  const drawPart = (key, pos, ang, sx = psx, sy = psy) => {
+    const im = imgs[key], info = META.parts[key];
+    if (!im || !im.complete || !im.naturalWidth) return;
+    const [sxS, syS] = toScr(pos[0], pos[1]);
+    const w = (im.naturalWidth / META.ppu) * scale * sx;
+    const h = (im.naturalHeight / META.ppu) * scale * sy;
+    const [pu, pv] = info.pivot;
+    ctx.save();
+    ctx.globalAlpha = clamp01(pose.alpha);
+    ctx.translate(sxS, syS);
+    ctx.scale(sign, 1);
+    ctx.rotate(-ang * Math.PI / 180);
+    if (pose.hitFlash > 0.05) ctx.filter = `brightness(${(1 + pose.hitFlash * 2.1).toFixed(2)})`;
+    ctx.drawImage(im, -pu * w, -(1 - pv) * h, w, h);
+    ctx.restore();
+  };
+
+  drawPart("arm_back_upper", shB, angAbU);
+  drawPart("hand_weapon_back", wrB, angWb);
+  drawPart("arm_back_lower", elB, angAbL);
+  drawPart("foot_back", ankleB, angFb);
+  drawPart("leg_back_upper", hipB, angLbU);
+  drawPart("leg_back_lower", kneeB, angLbL);
+  drawPart("foot_front", ankleF, angFf);
+  drawPart("leg_front_upper", hipF, angLfU);
+  drawPart("leg_front_lower", kneeF, angLfL);
+  drawPart("chest", chest, chestAng, csx, csy);
+  drawPart("pelvis_skirt", pelvis, pRot);
+  drawPart("hood_tail", hTail, hTailAng);
+  drawPart("head", neck, headAng);
+  drawPart("arm_front_upper", shF, angAfU);
+  drawPart("hand_weapon_front", wrF, angWf);
+  drawPart("arm_front_lower", elF, angAfL);
+
+  // 6-frame Slash VFX
+  if (state.showVfx && vfxPhase >= 0 && vfxPhase <= 1 && slashSheet) {
+    const f = Math.min(5, Math.floor(vfxPhase * 6));
+    const cwS = slashSheet.width / 3, chS = slashSheet.height / 2;
+    const [wx, wy] = toScr(wTip[0], wTip[1]);
+    const fade = vfxPhase > 0.72 ? 1 - (vfxPhase - 0.72) / 0.28 : 1;
+    const ds = 2.15 * unitPx;
+    ctx.save();
+    ctx.globalAlpha = 0.85 * clamp01(fade);
+    ctx.translate(wx, wy); ctx.scale(sign, 1); ctx.rotate(8 * Math.PI / 180);
+    ctx.drawImage(slashSheet, (f % 3) * cwS, Math.floor(f / 3) * chS, cwS, chS, -ds * 0.5, -ds * 0.5, ds, ds);
+    ctx.restore();
+  }
+
+  // Optional skinned cape wireframe overlay
+  if (state.showMesh) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(94, 234, 212, 0.55)"; ctx.lineWidth = 1;
+    const tris = cm.triangles;
+    for (let i = 0; i < tris.length; i += 3) {
+      const a = capeScr[tris[i]], b = capeScr[tris[i+1]], c = capeScr[tris[i+2]];
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.closePath(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Optional 22-bone skeleton overlay
+  if (state.showBones) {
+    const P = toScr(pelvis[0], pelvis[1]), C = toScr(chest[0], chest[1]), N = toScr(neck[0], neck[1]);
+    const HT = toScr(hTail[0], hTail[1]);
+    drawBone(ctx, P, C, "#f0c975"); drawBone(ctx, C, N, "#f0c975"); drawBone(ctx, N, HT, "#f472b6");
+    for (let i = 0; i < 3; i++) drawBone(ctx, toScr(cbPos[i][0], cbPos[i][1]), toScr(cbPos[i+1][0], cbPos[i+1][1]), "#a78bfa");
+    drawBone(ctx, toScr(shF[0], shF[1]), toScr(elF[0], elF[1]), "#5eead4");
+    drawBone(ctx, toScr(elF[0], elF[1]), toScr(wrF[0], wrF[1]), "#5eead4");
+    drawBone(ctx, toScr(wrF[0], wrF[1]), toScr(wTip[0], wTip[1]), "#fb7185");
+    drawBone(ctx, toScr(hipF[0], hipF[1]), toScr(kneeF[0], kneeF[1]), "#38bdf8");
+    drawBone(ctx, toScr(kneeF[0], kneeF[1]), toScr(ankleF[0], ankleF[1]), "#38bdf8");
+    drawBone(ctx, toScr(hipB[0], hipB[1]), toScr(kneeB[0], kneeB[1]), "#94a3b8");
+    drawBone(ctx, toScr(kneeB[0], kneeB[1]), toScr(ankleB[0], ankleB[1]), "#94a3b8");
+  }
+
+  document.getElementById("hud").textContent = loaded < total
+    ? `加载资源 ${loaded}/${total}...`
+    : `Hero v3 (方案 C) · 22 骨 + 60 面软体披风网格 · 状态: ${state.mode} · 倍速: ${state.speed}×`;
+
+  requestAnimationFrame(render);
+}
+
+// Wire controls
+document.querySelectorAll("#stateButtons button").forEach(b => b.onclick = () => {
+  state.mode = b.dataset.state; state.normT = 0;
+  document.querySelectorAll("#stateButtons button").forEach(x => x.classList.toggle("active", x === b));
+});
+document.querySelectorAll("#speedBtns button").forEach(b => b.onclick = () => {
+  state.speed = parseFloat(b.dataset.speed);
+  document.querySelectorAll("#speedBtns button").forEach(x => x.classList.toggle("active", x === b));
+});
+document.getElementById("playBtn").onclick = e => {
+  state.playing = !state.playing;
+  e.target.textContent = state.playing ? "⏸ 暂停" : "▶ 播放";
+  e.target.classList.toggle("active", state.playing);
+};
+document.getElementById("timeScrub").oninput = e => {
+  state.playing = false; state.normT = parseFloat(e.target.value);
+  document.getElementById("playBtn").textContent = "▶ 播放";
+  document.getElementById("playBtn").classList.remove("active");
+};
+document.getElementById("zoomRange").oninput = e => {
+  state.zoom = parseFloat(e.target.value);
+  document.getElementById("zoomLbl").textContent = `${state.zoom.toFixed(2)}×`;
+};
+document.getElementById("vfxToggle").onclick = e => {
+  state.showVfx = !state.showVfx; e.target.classList.toggle("active", state.showVfx);
+  e.target.textContent = `6帧刀光：${state.showVfx ? "开" : "关"}`;
+};
+document.getElementById("bonesToggle").onclick = e => {
+  state.showBones = !state.showBones; e.target.classList.toggle("active", state.showBones);
+  e.target.textContent = `22骨骨架：${state.showBones ? "开" : "关"}`;
+};
+document.getElementById("meshToggle").onclick = e => {
+  state.showMesh = !state.showMesh; e.target.classList.toggle("active", state.showMesh);
+  e.target.textContent = `披风网格线：${state.showMesh ? "开" : "关"}`;
+};
+document.getElementById("flipToggle").onclick = e => {
+  state.facingRight = !state.facingRight; e.target.classList.toggle("active", !state.facingRight);
+  e.target.textContent = `朝向：${state.facingRight ? "右" : "左"}`;
+};
+document.getElementById("exportBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify(B.spine42, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "Hero_v3.spine42.json"; a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+preload();
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

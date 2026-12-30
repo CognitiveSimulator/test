@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《代号：星界秘匣》纯 2D 资源总览（AstralVault-2D Asset Catalog）</title>
+<style>
+  :root {
+    --bg: #0f1320;
+    --panel: #171c2e;
+    --panel-2: #1f263d;
+    --border: #2e3858;
+    --gold: #f0c975;
+    --cyan: #5eead4;
+    --text: #eef2ff;
+    --muted: #98a3c2;
+    --active: #22c55e;
+    --legacy: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top center, #1b223a 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    backdrop-filter: blur(12px);
+    background: rgba(15, 19, 32, 0.88);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+  }
+  .top-row {
+    max-width: 1540px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.5px;
+  }
+  .subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stat-pill {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--text);
+  }
+  .stat-pill b { color: var(--cyan); }
+  .stat-pill.warn b { color: var(--legacy); }
+
+  .toolbar {
+    max-width: 1540px;
+    margin: 12px auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tab {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    transition: all 0.15s ease;
+  }
+  .tab:hover { border-color: var(--gold); color: var(--text); }
+  .tab.active {
+    background: linear-gradient(135deg, #2d385c, #212a46);
+    border-color: var(--gold);
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  input[type="search"], select {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    outline: none;
+  }
+  input[type="search"]:focus, select:focus { border-color: var(--cyan); }
+  .toggle-btn {
+    cursor: pointer;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .toggle-btn.on {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(94, 234, 212, 0.1);
+  }
+
+  main {
+    max-width: 1540px;
+    margin: 20px auto 60px;
+    padding: 0 24px;
+  }
+  .section-title {
+    margin: 26px 0 12px;
+    font-size: 15px;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(46, 56, 88, 0.7);
+    padding-bottom: 6px;
+  }
+  .section-title span {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+    cursor: pointer;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+  }
+  .card.wide {
+    grid-column: span 2;
+  }
+  @media (max-width: 640px) {
+    .card.wide { grid-column: span 1; }
+  }
+  .thumb-wrap {
+    position: relative;
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .card.wide .thumb-wrap { height: 260px; }
+
+  /* Background themes for alpha & brightness inspection */
+  .bg-checker {
+    background-color: #2c3347;
+    background-image:
+      linear-gradient(45deg, #3a4259 25%, transparent 25%),
+      linear-gradient(-45deg, #3a4259 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #3a4259 75%),
+      linear-gradient(-45deg, transparent 75%, #3a4259 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+  }
+  .bg-mid { background: #3b445e; }
+  .bg-dark { background: #0d101b; }
+  .bg-white { background: #f3f5fa; }
+
+  .img-box {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .img-box img {
+    display: block;
+    max-width: 100%;
+    max-height: 164px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    image-rendering: auto;
+  }
+  .card.wide .img-box img { max-height: 234px; }
+
+  .pivot-dot {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    margin-top: -6px;
+    border-radius: 50%;
+    border: 2px solid #ff3b81;
+    background: rgba(94, 234, 212, 0.9);
+    box-shadow: 0 0 0 1px #000, 0 0 8px #5eead4;
+    pointer-events: none;
+    display: none;
+  }
+  body.show-pivots .pivot-dot { display: block; }
+
+  .badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .badge.active { background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); }
+  .badge.legacy { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.5); }
+  .badge.preview { background: rgba(94, 234, 212, 0.18); color: #99f6e4; border: 1px solid rgba(94, 234, 212, 0.45); }
+
+  .meta {
+    padding: 10px 12px;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .meta-title {
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .meta-sub {
+    color: var(--muted);
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .meta-path {
+    font-family: Consolas, monospace;
+    font-size: 10.5px;
+    color: #7c89ad;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .meta-pivot {
+    font-family: Consolas, monospace;
+    font-size: 10.5px;
+    color: var(--cyan);
+  }
+
+  .other-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+  .other-table th, .other-table td {
+    padding: 9px 14px;
+    text-align: left;
+    border-bottom: 1px solid rgba(46, 56, 88, 0.6);
+  }
+  .other-table th { color: var(--gold); background: var(--panel-2); }
+  .other-table td code { font-family: Consolas, monospace; color: var(--cyan); }
+
+  /* Lightbox Modal */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(6, 8, 16, 0.85);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal.open { display: flex; }
+  .modal-card {
+    background: var(--panel);
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    max-width: 1120px;
+    width: 100%;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 12px 18px;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .modal-body {
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    min-height: 360px;
+    max-height: 68vh;
+  }
+  .modal-body .img-box img {
+    max-width: 100%;
+    max-height: 62vh;
+  }
+  .modal-foot {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .btn {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .btn:hover { border-color: var(--gold); color: var(--gold); }
+</style>
+</head>
+<body class="show-pivots">
+<header>
+  <div class="top-row">
+    <div>
+      <h1>《代号：星界秘匣》AstralVault-2D 资源总览</h1>
+      <div class="subtitle">纯 2D URP 项目 · 自动扫描 Assets/Astral2D/Art 全部贴图 + 42 个 Spine 球关节轴心（纯 sRGB 原图直出，无 ACES 压暗）</div>
+    </div>
+    <div class="stats" id="statsBar"></div>
+  </div>
+  <div class="toolbar">
+    <div class="tabs" id="categoryTabs"></div>
+    <div class="controls">
+      <input type="search" id="searchInput" placeholder="搜索文件名 / 路径 / 部位..." />
+      <select id="bgSelect" title="切换预览背景色以检查透明边缘与暗部亮度">
+        <option value="bg-checker" selected>背景：棋盘格透明底</option>
+        <option value="bg-mid">背景：中灰石蓝（推荐看暗部）</option>
+        <option value="bg-dark">背景：深空暗底</option>
+        <option value="bg-white">背景：纯白底</option>
+      </select>
+      <button class="toggle-btn on" id="pivotToggle">轴心点标注：开</button>
+      <button class="toggle-btn" id="legacyToggle">仅看旧版遗留：关</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="catalogRoot"></div>
+
+  <div class="section-title">着色器与字体资源 <span>（Shaders &amp; Resources）</span></div>
+  <table class="other-table">
+    <thead>
+      <tr><th>类型</th><th>文件名</th><th>项目内路径</th><th>体积</th></tr>
+    </thead>
+    <tbody id="otherTableBody"></tbody>
+  </table>
+</main>
+
+<div class="modal" id="lightboxModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="modalTitle" style="color:var(--gold)"></strong>
+      <button class="btn" id="closeModalBtn">关闭 (ESC)</button>
+    </div>
+    <div class="modal-body bg-checker" id="modalBody">
+      <div class="img-box">
+        <img id="modalImg" src="" alt="" />
+        <div class="pivot-dot" id="modalPivot"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div id="modalMeta"></div>
+      <button class="btn" id="copyPathBtn">复制路径</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"images": [{"name": "Step2_01_Sanctuary_LiveRigs.png", "label": "Unity 实机全景截图 (当前含 ACES 偏暗对比)", "relPath": "previews/Step2_01_Sanctuary_LiveRigs.png", "category": "Preview", "categoryLabel": "合体预检图", "order": 0, "width": 1280, "height": 720, "mode": "RGB", "bytes": 1701477, "sizeText": "1.62 MB", "status": "preview", "statusText": "预检参考", "pivot": null}, {"name": "Step2_02_AttackCloseUp_Zoom.png", "label": "Unity 实机近景战斗特写 (当前含 ACES 偏暗对比)", "relPath": "previews/Step2_02_AttackCloseUp_Zoom.png", "category": "Preview", "categoryLabel": "合体预检图", "order": 0, "width": 1280, "height": 720, "mode": "RGB", "bytes": 1644818, "sizeText": "1.57 MB", "status": "preview", "statusText": "预检参考", "pivot": null}, {"name": "Step2_03_AnimStates_Gallery.png", "label": "Unity 实机 4×4 动画状态总览 (当前含 ACES 偏暗对比)", "relPath": "previews/Step2_03_AnimStates_Gallery.png", "category": "Preview", "categoryLabel": "合体预检图", "order": 0, "width": 1280, "height": 720, "mode": "RGB", "bytes": 287578, "sizeText": "280.8 KB", "status": "preview", "statusText": "预检参考", "pivot": null}, {"name": "rig_v2_assembly_preview.png", "label": "4角色 × 4姿态 球关节合体预检图 (纯sRGB无ACES)", "relPath": "previews/rig_v2_assembly_preview.png", "category": "Preview", "categoryLabel": "合体预检图", "order": 0, "width": 1440, "height": 1550, "mode": "RGB", "bytes": 796016, "sizeText": "777.4 KB", "status": "preview", "statusText": "预检参考", "pivot": null}, {"name": "accessory.png", "label": "披风 (Cape)", "relPath": "art/Rigs/Hero/accessory.png", "unityPath": "Assets/Astral2D/Art/Rigs/Hero/accessory.png", "category": "Rigs/Hero", "categoryLabel": "Spine骨骼 · 主角 (11件)", "order": 1, "width": 384, "height": 310, "mode": "RGBA(透明)", "bytes": 114257, "sizeText": "111.6 KB", "status": "active", "statusText": "正式使用", "pivot": [0.707, 0.7742]}, {"name": "arm_back_lower.png", "label": "后前臂 (ArmBackLower)", "relPath": "art/Rigs/Hero/arm_back_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Hero/arm_back_lower.png", "category": "Rigs/Hero", "categoryLabel": "Spine骨骼 · 主角 (11件)", "order": 1, "width": 240, "height": 137, "mode": "RGBA(透明)", "bytes": 31341, "sizeText": "30.6 KB", "status": "active", "statusText": "正式使用", "pivot": [0.1375, 0.7464]}, {"name": "arm_back_upper.png", "label": "后上臂 (ArmBackUpper)", "relPath": "art/Rigs/Hero/arm_back_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Hero/arm_back_upper.png", "category": "Rigs/Hero", "categoryLabel": "Spine骨骼 · 主角 (11件)", "order": 1, "width": 99, "height": 127, "mode": "RGBA(透明)", "bytes": 13339, "sizeText": "13.0 KB", "status": "active", "statusText": "正式使用", "pivot": [0.3717, 0.715]}, {"name": "arm_front_lower.png", "label": "前前臂+武器 (ArmFrontLower)", "relPath": "art/Rigs/Hero/arm_front_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Hero/arm_front_lower.png", "category": "Rigs/Hero", "categoryLabel": "Spine骨骼 · 主角 (11件)", "order": 1, "width": 234, "height": 141, "mode": "RGBA(透明)", "bytes": 31539, "sizeText": "30.8 KB", "status": "active", "statusText": "正式使用", "pivot": [0.1339, 0.7329]}, {"name": "arm_front_upper.png", "label": "前上臂 (ArmFrontUpper)", "relPath": "art/Rigs/Hero/arm_front_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Hero/arm_front_upper.png", "category": "Rigs/Hero", "categoryLabel": "Spine骨骼 · 主角 (11件)", "order": 1, "width": 103, "height": 127, "mode": "RGBA(透明)", "bytes": 14951, "sizeText": "14.6 KB", "status": "active", "statusText": "正式使用", "pivot": [0.6291, 0.7102]}, {"name": "head.png", "label": "头部 (Head)", "relPath": "art/Rigs/Hero/head.png", "unityPath": "Assets/Astral2D/Art/Rigs/Hero/head.png", "category": "Rigs/Hero", "categoryLabel": "Spine骨骼 · 主角 (11件)", "order": 1, "width": 251, "height": 282, "mode": "RGBA(透明)", "bytes": 87646, "sizeText": "85.6 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5432, 0.14]}, {"name": "leg_back_lower.png", "label": "后小腿/靴 (LegBackLower)", "relPath": "art/Rigs/Hero/leg_back_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Hero/leg_back_lower.png", "category": "Rigs/Hero", "categoryLabel": "Spine骨骼 · 主角 (11件)", "order": 1, "width": 122, "height": 227, "mode": "RGBA(透明)", "bytes": 24748, "sizeText": "24.2 KB", "status": "active", "statusText": "正式使用", "pivot": [0.3415, 0.801]}, {"name": "leg_back_upper.png", "label": "后大腿 (LegBackUpper)", "relPath": "art/Rigs/Hero/leg_back_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Hero/leg_back_upper.png", "category": "Rigs/Hero", "categoryLabel": "Spine骨骼 · 主角 (11件)", "order": 1, "width": 83, "height": 156, "mode": "RGBA(透明)", "bytes": 14357, "sizeText": "14.0 KB", "status": "active", "statusText": "正式使用", "pivot": [0.502, 0.688]}, {"name": "leg_front_lower.png", "label": "前小腿/靴 (LegFrontLower)", "relPath": "art/Rigs/Hero/leg_front_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Hero/leg_front_lower.png", "category": "Rigs/Hero", "categoryLabel": "Spine骨骼 · 主角 (11件)", "order": 1, "width": 94, "height": 241, "mode": "RGBA(透明)", "bytes": 25822, "sizeText": "25.2 KB", "status": "active", "statusText": "正式使用", "pivot": [0.4418, 0.8036]}, {"name": "leg_front_upper.png", "label": "前大腿 (LegFrontUpper)", "relPath": "art/Rigs/Hero/leg_front_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Hero/leg_front_upper.png", "category": "Rigs/Hero", "categoryLabel": "Spine骨骼 · 主角 (11件)", "order": 1, "width": 95, "height": 161, "mode": "RGBA(透明)", "bytes": 17139, "sizeText": "16.7 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5379, 0.6826]}, {"name": "torso.png", "label": "躯干 (Torso)", "relPath": "art/Rigs/Hero/torso.png", "unityPath": "Assets/Astral2D/Art/Rigs/Hero/torso.png", "category": "Rigs/Hero", "categoryLabel": "Spine骨骼 · 主角 (11件)", "order": 1, "width": 189, "height": 285, "mode": "RGBA(透明)", "bytes": 67253, "sizeText": "65.7 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5, 0.25]}, {"name": "accessory.png", "label": "尖尾巴 (Tail)", "relPath": "art/Rigs/Gremlin/accessory.png", "unityPath": "Assets/Astral2D/Art/Rigs/Gremlin/accessory.png", "category": "Rigs/Gremlin", "categoryLabel": "Spine骨骼 · 小鬼 (11件)", "order": 2, "width": 239, "height": 178, "mode": "RGBA(透明)", "bytes": 28466, "sizeText": "27.8 KB", "status": "active", "statusText": "正式使用", "pivot": [0.7779, 0.2097]}, {"name": "arm_back_lower.png", "label": "后前臂 (ArmBackLower)", "relPath": "art/Rigs/Gremlin/arm_back_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Gremlin/arm_back_lower.png", "category": "Rigs/Gremlin", "categoryLabel": "Spine骨骼 · 小鬼 (11件)", "order": 2, "width": 191, "height": 161, "mode": "RGBA(透明)", "bytes": 20731, "sizeText": "20.2 KB", "status": "active", "statusText": "正式使用", "pivot": [0.155, 0.764]}, {"name": "arm_back_upper.png", "label": "后上臂 (ArmBackUpper)", "relPath": "art/Rigs/Gremlin/arm_back_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Gremlin/arm_back_upper.png", "category": "Rigs/Gremlin", "categoryLabel": "Spine骨骼 · 小鬼 (11件)", "order": 2, "width": 107, "height": 114, "mode": "RGBA(透明)", "bytes": 11370, "sizeText": "11.1 KB", "status": "active", "statusText": "正式使用", "pivot": [0.6495, 0.6579]}, {"name": "arm_front_lower.png", "label": "前前臂+武器 (ArmFrontLower)", "relPath": "art/Rigs/Gremlin/arm_front_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Gremlin/arm_front_lower.png", "category": "Rigs/Gremlin", "categoryLabel": "Spine骨骼 · 小鬼 (11件)", "order": 2, "width": 272, "height": 165, "mode": "RGBA(透明)", "bytes": 29686, "sizeText": "29.0 KB", "status": "active", "statusText": "正式使用", "pivot": [0.1103, 0.7636]}, {"name": "arm_front_upper.png", "label": "前上臂 (ArmFrontUpper)", "relPath": "art/Rigs/Gremlin/arm_front_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Gremlin/arm_front_upper.png", "category": "Rigs/Gremlin", "categoryLabel": "Spine骨骼 · 小鬼 (11件)", "order": 2, "width": 102, "height": 114, "mode": "RGBA(透明)", "bytes": 10675, "sizeText": "10.4 KB", "status": "active", "statusText": "正式使用", "pivot": [0.6544, 0.6535]}, {"name": "head.png", "label": "头部 (Head)", "relPath": "art/Rigs/Gremlin/head.png", "unityPath": "Assets/Astral2D/Art/Rigs/Gremlin/head.png", "category": "Rigs/Gremlin", "categoryLabel": "Spine骨骼 · 小鬼 (11件)", "order": 2, "width": 356, "height": 292, "mode": "RGBA(透明)", "bytes": 93320, "sizeText": "91.1 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5533, 0.14]}, {"name": "leg_back_lower.png", "label": "后小腿/靴 (LegBackLower)", "relPath": "art/Rigs/Gremlin/leg_back_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Gremlin/leg_back_lower.png", "category": "Rigs/Gremlin", "categoryLabel": "Spine骨骼 · 小鬼 (11件)", "order": 2, "width": 134, "height": 202, "mode": "RGBA(透明)", "bytes": 23156, "sizeText": "22.6 KB", "status": "active", "statusText": "正式使用", "pivot": [0.3607, 0.7665]}, {"name": "leg_back_upper.png", "label": "后大腿 (LegBackUpper)", "relPath": "art/Rigs/Gremlin/leg_back_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Gremlin/leg_back_upper.png", "category": "Rigs/Gremlin", "categoryLabel": "Spine骨骼 · 小鬼 (11件)", "order": 2, "width": 113, "height": 134, "mode": "RGBA(透明)", "bytes": 14344, "sizeText": "14.0 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5782, 0.6517]}, {"name": "leg_front_lower.png", "label": "前小腿/靴 (LegFrontLower)", "relPath": "art/Rigs/Gremlin/leg_front_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Gremlin/leg_front_lower.png", "category": "Rigs/Gremlin", "categoryLabel": "Spine骨骼 · 小鬼 (11件)", "order": 2, "width": 123, "height": 205, "mode": "RGBA(透明)", "bytes": 22114, "sizeText": "21.6 KB", "status": "active", "statusText": "正式使用", "pivot": [0.3689, 0.7744]}, {"name": "leg_front_upper.png", "label": "前大腿 (LegFrontUpper)", "relPath": "art/Rigs/Gremlin/leg_front_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Gremlin/leg_front_upper.png", "category": "Rigs/Gremlin", "categoryLabel": "Spine骨骼 · 小鬼 (11件)", "order": 2, "width": 104, "height": 135, "mode": "RGBA(透明)", "bytes": 14105, "sizeText": "13.8 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5545, 0.6469]}, {"name": "torso.png", "label": "躯干 (Torso)", "relPath": "art/Rigs/Gremlin/torso.png", "unityPath": "Assets/Astral2D/Art/Rigs/Gremlin/torso.png", "category": "Rigs/Gremlin", "categoryLabel": "Spine骨骼 · 小鬼 (11件)", "order": 2, "width": 182, "height": 247, "mode": "RGBA(透明)", "bytes": 45090, "sizeText": "44.0 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5, 0.25]}, {"name": "arm_back_lower.png", "label": "后前臂 (ArmBackLower)", "relPath": "art/Rigs/Knight/arm_back_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Knight/arm_back_lower.png", "category": "Rigs/Knight", "categoryLabel": "Spine骨骼 · 骑士 (10件)", "order": 3, "width": 174, "height": 94, "mode": "RGBA(透明)", "bytes": 21678, "sizeText": "21.2 KB", "status": "active", "statusText": "正式使用", "pivot": [0.2845, 0.7234]}, {"name": "arm_back_upper.png", "label": "后上臂 (ArmBackUpper)", "relPath": "art/Rigs/Knight/arm_back_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Knight/arm_back_upper.png", "category": "Rigs/Knight", "categoryLabel": "Spine骨骼 · 骑士 (10件)", "order": 3, "width": 99, "height": 134, "mode": "RGBA(透明)", "bytes": 16904, "sizeText": "16.5 KB", "status": "active", "statusText": "正式使用", "pivot": [0.4343, 0.6493]}, {"name": "arm_front_lower.png", "label": "前前臂+武器 (ArmFrontLower)", "relPath": "art/Rigs/Knight/arm_front_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Knight/arm_front_lower.png", "category": "Rigs/Knight", "categoryLabel": "Spine骨骼 · 骑士 (10件)", "order": 3, "width": 333, "height": 174, "mode": "RGBA(透明)", "bytes": 48478, "sizeText": "47.3 KB", "status": "active", "statusText": "正式使用", "pivot": [0.0751, 0.7356]}, {"name": "arm_front_upper.png", "label": "前上臂 (ArmFrontUpper)", "relPath": "art/Rigs/Knight/arm_front_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Knight/arm_front_upper.png", "category": "Rigs/Knight", "categoryLabel": "Spine骨骼 · 骑士 (10件)", "order": 3, "width": 110, "height": 139, "mode": "RGBA(透明)", "bytes": 20232, "sizeText": "19.8 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5773, 0.6475]}, {"name": "head.png", "label": "头部 (Head)", "relPath": "art/Rigs/Knight/head.png", "unityPath": "Assets/Astral2D/Art/Rigs/Knight/head.png", "category": "Rigs/Knight", "categoryLabel": "Spine骨骼 · 骑士 (10件)", "order": 3, "width": 225, "height": 335, "mode": "RGBA(透明)", "bytes": 99556, "sizeText": "97.2 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5476, 0.14]}, {"name": "leg_back_lower.png", "label": "后小腿/靴 (LegBackLower)", "relPath": "art/Rigs/Knight/leg_back_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Knight/leg_back_lower.png", "category": "Rigs/Knight", "categoryLabel": "Spine骨骼 · 骑士 (10件)", "order": 3, "width": 121, "height": 178, "mode": "RGBA(透明)", "bytes": 26506, "sizeText": "25.9 KB", "status": "active", "statusText": "正式使用", "pivot": [0.405, 0.7022]}, {"name": "leg_back_upper.png", "label": "后大腿 (LegBackUpper)", "relPath": "art/Rigs/Knight/leg_back_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Knight/leg_back_upper.png", "category": "Rigs/Knight", "categoryLabel": "Spine骨骼 · 骑士 (10件)", "order": 3, "width": 102, "height": 135, "mode": "RGBA(透明)", "bytes": 17874, "sizeText": "17.5 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5458, 0.6469]}, {"name": "leg_front_lower.png", "label": "前小腿/靴 (LegFrontLower)", "relPath": "art/Rigs/Knight/leg_front_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Knight/leg_front_lower.png", "category": "Rigs/Knight", "categoryLabel": "Spine骨骼 · 骑士 (10件)", "order": 3, "width": 121, "height": 179, "mode": "RGBA(透明)", "bytes": 26146, "sizeText": "25.5 KB", "status": "active", "statusText": "正式使用", "pivot": [0.405, 0.7011]}, {"name": "leg_front_upper.png", "label": "前大腿 (LegFrontUpper)", "relPath": "art/Rigs/Knight/leg_front_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Knight/leg_front_upper.png", "category": "Rigs/Knight", "categoryLabel": "Spine骨骼 · 骑士 (10件)", "order": 3, "width": 105, "height": 139, "mode": "RGBA(透明)", "bytes": 18225, "sizeText": "17.8 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5524, 0.6529]}, {"name": "torso.png", "label": "躯干 (Torso)", "relPath": "art/Rigs/Knight/torso.png", "unityPath": "Assets/Astral2D/Art/Rigs/Knight/torso.png", "category": "Rigs/Knight", "categoryLabel": "Spine骨骼 · 骑士 (10件)", "order": 3, "width": 234, "height": 285, "mode": "RGBA(透明)", "bytes": 89792, "sizeText": "87.7 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5, 0.25]}, {"name": "arm_back_lower.png", "label": "后前臂 (ArmBackLower)", "relPath": "art/Rigs/Boss/arm_back_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Boss/arm_back_lower.png", "category": "Rigs/Boss", "categoryLabel": "Spine骨骼 · 角魔Boss (10件)", "order": 4, "width": 168, "height": 223, "mode": "RGBA(透明)", "bytes": 38910, "sizeText": "38.0 KB", "status": "active", "statusText": "正式使用", "pivot": [0.3199, 0.7511]}, {"name": "arm_back_upper.png", "label": "后上臂 (ArmBackUpper)", "relPath": "art/Rigs/Boss/arm_back_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Boss/arm_back_upper.png", "category": "Rigs/Boss", "categoryLabel": "Spine骨骼 · 角魔Boss (10件)", "order": 4, "width": 144, "height": 183, "mode": "RGBA(透明)", "bytes": 24800, "sizeText": "24.2 KB", "status": "active", "statusText": "正式使用", "pivot": [0.4076, 0.6894]}, {"name": "arm_front_lower.png", "label": "前前臂+武器 (ArmFrontLower)", "relPath": "art/Rigs/Boss/arm_front_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Boss/arm_front_lower.png", "category": "Rigs/Boss", "categoryLabel": "Spine骨骼 · 角魔Boss (10件)", "order": 4, "width": 187, "height": 231, "mode": "RGBA(透明)", "bytes": 46383, "sizeText": "45.3 KB", "status": "active", "statusText": "正式使用", "pivot": [0.2906, 0.7374]}, {"name": "arm_front_upper.png", "label": "前上臂 (ArmFrontUpper)", "relPath": "art/Rigs/Boss/arm_front_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Boss/arm_front_upper.png", "category": "Rigs/Boss", "categoryLabel": "Spine骨骼 · 角魔Boss (10件)", "order": 4, "width": 147, "height": 188, "mode": "RGBA(透明)", "bytes": 27227, "sizeText": "26.6 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5945, 0.6964]}, {"name": "head.png", "label": "头部 (Head)", "relPath": "art/Rigs/Boss/head.png", "unityPath": "Assets/Astral2D/Art/Rigs/Boss/head.png", "category": "Rigs/Boss", "categoryLabel": "Spine骨骼 · 角魔Boss (10件)", "order": 4, "width": 327, "height": 357, "mode": "RGBA(透明)", "bytes": 137748, "sizeText": "134.5 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5019, 0.14]}, {"name": "leg_back_lower.png", "label": "后小腿/靴 (LegBackLower)", "relPath": "art/Rigs/Boss/leg_back_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Boss/leg_back_lower.png", "category": "Rigs/Boss", "categoryLabel": "Spine骨骼 · 角魔Boss (10件)", "order": 4, "width": 164, "height": 230, "mode": "RGBA(透明)", "bytes": 39124, "sizeText": "38.2 KB", "status": "active", "statusText": "正式使用", "pivot": [0.343, 0.7793]}, {"name": "leg_back_upper.png", "label": "后大腿 (LegBackUpper)", "relPath": "art/Rigs/Boss/leg_back_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Boss/leg_back_upper.png", "category": "Rigs/Boss", "categoryLabel": "Spine骨骼 · 角魔Boss (10件)", "order": 4, "width": 126, "height": 173, "mode": "RGBA(透明)", "bytes": 21826, "sizeText": "21.3 KB", "status": "active", "statusText": "正式使用", "pivot": [0.4444, 0.6647]}, {"name": "leg_front_lower.png", "label": "前小腿/靴 (LegFrontLower)", "relPath": "art/Rigs/Boss/leg_front_lower.png", "unityPath": "Assets/Astral2D/Art/Rigs/Boss/leg_front_lower.png", "category": "Rigs/Boss", "categoryLabel": "Spine骨骼 · 角魔Boss (10件)", "order": 4, "width": 117, "height": 243, "mode": "RGBA(透明)", "bytes": 39009, "sizeText": "38.1 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5128, 0.7811]}, {"name": "leg_front_upper.png", "label": "前大腿 (LegFrontUpper)", "relPath": "art/Rigs/Boss/leg_front_upper.png", "unityPath": "Assets/Astral2D/Art/Rigs/Boss/leg_front_upper.png", "category": "Rigs/Boss", "categoryLabel": "Spine骨骼 · 角魔Boss (10件)", "order": 4, "width": 132, "height": 173, "mode": "RGBA(透明)", "bytes": 23049, "sizeText": "22.5 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5442, 0.6532]}, {"name": "torso.png", "label": "躯干 (Torso)", "relPath": "art/Rigs/Boss/torso.png", "unityPath": "Assets/Astral2D/Art/Rigs/Boss/torso.png", "category": "Rigs/Boss", "categoryLabel": "Spine骨骼 · 角魔Boss (10件)", "order": 4, "width": 314, "height": 388, "mode": "RGBA(透明)", "bytes": 152114, "sizeText": "148.5 KB", "status": "active", "statusText": "正式使用", "pivot": [0.5, 0.25]}, {"name": "arena_empty_bg.png", "label": "arena_empty_bg", "relPath": "art/Arena/arena_empty_bg.png", "unityPath": "Assets/Astral2D/Art/Arena/arena_empty_bg.png", "category": "Arena", "categoryLabel": "场景与背景", "order": 5, "width": 2048, "height": 1152, "mode": "RGB", "bytes": 3520111, "sizeText": "3.36 MB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "arena_fg_rail.png", "label": "arena_fg_rail", "relPath": "art/Arena/arena_fg_rail.png", "unityPath": "Assets/Astral2D/Art/Arena/arena_fg_rail.png", "category": "Arena", "categoryLabel": "场景与背景", "order": 5, "width": 64, "height": 64, "mode": "RGBA(透明)", "bytes": 96, "sizeText": "0.1 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "prop_chest_emerald.png", "label": "prop_chest_emerald", "relPath": "art/Props/prop_chest_emerald.png", "unityPath": "Assets/Astral2D/Art/Props/prop_chest_emerald.png", "category": "Props", "categoryLabel": "场景交互物件", "order": 6, "width": 512, "height": 512, "mode": "RGBA(透明)", "bytes": 233105, "sizeText": "227.6 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "prop_chest_silver.png", "label": "prop_chest_silver", "relPath": "art/Props/prop_chest_silver.png", "unityPath": "Assets/Astral2D/Art/Props/prop_chest_silver.png", "category": "Props", "categoryLabel": "场景交互物件", "order": 6, "width": 512, "height": 512, "mode": "RGBA(透明)", "bytes": 193531, "sizeText": "189.0 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "prop_shrine_gold.png", "label": "prop_shrine_gold", "relPath": "art/Props/prop_shrine_gold.png", "unityPath": "Assets/Astral2D/Art/Props/prop_shrine_gold.png", "category": "Props", "categoryLabel": "场景交互物件", "order": 6, "width": 512, "height": 512, "mode": "RGBA(透明)", "bytes": 177084, "sizeText": "172.9 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "ui_tarot_card_back.png", "label": "ui_tarot_card_back", "relPath": "art/UI/ui_tarot_card_back.png", "unityPath": "Assets/Astral2D/Art/UI/ui_tarot_card_back.png", "category": "UI", "categoryLabel": "华丽UI边框", "order": 7, "width": 257, "height": 378, "mode": "RGBA(透明)", "bytes": 168351, "sizeText": "164.4 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "ui_tarot_card_frame.png", "label": "ui_tarot_card_frame", "relPath": "art/UI/ui_tarot_card_frame.png", "unityPath": "Assets/Astral2D/Art/UI/ui_tarot_card_frame.png", "category": "UI", "categoryLabel": "华丽UI边框", "order": 7, "width": 426, "height": 654, "mode": "RGBA(透明)", "bytes": 206753, "sizeText": "201.9 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "ui_topleft_crest_frame.png", "label": "ui_topleft_crest_frame", "relPath": "art/UI/ui_topleft_crest_frame.png", "unityPath": "Assets/Astral2D/Art/UI/ui_topleft_crest_frame.png", "category": "UI", "categoryLabel": "华丽UI边框", "order": 7, "width": 814, "height": 263, "mode": "RGBA(透明)", "bytes": 191838, "sizeText": "187.3 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "card_shield.png", "label": "card_shield", "relPath": "art/Cards/card_shield.png", "unityPath": "Assets/Astral2D/Art/Cards/card_shield.png", "category": "Cards", "categoryLabel": "塔罗卡牌卡面", "order": 8, "width": 512, "height": 512, "mode": "RGB", "bytes": 448771, "sizeText": "438.3 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "card_shiv.png", "label": "card_shiv", "relPath": "art/Cards/card_shiv.png", "unityPath": "Assets/Astral2D/Art/Cards/card_shiv.png", "category": "Cards", "categoryLabel": "塔罗卡牌卡面", "order": 8, "width": 512, "height": 512, "mode": "RGB", "bytes": 413933, "sizeText": "404.2 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "card_starburst.png", "label": "card_starburst", "relPath": "art/Cards/card_starburst.png", "unityPath": "Assets/Astral2D/Art/Cards/card_starburst.png", "category": "Cards", "categoryLabel": "塔罗卡牌卡面", "order": 8, "width": 512, "height": 512, "mode": "RGB", "bytes": 458645, "sizeText": "447.9 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "card_verdict.png", "label": "card_verdict", "relPath": "art/Cards/card_verdict.png", "unityPath": "Assets/Astral2D/Art/Cards/card_verdict.png", "category": "Cards", "categoryLabel": "塔罗卡牌卡面", "order": 8, "width": 512, "height": 512, "mode": "RGB", "bytes": 379832, "sizeText": "370.9 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "relic_boot.png", "label": "relic_boot", "relPath": "art/Relics/relic_boot.png", "unityPath": "Assets/Astral2D/Art/Relics/relic_boot.png", "category": "Relics", "categoryLabel": "遗物徽章图标", "order": 9, "width": 256, "height": 256, "mode": "RGB", "bytes": 83493, "sizeText": "81.5 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "relic_buckler.png", "label": "relic_buckler", "relPath": "art/Relics/relic_buckler.png", "unityPath": "Assets/Astral2D/Art/Relics/relic_buckler.png", "category": "Relics", "categoryLabel": "遗物徽章图标", "order": 9, "width": 256, "height": 256, "mode": "RGB", "bytes": 100843, "sizeText": "98.5 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "relic_crown.png", "label": "relic_crown", "relPath": "art/Relics/relic_crown.png", "unityPath": "Assets/Astral2D/Art/Relics/relic_crown.png", "category": "Relics", "categoryLabel": "遗物徽章图标", "order": 9, "width": 256, "height": 256, "mode": "RGB", "bytes": 90266, "sizeText": "88.2 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "relic_dagger.png", "label": "relic_dagger", "relPath": "art/Relics/relic_dagger.png", "unityPath": "Assets/Astral2D/Art/Relics/relic_dagger.png", "category": "Relics", "categoryLabel": "遗物徽章图标", "order": 9, "width": 256, "height": 256, "mode": "RGB", "bytes": 71301, "sizeText": "69.6 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "relic_feather.png", "label": "relic_feather", "relPath": "art/Relics/relic_feather.png", "unityPath": "Assets/Astral2D/Art/Relics/relic_feather.png", "category": "Relics", "categoryLabel": "遗物徽章图标", "order": 9, "width": 256, "height": 256, "mode": "RGB", "bytes": 78341, "sizeText": "76.5 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "relic_vial.png", "label": "relic_vial", "relPath": "art/Relics/relic_vial.png", "unityPath": "Assets/Astral2D/Art/Relics/relic_vial.png", "category": "Relics", "categoryLabel": "遗物徽章图标", "order": 9, "width": 256, "height": 256, "mode": "RGB", "bytes": 81905, "sizeText": "80.0 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "vfx_boss_slam.png", "label": "vfx_boss_slam", "relPath": "art/VFX/vfx_boss_slam.png", "unityPath": "Assets/Astral2D/Art/VFX/vfx_boss_slam.png", "category": "VFX", "categoryLabel": "战斗特效与粒子", "order": 10, "width": 512, "height": 512, "mode": "RGBA(透明)", "bytes": 167453, "sizeText": "163.5 KB", "status": "legacy", "statusText": "旧版遗留/可清理", "pivot": null}, {"name": "vfx_coin.png", "label": "vfx_coin", "relPath": "art/VFX/vfx_coin.png", "unityPath": "Assets/Astral2D/Art/VFX/vfx_coin.png", "category": "VFX", "categoryLabel": "战斗特效与粒子", "order": 10, "width": 128, "height": 128, "mode": "RGBA(透明)", "bytes": 15114, "sizeText": "14.8 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "vfx_enemy_slash.png", "label": "vfx_enemy_slash", "relPath": "art/VFX/vfx_enemy_slash.png", "unityPath": "Assets/Astral2D/Art/VFX/vfx_enemy_slash.png", "category": "VFX", "categoryLabel": "战斗特效与粒子", "order": 10, "width": 512, "height": 512, "mode": "RGBA(透明)", "bytes": 147264, "sizeText": "143.8 KB", "status": "legacy", "statusText": "旧版遗留/可清理", "pivot": null}, {"name": "vfx_glow_dot.png", "label": "vfx_glow_dot", "relPath": "art/VFX/vfx_glow_dot.png", "unityPath": "Assets/Astral2D/Art/VFX/vfx_glow_dot.png", "category": "VFX", "categoryLabel": "战斗特效与粒子", "order": 10, "width": 128, "height": 128, "mode": "RGBA(透明)", "bytes": 3801, "sizeText": "3.7 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "vfx_painterly_slash.png", "label": "vfx_painterly_slash", "relPath": "art/VFX/vfx_painterly_slash.png", "unityPath": "Assets/Astral2D/Art/VFX/vfx_painterly_slash.png", "category": "VFX", "categoryLabel": "战斗特效与粒子", "order": 10, "width": 512, "height": 512, "mode": "RGBA(透明)", "bytes": 127701, "sizeText": "124.7 KB", "status": "legacy", "statusText": "旧版遗留/可清理", "pivot": null}, {"name": "vfx_slash_6frames.png", "label": "vfx_slash_6frames", "relPath": "art/VFX/vfx_slash_6frames.png", "unityPath": "Assets/Astral2D/Art/VFX/vfx_slash_6frames.png", "category": "VFX", "categoryLabel": "战斗特效与粒子", "order": 10, "width": 1536, "height": 1024, "mode": "RGBA(透明)", "bytes": 798171, "sizeText": "779.5 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "vfx_soft_shadow.png", "label": "vfx_soft_shadow", "relPath": "art/VFX/vfx_soft_shadow.png", "unityPath": "Assets/Astral2D/Art/VFX/vfx_soft_shadow.png", "category": "VFX", "categoryLabel": "战斗特效与粒子", "order": 10, "width": 128, "height": 128, "mode": "RGBA(透明)", "bytes": 3416, "sizeText": "3.3 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "boss_sheet.png", "label": "boss_sheet", "relPath": "art/Characters/boss_sheet.png", "unityPath": "Assets/Astral2D/Art/Characters/boss_sheet.png", "category": "Characters", "categoryLabel": "角色头像 / 旧版遗留", "order": 11, "width": 1024, "height": 1024, "mode": "RGBA(透明)", "bytes": 855488, "sizeText": "835.4 KB", "status": "legacy", "statusText": "旧版遗留/可清理", "pivot": null}, {"name": "gremlin_sheet.png", "label": "gremlin_sheet", "relPath": "art/Characters/gremlin_sheet.png", "unityPath": "Assets/Astral2D/Art/Characters/gremlin_sheet.png", "category": "Characters", "categoryLabel": "角色头像 / 旧版遗留", "order": 11, "width": 1024, "height": 1024, "mode": "RGBA(透明)", "bytes": 785739, "sizeText": "767.3 KB", "status": "legacy", "statusText": "旧版遗留/可清理", "pivot": null}, {"name": "hero_portrait.png", "label": "hero_portrait", "relPath": "art/Characters/hero_portrait.png", "unityPath": "Assets/Astral2D/Art/Characters/hero_portrait.png", "category": "Characters", "categoryLabel": "角色头像 / 旧版遗留", "order": 11, "width": 256, "height": 256, "mode": "RGB", "bytes": 81772, "sizeText": "79.9 KB", "status": "active", "statusText": "正式使用", "pivot": null}, {"name": "hero_sheet.png", "label": "hero_sheet", "relPath": "art/Characters/hero_sheet.png", "unityPath": "Assets/Astral2D/Art/Characters/hero_sheet.png", "category": "Characters", "categoryLabel": "角色头像 / 旧版遗留", "order": 11, "width": 1024, "height": 1024, "mode": "RGBA(透明)", "bytes": 763462, "sizeText": "745.6 KB", "status": "legacy", "statusText": "旧版遗留/可清理", "pivot": null}, {"name": "knight_sheet.png", "label": "knight_sheet", "relPath": "art/Characters/knight_sheet.png", "unityPath": "Assets/Astral2D/Art/Characters/knight_sheet.png", "category": "Characters", "categoryLabel": "角色头像 / 旧版遗留", "order": 11, "width": 1024, "height": 1024, "mode": "RGBA(透明)", "bytes": 811700, "sizeText": "792.7 KB", "status": "legacy", "statusText": "旧版遗留/可清理", "pivot": null}], "others": [{"type": "URP 2D Shader", "name": "GroundEllipseRing2D.shader", "relPath": "Assets/Astral2D/Shaders/GroundEllipseRing2D.shader", "sizeText": "4.7 KB", "bytes": 4846}, {"type": "URP 2D Shader", "name": "PortalVortex2D.shader", "relPath": "Assets/Astral2D/Shaders/PortalVortex2D.shader", "sizeText": "9.8 KB", "bytes": 10083}, {"type": "URP 2D Shader", "name": "ShieldBubble2D.shader", "relPath": "Assets/Astral2D/Shaders/ShieldBubble2D.shader", "sizeText": "8.1 KB", "bytes": 8279}, {"type": "URP 2D Shader", "name": "Sprite2DCutoutURP.shader", "relPath": "Assets/Astral2D/Shaders/Sprite2DCutoutURP.shader", "sizeText": "7.2 KB", "bytes": 7404}, {"type": "CJK 字体 (Resources)", "name": "AstralFont.ttf", "relPath": "Assets/Resources/AstralFont.ttf", "sizeText": "9.30 MB", "bytes": 9755440}], "categories": [{"id": "Preview", "label": "合体预检图", "count": 4}, {"id": "Rigs/Hero", "label": "Spine骨骼 · 主角 (11件)", "count": 11}, {"id": "Rigs/Gremlin", "label": "Spine骨骼 · 小鬼 (11件)", "count": 11}, {"id": "Rigs/Knight", "label": "Spine骨骼 · 骑士 (10件)", "count": 10}, {"id": "Rigs/Boss", "label": "Spine骨骼 · 角魔Boss (10件)", "count": 10}, {"id": "Arena", "label": "场景与背景", "count": 2}, {"id": "Props", "label": "场景交互物件", "count": 3}, {"id": "UI", "label": "华丽UI边框", "count": 3}, {"id": "Cards", "label": "塔罗卡牌卡面", "count": 4}, {"id": "Relics", "label": "遗物徽章图标", "count": 6}, {"id": "VFX", "label": "战斗特效与粒子", "count": 7}, {"id": "Characters", "label": "角色头像 / 旧版遗留", "count": 5}], "stats": {"totalImages": 72, "activeCount": 65, "legacyCount": 7, "rigCount": 42, "totalSizeText": "12.54 MB", "otherCount": 5}};
+
+let currentCat = "ALL";
+let currentBg = "bg-checker";
+let showPivots = true;
+let onlyLegacy = false;
+let searchQuery = "";
+let activeModalItem = null;
+
+function initStats() {
+  const s = DATA.stats;
+  document.getElementById("statsBar").innerHTML = `
+    <div class="stat-pill">图片资源 <b>${s.totalImages}</b> 张 (${s.totalSizeText})</div>
+    <div class="stat-pill">Spine v2 骨骼件 <b>${s.rigCount}</b> 件</div>
+    <div class="stat-pill">正式使用 <b>${s.activeCount}</b> 张</div>
+    <div class="stat-pill warn">旧版可清理 <b>${s.legacyCount}</b> 张</div>
+    <div class="stat-pill">Shader/字体 <b>${s.otherCount}</b> 个</div>
+  `;
+}
+
+function initTabs() {
+  const wrap = document.getElementById("categoryTabs");
+  const allBtn = document.createElement("button");
+  allBtn.className = "tab active";
+  allBtn.textContent = `全部 (${DATA.images.length})`;
+  allBtn.onclick = () => selectCat("ALL");
+  allBtn.dataset.cat = "ALL";
+  wrap.appendChild(allBtn);
+
+  for (const cat of DATA.categories) {
+    const btn = document.createElement("button");
+    btn.className = "tab";
+    btn.textContent = `${cat.label} (${cat.count})`;
+    btn.dataset.cat = cat.id;
+    btn.onclick = () => selectCat(cat.id);
+    wrap.appendChild(btn);
+  }
+}
+
+function selectCat(catId) {
+  currentCat = catId;
+  document.querySelectorAll(".tab").forEach(b => {
+    b.classList.toggle("active", b.dataset.cat === catId);
+  });
+  renderCatalog();
+}
+
+function renderCatalog() {
+  const root = document.getElementById("catalogRoot");
+  const q = searchQuery.trim().toLowerCase();
+
+  const filtered = DATA.images.filter(item => {
+    if (currentCat !== "ALL" && item.category !== currentCat) return false;
+    if (onlyLegacy && item.status !== "legacy") return false;
+    if (q) {
+      const hay = `${item.name} ${item.label} ${item.relPath} ${item.categoryLabel}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    root.innerHTML = `<p style="color:var(--muted);padding:30px 0;">没有匹配的资源。</p>`;
+    return;
+  }
+
+  const grouped = new Map();
+  for (const item of filtered) {
+    if (!grouped.has(item.category)) {
+      grouped.set(item.category, { label: item.categoryLabel, items: [] });
+    }
+    grouped.get(item.category).items.push(item);
+  }
+
+  root.innerHTML = "";
+  for (const [catId, group] of grouped.entries()) {
+    const title = document.createElement("div");
+    title.className = "section-title";
+    title.innerHTML = `${group.label} <span>（${group.items.length} 项）</span>`;
+    root.appendChild(title);
+
+    const grid = document.createElement("div");
+    grid.className = "grid";
+
+    for (const item of group.items) {
+      const card = document.createElement("div");
+      const isWide = item.category === "Preview" || item.name === "arena_empty_bg.png" || item.name === "vfx_slash_6frames.png";
+      card.className = "card" + (isWide ? " wide" : "");
+      card.onclick = () => openModal(item);
+
+      let pivotHtml = "";
+      let pivotText = "";
+      if (item.pivot) {
+        const leftPct = (item.pivot[0] * 100).toFixed(2);
+        const topPct = ((1 - item.pivot[1]) * 100).toFixed(2);
+        pivotHtml = `<div class="pivot-dot" style="left:${leftPct}%;top:${topPct}%;" title="Unity Pivot (${item.pivot[0]}, ${item.pivot[1]})"></div>`;
+        pivotText = `<div class="meta-pivot">Pivot: (${item.pivot[0].toFixed(4)}, ${item.pivot[1].toFixed(4)})</div>`;
+      }
+
+      card.innerHTML = `
+        <div class="thumb-wrap ${currentBg}">
+          <span class="badge ${item.status}">${item.statusText}</span>
+          <div class="img-box">
+            <img src="${item.relPath}" loading="lazy" alt="${item.name}" />
+            ${pivotHtml}
+          </div>
+        </div>
+        <div class="meta">
+          <div class="meta-title" title="${item.label}">${item.label}</div>
+          <div class="meta-sub">
+            <span>${item.width} × ${item.height} · ${item.mode}</span>
+            <span>${item.sizeText}</span>
+          </div>
+          ${pivotText}
+          <div class="meta-path" title="${item.relPath}">${item.relPath}</div>
+        </div>
+      `;
+      grid.appendChild(card);
+    }
+    root.appendChild(grid);
+  }
+}
+
+function initOthers() {
+  const tb = document.getElementById("otherTableBody");
+  tb.innerHTML = DATA.others.map(o => `
+    <tr>
+      <td>${o.type}</td>
+      <td><b>${o.name}</b></td>
+      <td><code>${o.relPath}</code></td>
+      <td>${o.sizeText}</td>
+    </tr>
+  `).join("");
+}
+
+function openModal(item) {
+  activeModalItem = item;
+  document.getElementById("modalTitle").textContent = `${item.label}  —  ${item.name}`;
+  const img = document.getElementById("modalImg");
+  img.src = item.relPath;
+  const body = document.getElementById("modalBody");
+  body.className = "modal-body " + currentBg;
+
+  const dot = document.getElementById("modalPivot");
+  if (item.pivot) {
+    dot.style.left = (item.pivot[0] * 100).toFixed(2) + "%";
+    dot.style.top = ((1 - item.pivot[1]) * 100).toFixed(2) + "%";
+    dot.style.display = showPivots ? "block" : "none";
+  } else {
+    dot.style.display = "none";
+  }
+
+  const pivotInfo = item.pivot ? ` · Unity Pivot: (${item.pivot[0]}, ${item.pivot[1]})` : "";
+  document.getElementById("modalMeta").innerHTML =
+    `<code>${item.relPath}</code> · ${item.width}×${item.height} · ${item.mode} · ${item.sizeText}${pivotInfo}`;
+  document.getElementById("lightboxModal").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("lightboxModal").classList.remove("open");
+}
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  searchQuery = e.target.value;
+  renderCatalog();
+});
+
+document.getElementById("bgSelect").addEventListener("change", e => {
+  currentBg = e.target.value;
+  renderCatalog();
+  document.getElementById("modalBody").className = "modal-body " + currentBg;
+});
+
+document.getElementById("pivotToggle").addEventListener("click", e => {
+  showPivots = !showPivots;
+  document.body.classList.toggle("show-pivots", showPivots);
+  e.target.classList.toggle("on", showPivots);
+  e.target.textContent = `轴心点标注：${showPivots ? "开" : "关"}`;
+  if (activeModalItem && activeModalItem.pivot) {
+    document.getElementById("modalPivot").style.display = showPivots ? "block" : "none";
+  }
+});
+
+document.getElementById("legacyToggle").addEventListener("click", e => {
+  onlyLegacy = !onlyLegacy;
+  e.target.classList.toggle("on", onlyLegacy);
+  e.target.textContent = `仅看旧版遗留：${onlyLegacy ? "开" : "关"}`;
+  renderCatalog();
+});
+
+document.getElementById("closeModalBtn").onclick = closeModal;
+document.getElementById("lightboxModal").addEventListener("click", e => {
+  if (e.target.id === "lightboxModal") closeModal();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+});
+document.getElementById("copyPathBtn").onclick = () => {
+  if (!activeModalItem) return;
+  navigator.clipboard?.writeText(activeModalItem.relPath);
+  const btn = document.getElementById("copyPathBtn");
+  btn.textContent = "已复制!";
+  setTimeout(() => btn.textContent = "复制路径", 1200);
+};
+
+initStats();
+initTabs();
+renderCatalog();
+initOthers();
+</script>
+</body>
+</html>

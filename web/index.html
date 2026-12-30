@@ -51,9 +51,11 @@
     .card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,.38); }
     .card.pixel:hover { border-color: var(--gold); }
     .card.voxel:hover { border-color: var(--aqua); }
+    .card.paper:hover { border-color: #c084fc; }
     .badge { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; margin-bottom: 8px; }
     .pixel .badge { color: var(--gold); }
     .voxel .badge { color: var(--aqua); }
+    .paper .badge { color: #d8b4fe; }
     .card h2 { font-size: 24px; margin-bottom: 10px; }
     .card p { color: var(--muted); font-size: 14px; line-height: 1.65; margin-bottom: 20px; }
     .btn {
@@ -70,6 +72,7 @@
     .btn:hover { filter: brightness(1.08); }
     .pixel .btn { background: var(--gold); }
     .voxel .btn { background: var(--aqua); }
+    .paper .btn { background: linear-gradient(135deg, #e8c36e, #c084fc); }
     .notes {
       margin-top: 24px;
       background: rgba(12, 20, 38, 0.8);
@@ -136,6 +139,15 @@
     <p class="sub">两个版本共用完整核心玩法与数值，分别采用原生 2D 像素美术与 3D 体素建模；均已内置实时帧率（FPS）显示、近战/远程 7:3 刷怪比例，以及测试期无上限小怪数量调节。</p>
 
     <section class="grid">
+      <article class="card paper">
+        <div>
+          <div class="badge">2.5D HAND-DRAWN PAPER · NEW V2</div>
+          <h2>2.5D 纸片手绘遗迹版</h2>
+          <p>Blender 3D 墨线哥特遗迹 + 放射铭文石板 + 3D 青蓝护盾球罩 + 主角与三类怪物真实 4 姿态手绘攻击动画 + 尖塔四牌堆与雨中叠层道具。</p>
+        </div>
+        <a class="btn" href="./paper25d/">启动 2.5D 手绘版 ›</a>
+      </article>
+
       <article class="card pixel">
         <div>
           <div class="badge">2D PIXEL EDITION</div>

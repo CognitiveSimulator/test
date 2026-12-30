@@ -17,3 +17,11 @@
 /mygame_voxel/[Uu]ser[Ss]ettings/
 /mygame_voxel/*.csproj
 /mygame_voxel/*.sln*
+/mygame_paper25d/[Ll]ibrary/
+/mygame_paper25d/[Ll]ogs/
+/mygame_paper25d/[Oo]bj/
+/mygame_paper25d/[Tt]emp/
+/mygame_paper25d/[Uu]ser[Ss]ettings/
+/mygame_paper25d/*.csproj
+/mygame_paper25d/*.sln*
+/mygame_paper25d/build*.log
